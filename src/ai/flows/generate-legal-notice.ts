@@ -23,6 +23,11 @@ const GenerateLegalNoticeOutputSchema = z.object({
   legalNotice: z
     .string()
     .describe('The generated legal notice in markdown format.'),
+  suggestions: z
+    .string()
+    .describe(
+      'Suggestions for the user, including relevant IPC sections, in markdown format.'
+    ),
 });
 export type GenerateLegalNoticeOutput = z.infer<typeof GenerateLegalNoticeOutputSchema>;
 
@@ -34,7 +39,9 @@ const generateLegalNoticePrompt = ai.definePrompt({
   name: 'generateLegalNoticePrompt',
   input: {schema: GenerateLegalNoticeInputSchema},
   output: {schema: GenerateLegalNoticeOutputSchema},
-  prompt: `You are a legal assistant. Generate a legal notice in markdown format based on the user's description of their legal issue.
+  prompt: `You are a legal assistant. Based on the user's description of their legal issue, do the following:
+1. Generate a formal legal notice in markdown format.
+2. Provide a 'Suggestion Section' in markdown format. This section should analyze the case, suggest a possible solution, and mention relevant sections of the Indian Penal Code (IPC). This will help the user in discussions with their lawyer.
 
 Issue Description: {{{issueDescription}}}`,
 });
