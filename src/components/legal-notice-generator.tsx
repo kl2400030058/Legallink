@@ -134,26 +134,6 @@ export function LegalNoticeGenerator() {
               </Button>
             </CardFooter>
           </Card>
-
-          {suggestions && (
-            <Card className="shadow-lg rounded-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-headline">
-                  <Lightbulb className="h-6 w-6 text-primary" />
-                  <span>AI Suggestions</span>
-                </CardTitle>
-                <CardDescription>
-                  Here are some suggestions and relevant legal sections based on your description. Discuss these points with your lawyer.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <ReactMarkdown>{suggestions}</ReactMarkdown>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
         </div>
 
         <div className="space-y-8">
@@ -181,6 +161,25 @@ export function LegalNoticeGenerator() {
               />
             </CardContent>
           </Card>
+
+          {suggestions && (
+            <Card className="shadow-lg rounded-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <Lightbulb className="h-6 w-6 text-primary" />
+                  <span>AI Suggestions</span>
+                </CardTitle>
+                <CardDescription>
+                  Here are some suggestions and relevant legal sections based on your description. Discuss these points with your lawyer.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="prose prose-sm dark:prose-invert max-w-none">
+                  <ReactMarkdown>{suggestions}</ReactMarkdown>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="shadow-lg rounded-lg">
             <CardHeader>
