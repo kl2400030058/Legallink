@@ -170,9 +170,9 @@ export function LegalNoticeGenerator() {
           </div>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="grid gap-8 md:grid-cols-2 items-start p-4 md:p-6 h-full">
-          <Card className="shadow-lg rounded-lg h-full flex flex-col">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="mx-auto max-w-4xl space-y-8">
+          <Card className="shadow-lg rounded-lg flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
               <div className="space-y-1.5">
                 <CardTitle className="flex items-center gap-2 font-headline">
@@ -189,13 +189,13 @@ export function LegalNoticeGenerator() {
               </Button>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto">
-              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-2 h-full">
+              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
                 {isLoading && !legalNotice && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating your legal notice...</p>
                   </div>
                 )}
-                {!isLoading && legalNotice && <ReactMarkdown>{legalNotice}</ReactMarkdown>}
+                {legalNotice && <ReactMarkdown>{legalNotice}</ReactMarkdown>}
                 {!isLoading && !legalNotice && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Your generated legal notice will appear here...</p>
@@ -205,7 +205,7 @@ export function LegalNoticeGenerator() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-lg rounded-lg h-full flex flex-col">
+          <Card className="shadow-lg rounded-lg flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-headline">
                 <Lightbulb className="h-6 w-6 text-primary" />
@@ -216,13 +216,13 @@ export function LegalNoticeGenerator() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto">
-              <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-2 h-full">
+              <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
                 {isLoading && !suggestions && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating AI suggestions...</p>
                   </div>
                 )}
-                {!isLoading && suggestions && <ReactMarkdown>{suggestions}</ReactMarkdown>}
+                {suggestions && <ReactMarkdown>{suggestions}</ReactMarkdown>}
                 {!isLoading && !suggestions && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>AI-powered suggestions will appear here.</p>
