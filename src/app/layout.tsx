@@ -49,7 +49,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         toggleSidebar={toggleSidebar}
         role={userProfile?.role || 'user'}
       />
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-[4.5rem]")}>
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-0")}>
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
