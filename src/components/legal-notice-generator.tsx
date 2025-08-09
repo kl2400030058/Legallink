@@ -2,8 +2,8 @@
 
 "use client";
 
-import { useRef, useState } from "react";
-import { generateLegalNotice, GenerateLegalNoticeInput } from "@/ai/flows/generate-legal-notice";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { GenerateLegalNoticeInput } from "@/ai/flows/generate-legal-notice";
 import { useToast } from "@/hooks/use-toast";
 import { uploadFiles } from "@/services/storage-service";
 import jsPDF from "jspdf";
@@ -12,42 +12,46 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Button } from "./ui/button";
 import { Download, Edit, Lightbulb } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { generateLegalNotice } from "@/ai/flows/generate-legal-notice";
 
-export function LegalNoticeGenerator() {
+export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(props, ref) {
   const [legalNotice, setLegalNotice] = useState("");
   const [suggestions, setSuggestions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const legalNoticeRef = useRef<HTMLDivElement>(null);
 
-  const handleGenerate = async (data: GenerateLegalNoticeInput, files: File[]) => {
-    setIsLoading(true);
-    setLegalNotice("");
-    setSuggestions("");
+  useImperativeHandle(ref, () => ({
+      async handleGenerate(data: GenerateLegalNoticeInput, files: File[]) {
+        setIsLoading(true);
+        setLegalNotice("");
+        setSuggestions("");
 
-    try {
-      let uploadedFileUrls: string[] = [];
-      if (files.length > 0) {
-        uploadedFileUrls = await uploadFiles(files);
+        try {
+          let uploadedFileUrls: string[] = [];
+          if (files.length > 0) {
+            uploadedFileUrls = await uploadFiles(files);
+            toast({ title: "Files uploaded", description: `${files.length} file(s) have been attached.`});
+          }
+
+          const result = await generateLegalNotice({
+            ...data,
+            fileUrls: uploadedFileUrls,
+          });
+          setLegalNotice(result.legalNotice);
+          setSuggestions(result.suggestions);
+        } catch (e: any) {
+          toast({
+            title: "Error",
+            description: e.message || "Failed to generate legal notice. Please try again.",
+            variant: "destructive",
+          });
+          console.error(e);
+        } finally {
+          setIsLoading(false);
+        }
       }
-
-      const result = await generateLegalNotice({
-        ...data,
-        fileUrls: uploadedFileUrls,
-      });
-      setLegalNotice(result.legalNotice);
-      setSuggestions(result.suggestions);
-    } catch (e: any) {
-      toast({
-        title: "Error",
-        description: e.message || "Failed to generate legal notice. Please try again.",
-        variant: "destructive",
-      });
-      console.error(e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  }));
   
   const handleDownloadPdf = () => {
     if (!legalNoticeRef.current) return;
@@ -55,6 +59,7 @@ export function LegalNoticeGenerator() {
     html2canvas(legalNoticeRef.current, {
       scale: 2,
       backgroundColor: null,
+      useCORS: true,
     }).then((canvas) => {
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF({
@@ -69,68 +74,67 @@ export function LegalNoticeGenerator() {
   };
 
   return (
-    <div className="flex flex-col flex-1 gap-4">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="shadow-lg rounded-lg flex flex-col">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div className="space-y-1.5">
-                <CardTitle className="flex items-center gap-2 font-headline">
-                  <Edit className="h-6 w-6 text-primary" />
-                  <span>Generated Legal Notice</span>
-                </CardTitle>
-                <CardDescription>
-                  Review the generated notice. You can edit the text directly.
-                </CardDescription>
-              </div>
-              <Button variant="outline" size="icon" onClick={handleDownloadPdf} disabled={!legalNotice || isLoading}>
-                <Download className="h-4 w-4" />
-                <span className="sr-only">Download PDF</span>
-              </Button>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px] bg-background">
-                {isLoading && !legalNotice && (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
-                    <p>Generating your legal notice...</p>
-                  </div>
-                )}
-                {legalNotice && <ReactMarkdown>{legalNotice}</ReactMarkdown>}
-                {!isLoading && !legalNotice && (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
-                    <p>Your generated legal notice will appear here...</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card className="shadow-lg rounded-lg flex flex-col">
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div className="space-y-1.5">
+            <CardTitle className="flex items-center gap-2 font-headline">
+                <Edit className="h-6 w-6 text-primary" />
+                <span>Generated Legal Notice</span>
+            </CardTitle>
+            <CardDescription>
+                Review the generated notice. You can edit the text directly.
+            </CardDescription>
+            </div>
+            <Button variant="outline" size="icon" onClick={handleDownloadPdf} disabled={!legalNotice || isLoading}>
+            <Download className="h-4 w-4" />
+            <span className="sr-only">Download PDF</span>
+            </Button>
+        </CardHeader>
+        <CardContent className="flex-1">
+            <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px] bg-background">
+            {isLoading && !legalNotice && (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                <p>Generating your legal notice...</p>
+                </div>
+            )}
+            {legalNotice ? <ReactMarkdown>{legalNotice}</ReactMarkdown> :
+            !isLoading && (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                <p>Your generated legal notice will appear here after you fill out the form.</p>
+                </div>
+            )}
+            </div>
+        </CardContent>
+        </Card>
 
-          <Card className="shadow-lg rounded-lg flex flex-col">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-headline">
-                <Lightbulb className="h-6 w-6 text-primary" />
-                <span>AI Suggestions</span>
-              </CardTitle>
-              <CardDescription>
-                Here are some suggestions and relevant legal sections.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
-                {isLoading && !suggestions && (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
-                    <p>Generating AI suggestions...</p>
-                  </div>
-                )}
-                {suggestions && <ReactMarkdown>{suggestions}</ReactMarkdown>}
-                {!isLoading && !suggestions && (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
+        <Card className="shadow-lg rounded-lg flex flex-col">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-headline">
+            <Lightbulb className="h-6 w-6 text-primary" />
+            <span>AI Suggestions</span>
+            </CardTitle>
+            <CardDescription>
+            Here are some suggestions and relevant legal sections.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1">
+            <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
+            {isLoading && !suggestions && (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                <p>Generating AI suggestions...</p>
+                </div>
+            )}
+            {suggestions ? <ReactMarkdown>{suggestions}</ReactMarkdown> :
+                !isLoading && (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>AI-powered suggestions will appear here.</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-      </div>
+                </div>
+            )}
+            </div>
+        </CardContent>
+        </Card>
     </div>
   );
-}
+});
+LegalNoticeGenerator.displayName = 'LegalNoticeGenerator';
