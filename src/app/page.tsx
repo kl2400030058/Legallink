@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
@@ -69,6 +69,19 @@ function AppHeader() {
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   }
+  
+  const pathname = usePathname();
+  const getTitle = () => {
+    switch (pathname) {
+      case '/':
+        return 'Legal Notice Generator';
+      case '/case-law':
+        return 'Case Law Database';
+      default:
+        return 'LegalLink AI';
+    }
+  }
+
 
   return (
     <header className="flex items-center justify-between p-4 border-b sticky top-0 bg-background z-20">
@@ -81,7 +94,7 @@ function AppHeader() {
         >
           {state === 'expanded' ? <PanelLeftOpen /> : <Gavel />}
         </Button>
-        <h1 className="text-2xl font-bold">Legal Notice Generator</h1>
+        <h1 className="text-2xl font-bold">{getTitle()}</h1>
       </div>
       <div>
         {user ? (
@@ -113,6 +126,59 @@ function AppHeader() {
         )}
       </div>
     </header>
+  );
+}
+
+
+function AppSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <Sidebar>
+      <SidebarHeader className="relative">
+        <SidebarClose />
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <Gavel className="h-8 w-8 text-primary" />
+              LegalLink AI
+            </CardTitle>
+          </CardHeader>
+        </Card>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <Link href="/" className="w-full">
+              <SidebarMenuButton isActive={pathname === '/'}>
+                <Gavel />
+                Legal Notice Generator
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/case-law" className="w-full">
+              <SidebarMenuButton isActive={pathname === '/case-law'}>
+                <Scale />
+                Case Law Database
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Search />
+              Legal Research
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Settings />
+              Settings
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+    </Sidebar>
   );
 }
 
@@ -149,47 +215,7 @@ export default function Home() {
 
   return (
     <div className="h-screen w-full flex flex-col">
-      <Sidebar>
-        <SidebarHeader className="relative">
-          <SidebarClose />
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <Gavel className="h-8 w-8 text-primary" />
-                LegalLink AI
-              </CardTitle>
-            </CardHeader>
-          </Card>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton isActive>
-                <Gavel />
-                Legal Notice Generator
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Scale />
-                Case Law Database
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Search />
-                Legal Research
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Settings />
-                Settings
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
+      <AppSidebar />
       <SidebarInset className="flex flex-col h-screen">
           <AppHeader />
           <LegalNoticeGenerator />
