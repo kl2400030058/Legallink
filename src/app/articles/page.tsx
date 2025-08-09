@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { NotebookText } from 'lucide-react';
+import { NotebookText, Search } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -15,57 +15,62 @@ import { researchArticles } from '@/ai/flows/research-articles-flow';
 import type { ResearchArticlesOutput } from '@/ai/schemas/article-research-schemas';
 import { Badge } from '@/components/ui/badge';
 
+// A simple debounce function
+function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
+    let timeout: NodeJS.Timeout;
+  
+    return (...args: Parameters<F>): Promise<ReturnType<F>> =>
+      new Promise(resolve => {
+        if (timeout) {
+          clearTimeout(timeout);
+        }
+  
+        timeout = setTimeout(() => resolve(func(...args)), waitFor);
+      });
+  }
+
 function ArticleResearch() {
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [results, setResults] = useState<ResearchArticlesOutput | null>(null);
     const { toast } = useToast();
 
-    const handleSearch = async () => {
-        if (!query.trim()) {
-            toast({ title: "Please enter a search query.", variant: "destructive" });
-            return;
-        }
+    const debouncedSearch = useCallback(
+        debounce(async (searchQuery: string) => {
+            if (!searchQuery.trim()) {
+                setResults(null);
+                setIsLoading(false);
+                return;
+            }
+            try {
+                const res = await researchArticles({ query: searchQuery });
+                setResults(res);
+            } catch (error: any) {
+                toast({ title: "Error researching articles", description: error.message, variant: "destructive" });
+                setResults(null); // Clear previous results on error
+            } finally {
+                setIsLoading(false);
+            }
+        }, 500), // 500ms delay
+        [toast]
+    );
+
+    useEffect(() => {
         setIsLoading(true);
-        setResults(null);
-        try {
-            const res = await researchArticles({ query });
-            setResults(res);
-        } catch (error: any) {
-            toast({ title: "Error researching articles", description: error.message, variant: "destructive" });
-        } finally {
-            setIsLoading(false);
-        }
-    };
+        debouncedSearch(query);
+    }, [query, debouncedSearch]);
+
 
     return (
         <div className="max-w-4xl mx-auto">
             <div className="relative">
+                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                     placeholder="Search for an Article or Section, e.g., 'Article 21' or 'IPC 302'"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === "Enter") handleSearch();
-                    }}
-                    className="pr-12 h-12 text-lg"
+                    className="pl-10 h-12 text-lg"
                 />
-                <Button
-                    size="icon"
-                    onClick={handleSearch}
-                    disabled={isLoading}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 h-9 w-9"
-                >
-                    {isLoading ? (
-                        <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    ) : (
-                        <NotebookText className="h-5 w-5" />
-                    )}
-                    <span className="sr-only">Search</span>
-                </Button>
             </div>
 
             <div className="mt-8">
@@ -75,7 +80,7 @@ function ArticleResearch() {
                         <Skeleton className="h-48 w-full" />
                     </div>
                 )}
-                {results && (
+                {!isLoading && results && (
                      <div className="space-y-6">
                         {results.results.length > 0 ? (
                             results.results.map((item) => (
@@ -124,6 +129,9 @@ function ArticleResearch() {
                         )}
                      </div>
                 )}
+                 {!isLoading && !results && query && (
+                    <p className="text-muted-foreground text-center py-8">No results found for your query.</p>
+                 )}
             </div>
         </div>
     );
