@@ -38,7 +38,7 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
                       "transition-opacity whitespace-nowrap",
                       !sidebarOpen && "opacity-0 w-0"
                     )}>
-                    LegalLink AI
+                    Legal-Link AI
                     </span>
                 </CardTitle>
                 </CardHeader>

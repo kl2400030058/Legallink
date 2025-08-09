@@ -64,7 +64,7 @@ export function AppHeader() {
       case '/settings':
         return 'Settings';
       default:
-        return 'LegalLink AI';
+        return 'Legal-Link AI';
     }
   }
 
