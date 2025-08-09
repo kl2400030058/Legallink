@@ -20,12 +20,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
-import { useSidebar } from './ui/sidebar';
 
-export function AppHeader() {
+interface AppHeaderProps {
+  onToggleSidebar: () => void;
+}
+
+export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const { toggleSidebar } = useSidebar();
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -76,8 +78,8 @@ export function AppHeader() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7 md:hidden"
-          onClick={toggleSidebar}
+          className="h-7 w-7"
+          onClick={onToggleSidebar}
         >
           <PanelLeftOpen />
         </Button>

@@ -9,7 +9,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from '@/components/ui/sidebar';
 import { Gavel, Scale, NotebookText, Settings } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,11 +17,6 @@ import { usePathname } from 'next/navigation';
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { setOpenMobile } = useSidebar();
-
-  const handleLinkClick = () => {
-    setOpenMobile(false);
-  }
 
   return (
     <Sidebar>
@@ -32,7 +26,9 @@ export function AppSidebar() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
               <Gavel className="h-8 w-8 text-primary" />
-              LegalLink AI
+              <span className="group-data-[state=expanded]:opacity-100 group-data-[state=collapsed]:opacity-0 transition-opacity duration-200">
+                LegalLink AI
+              </span>
             </CardTitle>
           </CardHeader>
         </Card>
@@ -40,34 +36,42 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/" className="w-full" onClick={handleLinkClick}>
+            <Link href="/" className="w-full">
               <SidebarMenuButton isActive={pathname === '/'}>
                 <Gavel />
-                Legal Notice Generator
+                <span className="group-data-[state=expanded]:opacity-100 group-data-[state=collapsed]:opacity-0 transition-opacity duration-200">
+                  Legal Notice Generator
+                </span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/case-law" className="w-full" onClick={handleLinkClick}>
+            <Link href="/case-law" className="w-full">
               <SidebarMenuButton isActive={pathname === '/case-law'}>
                 <Scale />
-                Case Law Database
+                 <span className="group-data-[state=expanded]:opacity-100 group-data-[state=collapsed]:opacity-0 transition-opacity duration-200">
+                  Case Law Database
+                </span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-             <Link href="/articles" className="w-full" onClick={handleLinkClick}>
+             <Link href="/articles" className="w-full">
                 <SidebarMenuButton isActive={pathname === '/articles'}>
                     <NotebookText />
-                    Articles & Sections
+                     <span className="group-data-[state=expanded]:opacity-100 group-data-[state=collapsed]:opacity-0 transition-opacity duration-200">
+                      Articles & Sections
+                    </span>
                 </SidebarMenuButton>
              </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/settings" className="w-full" onClick={handleLinkClick}>
+            <Link href="/settings" className="w-full">
               <SidebarMenuButton isActive={pathname === '/settings'}>
                 <Settings />
-                Settings
+                 <span className="group-data-[state=expanded]:opacity-100 group-data-[state=collapsed]:opacity-0 transition-opacity duration-200">
+                  Settings
+                </span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
