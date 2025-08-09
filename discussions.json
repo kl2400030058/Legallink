@@ -1,0 +1,24 @@
+
+[
+    {
+        "discussion_id": "D001",
+        "case_id": "CL001",
+        "user_id": "user_abc_123",
+        "comment": "The 'Basic Structure' doctrine is a cornerstone of our constitutional jurisprudence. Does anyone have thoughts on its application in recent tax-related amendments?",
+        "timestamp": "2024-05-20T10:30:00Z"
+    },
+    {
+        "discussion_id": "D002",
+        "case_id": "CL001",
+        "user_id": "user_def_456",
+        "comment": "Replying to user_abc_123: It's a contentious issue. The government argues for parliamentary sovereignty in fiscal matters, but critics claim some amendments violate the principle of separation of powers, a basic feature.",
+        "timestamp": "2024-05-20T11:00:00Z"
+    },
+    {
+        "discussion_id": "D003",
+        "case_id": "CL004",
+        "user_id": "user_ghi_789",
+        "comment": "The Puttaswamy judgment on privacy is foundational for digital rights in India. How has it influenced the ongoing debates around the Digital Personal Data Protection Act?",
+        "timestamp": "2024-05-21T14:00:00Z"
+    }
+]

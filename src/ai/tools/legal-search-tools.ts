@@ -10,6 +10,9 @@ import { z } from 'zod';
 import caseLawData from '@/../case_law.json';
 import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
+import glossaryData from '@/../glossary.json';
+import discussionsData from '@/../discussions.json';
+
 
 // Helper function for simple text search
 const simpleSearch = (data: any[], query: string, fields: string[]) => {
@@ -31,35 +34,61 @@ const simpleSearch = (data: any[], query: string, fields: string[]) => {
 export const findRelevantCaseLaw = ai.defineTool(
   {
     name: 'findRelevantCaseLaw',
-    description: 'Searches for relevant case law from a JSON database based on a query.',
+    description: 'Searches for relevant case law from a JSON database based on a query. Use this to find case details, summaries, outcomes, and citations.',
     inputSchema: z.object({ query: z.string() }),
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(caseLawData, query, ['case_name', 'summary', 'verdict', 'relevant_sections']);
+    return simpleSearch(caseLawData, query, ['case_name', 'summary', 'outcome', 'relevant_sections', 'tags', 'parties', 'full_text']);
   }
 );
 
 export const findRelevantIpcSections = ai.defineTool(
   {
     name: 'findRelevantIpcSections',
-    description: 'Searches for relevant sections of the Indian Penal Code (IPC) based on a query.',
+    description: 'Searches for relevant sections of the Indian Penal Code (IPC) based on keywords or section numbers.',
     inputSchema: z.object({ query: z.string() }),
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(ipcData, query, ['section_title', 'chapter_title']);
+    return simpleSearch(ipcData, query, ['section_title', 'chapter_title', 'section_description']);
   }
 );
 
 export const findRelevantConstitutionArticles = ai.defineTool(
   {
     name: 'findRelevantConstitutionArticles',
-    description: 'Searches for relevant articles of the Constitution of India based on a query.',
+    description: 'Searches for relevant articles of the Constitution of India based on keywords or article numbers.',
     inputSchema: z.object({ query: z.string() }),
     outputSchema: z.any(),
   },
   async ({ query }) => {
     return simpleSearch(constitutionData, query, ['title', 'description']);
+  }
+);
+
+
+export const findGlossaryTerm = ai.defineTool(
+  {
+      name: 'findGlossaryTerm',
+      description: 'Finds the definition of a legal term from the glossary.',
+      inputSchema: z.object({ term: z.string() }),
+      outputSchema: z.any(),
+  },
+  async ({ term }) => {
+      return simpleSearch(glossaryData, term, ['term', 'definition']);
+  }
+);
+
+
+export const findCaseDiscussions = ai.defineTool(
+  {
+      name: 'findCaseDiscussions',
+      description: "Finds discussion threads and comments related to a specific case ID.",
+      inputSchema: z.object({ case_id: z.string() }),
+      outputSchema: z.any(),
+  },
+  async ({ case_id }) => {
+      return discussionsData.filter(d => d.case_id === case_id);
   }
 );

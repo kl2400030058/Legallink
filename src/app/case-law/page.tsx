@@ -82,7 +82,7 @@ function CaseLawSearch() {
                         </div>
                     )}
                     {results && (
-                        <Card>
+                        <Card className="shadow-lg">
                             <CardHeader>
                                 <CardTitle>Search Results</CardTitle>
                                 <CardDescription>
@@ -102,6 +102,11 @@ function CaseLawSearch() {
                                                 </AccordionTrigger>
                                                 <AccordionContent>
                                                     <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
+                                                        <div className="flex flex-wrap gap-2">
+                                                            <Badge variant="outline">Jurisdiction: {caseItem.jurisdiction}</Badge>
+                                                            <Badge variant="outline">Court: {caseItem.court}</Badge>
+                                                            <Badge variant={caseItem.outcome === "Upheld" ? "default" : "destructive"}>Outcome: {caseItem.outcome}</Badge>
+                                                        </div>
                                                         <div>
                                                             <h4 className="font-semibold">AI Analysis:</h4>
                                                             <p>{caseItem.analysis}</p>
@@ -111,14 +116,22 @@ function CaseLawSearch() {
                                                             <p>{caseItem.summary}</p>
                                                         </div>
                                                         <div>
-                                                            <h4 className="font-semibold">Verdict:</h4>
-                                                            <p>{caseItem.verdict}</p>
+                                                            <h4 className="font-semibold">Parties:</h4>
+                                                            <p>{caseItem.parties.join(', ')}</p>
                                                         </div>
                                                         <div>
-                                                            <h4 className="font-semibold">Relevant Sections:</h4>
+                                                            <h4 className="font-semibold">Relevant Sections & Articles:</h4>
                                                             <div className="flex flex-wrap gap-2">
                                                                 {caseItem.relevant_sections.map(section => (
                                                                     <Badge key={section} variant="secondary">{section}</Badge>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                         <div>
+                                                            <h4 className="font-semibold">Tags:</h4>
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {caseItem.tags.map(tag => (
+                                                                    <Badge key={tag} variant="secondary">{tag}</Badge>
                                                                 ))}
                                                             </div>
                                                         </div>
@@ -172,7 +185,7 @@ export default function CaseLawPage() {
     return (
         <div className="w-full flex flex-col">
             <AppSidebar />
-            <SidebarInset className="flex flex-col h-screen">
+            <SidebarInset>
                 <AppHeader />
                 <CaseLawSearch />
             </SidebarInset>

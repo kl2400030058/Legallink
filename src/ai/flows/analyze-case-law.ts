@@ -34,11 +34,12 @@ const analyzeCaseLawPrompt = ai.definePrompt({
 User Query: {{{query}}}
 
 Instructions:
-1.  Use the provided tools to search for relevant case law, IPC sections, and constitutional articles based on the user's query.
+1.  Use the provided tools to search for relevant case law, IPC sections, and constitutional articles based on the user's query. You can use multiple tools if necessary to build a comprehensive picture.
 2.  For each relevant case you find, you MUST provide a detailed 'analysis' in the 'analysis' field explaining *why* it is relevant to the user's query. This analysis should also mention any related IPC sections or Constitutional articles you found using the tools.
-3.  Return the results as a JSON object matching the defined output schema. The result must be a list of case objects inside the 'relevantCases' field.
-4.  If you find no relevant cases, you MUST return an empty list inside the 'relevantCases' field (i.e., { "relevantCases": [] }). Do not make up cases.
-5.  Be thorough in your use of the tools to gather all potentially relevant information before formulating your final answer.`,
+3.  Synthesize the information from all tools to populate all the fields in the output schema, including court, jurisdiction, parties, outcome, and tags.
+4.  Return the results as a JSON object matching the defined output schema. The result must be a list of case objects inside the 'relevantCases' field.
+5.  If you find no relevant cases, you MUST return an empty list inside the 'relevantCases' field (i.e., { "relevantCases": [] }). Do not make up cases.
+6.  Be thorough in your use of the tools to gather all potentially relevant information before formulating your final answer.`,
 });
 
 

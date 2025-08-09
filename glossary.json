@@ -1,0 +1,27 @@
+
+[
+    {
+        "term_id": "G001",
+        "term": "Basic Structure Doctrine",
+        "definition": "A legal principle that the constitution of a sovereign state has certain characteristics that cannot be erased by its legislature. These characteristics are fundamental and form the 'basic structure' of the constitution.",
+        "related_cases": ["CL001"]
+    },
+    {
+        "term_id": "G002",
+        "term": "Writ",
+        "definition": "A formal written order issued by a body with administrative or judicial jurisdiction. In India, the Supreme Court and High Courts can issue writs like Habeas Corpus, Mandamus, Certiorari, Prohibition, and Quo Warranto.",
+        "related_cases": ["CL002"]
+    },
+    {
+        "term_id": "G003",
+        "term": "Duty of Care",
+        "definition": "A legal obligation which is imposed on an individual requiring adherence to a standard of reasonable care while performing any acts that could foreseeably harm others.",
+        "related_cases": ["CL003"]
+    },
+    {
+        "term_id": "G004",
+        "term": "Constitutional Morality",
+        "definition": "Adherence to the core principles of the constitutional democracy. It means that the constitution is the supreme law of the land, and all actions of the government and individuals must be in conformity with it. It often overrides popular or public morality.",
+        "related_cases": ["CL005", "CL006"]
+    }
+]
