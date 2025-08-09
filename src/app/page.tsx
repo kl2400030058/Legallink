@@ -42,12 +42,12 @@ export default function Home() {
   }
 
   return (
-    <>
+    <div className="h-screen w-full flex flex-col">
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="flex flex-col h-screen">
           <AppHeader />
           <LegalNoticeGenerator />
       </SidebarInset>
-    </>
+    </div>
   );
 }
