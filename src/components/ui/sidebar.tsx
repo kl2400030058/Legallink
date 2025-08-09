@@ -32,10 +32,10 @@ const Sidebar = React.forwardRef<
       <aside
         ref={ref}
         className={cn(
-          "bg-sidebar text-sidebar-foreground flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out z-40",
+          "bg-sidebar text-sidebar-foreground flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out z-40 overflow-hidden",
           "h-screen sticky top-0",
           "group-data-[state=expanded]:w-64",
-          "group-data-[state=collapsed]:w-20",
+          "group-data-[state=collapsed]:w-0",
           className
         )}
         {...props}

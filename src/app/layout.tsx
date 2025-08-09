@@ -7,6 +7,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/components/app-header';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function RootLayout({
   children,
@@ -39,8 +41,17 @@ export default function RootLayout({
           <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
             <AppSidebar />
             <div className="flex flex-1 flex-col">
-              <AppHeader onToggleSidebar={toggleSidebar} />
-              <main className="flex-grow overflow-y-auto p-4 md:p-6">
+              <AppHeader />
+              <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
+                 <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={toggleSidebar}
+                    className="absolute top-1/2 -left-4 -translate-y-1/2 z-50 h-8 w-8 rounded-full"
+                  >
+                    {sidebarOpen ? <ChevronLeft /> : <ChevronRight />}
+                    <span className="sr-only">Toggle sidebar</span>
+                  </Button>
                 {children}
               </main>
             </div>
