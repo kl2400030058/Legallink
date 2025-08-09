@@ -79,12 +79,12 @@ export function LegalNoticeGenerator() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col flex-1">
       <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
         <LegalNoticeForm onGenerate={handleGenerate} isLoading={isLoading} />
       </div>
       <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        <div className="mx-auto max-w-4xl space-y-8">
+        <div className="mx-auto max-w-7xl space-y-8">
           <Card className="shadow-lg rounded-lg flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
               <div className="space-y-1.5">

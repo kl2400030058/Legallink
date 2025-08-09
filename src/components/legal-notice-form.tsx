@@ -60,7 +60,7 @@ export function LegalNoticeForm({ onGenerate, isLoading }: LegalNoticeFormProps)
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     <FormField control={form.control} name="purposeOfNotice" render={({ field }) => (
                         <FormItem><FormLabel>Purpose of Notice *</FormLabel><FormControl><Input placeholder="e.g. Breach of Contract" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
@@ -72,7 +72,7 @@ export function LegalNoticeForm({ onGenerate, isLoading }: LegalNoticeFormProps)
                             <PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
                                 {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={new Date(field.value)} onSelect={field.onChange} initialFocus /></PopoverContent>
+                            <PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value ? new Date(field.value) : undefined} onSelect={field.onChange} initialFocus /></PopoverContent>
                         </Popover><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="subjectMatter" render={({ field }) => (
