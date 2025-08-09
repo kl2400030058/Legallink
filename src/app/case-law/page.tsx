@@ -17,7 +17,6 @@ import type { AnalyzeCaseLawOutput } from '@/ai/schemas/case-law-schemas';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import ReactMarkdown from 'react-markdown';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const indianLanguages = [
@@ -60,9 +59,9 @@ function CaseLawSearch() {
     };
     
     const openAnalysisDialog = (caseId: string) => {
+        if (!caseId) return;
         setSelectedCaseId(caseId);
         setIsAnalysisDialogOpen(true);
-        handleAnalyzeCase(caseId, selectedLanguage);
     };
     
     const handleAnalyzeCase = async (caseId: string, language: string) => {
@@ -73,7 +72,6 @@ function CaseLawSearch() {
             setAnalysisResult(res);
         } catch (error: any) {
             toast({ title: "Error analyzing case details", description: error.message, variant: "destructive" });
-            // Optionally set an error state in analysisResult to display in the dialog
         } finally {
             setIsAnalysisLoading(false);
         }
@@ -83,7 +81,7 @@ function CaseLawSearch() {
         if (selectedCaseId && isAnalysisDialogOpen) {
             handleAnalyzeCase(selectedCaseId, selectedLanguage);
         }
-    }, [selectedLanguage]);
+    }, [selectedCaseId, selectedLanguage, isAnalysisDialogOpen]);
 
 
     return (
