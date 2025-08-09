@@ -61,13 +61,26 @@ function GuarantorPage() {
       }, []);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, fileType: 'aadhaar' | 'passport') => {
-        if (event.target.files) {
+        if (event.target.files && event.target.files.length > 0) {
             const file = event.target.files[0];
             if (fileType === 'aadhaar') setAadhaarFile(file);
             if (fileType === 'passport') setPassportFile(file);
         }
     };
     
+    const removeFile = (fileType: 'aadhaar' | 'passport') => {
+        if (fileType === 'aadhaar') {
+            setAadhaarFile(null);
+            const input = document.getElementById('aadhaar') as HTMLInputElement;
+            if(input) input.value = '';
+        }
+        if (fileType === 'passport') {
+            setPassportFile(null);
+            const input = document.getElementById('passport') as HTMLInputElement;
+            if(input) input.value = '';
+        }
+    }
+
     const handleSave = async () => {
         setIsLoading(true);
         try {
@@ -106,7 +119,7 @@ function GuarantorPage() {
         if (videoRef.current) {
             const canvas = document.createElement('canvas');
             canvas.width = videoRef.current.videoWidth;
-            canvas.height = video.current.videoHeight;
+            canvas.height = videoRef.current.videoHeight;
             const context = canvas.getContext('2d');
             if (context) {
                 context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
@@ -167,14 +180,16 @@ function GuarantorPage() {
                         <div className="space-y-2">
                            <Label htmlFor="aadhaar">Aadhaar Card</Label>
                            <Input id="aadhaar" type="file" onChange={(e) => handleFileChange(e, 'aadhaar')} />
-                           {aadhaarFile && <p className="text-sm text-muted-foreground flex items-center gap-1"><Paperclip className="w-4 h-4"/>{aadhaarFile.name}</p>}
-                           {guarantor.aadhaarUrl && !aadhaarFile && <a href={guarantor.aadhaarUrl} target="_blank" className="text-sm text-primary hover:underline">View Uploaded Aadhaar</a>}
+                           {aadhaarFile ? (
+                                <div className="text-sm text-muted-foreground flex items-center justify-between"><span className='flex items-center gap-1'><Paperclip className="w-4 h-4"/>{aadhaarFile.name}</span> <Button variant="ghost" size="icon" onClick={() => removeFile('aadhaar')}><Trash2 className="w-4 h-4" /></Button></div>
+                           ): guarantor.aadhaarUrl && <a href={guarantor.aadhaarUrl} target="_blank" className="text-sm text-primary hover:underline">View Uploaded Aadhaar</a>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="passport">Passport (Optional)</Label>
                             <Input id="passport" type="file" onChange={(e) => handleFileChange(e, 'passport')} />
-                            {passportFile && <p className="text-sm text-muted-foreground flex items-center gap-1"><Paperclip className="w-4 h-4"/>{passportFile.name}</p>}
-                            {guarantor.passportUrl && !passportFile && <a href={guarantor.passportUrl} target="_blank" className="text-sm text-primary hover:underline">View Uploaded Passport</a>}
+                            {passportFile ? (
+                               <div className="text-sm text-muted-foreground flex items-center justify-between"><span className='flex items-center gap-1'><Paperclip className="w-4 h-4"/>{passportFile.name}</span> <Button variant="ghost" size="icon" onClick={() => removeFile('passport')}><Trash2 className="w-4 h-4" /></Button></div>
+                           ): guarantor.passportUrl && <a href={guarantor.passportUrl} target="_blank" className="text-sm text-primary hover:underline">View Uploaded Passport</a>}
                         </div>
                     </div>
                     
