@@ -20,7 +20,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className='group flex min-h-screen relative' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
       <AppSidebar />
-      <button
+       <button
         onClick={toggleSidebar}
         className={cn(
             "group/button fixed z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
