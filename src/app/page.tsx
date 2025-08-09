@@ -62,7 +62,7 @@ export default function Home() {
             <h1 className="text-2xl font-bold">Legal Notice Generator</h1>
           </div>
         </header>
-        <main className="p-4">
+        <main className="flex flex-col h-[calc(100vh-65px)]">
           <LegalNoticeGenerator />
         </main>
       </SidebarInset>
