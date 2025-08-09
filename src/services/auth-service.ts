@@ -2,9 +2,11 @@ import { auth, db } from '@/lib/firebase';
 import { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword,
-  updateProfile
+  updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup
 } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { z } from 'zod';
 
 const SignUpSchema = z.object({
@@ -59,4 +61,35 @@ export async function signInUser(input: SignInInput) {
         }
         throw new Error(error.message || 'Failed to sign in.');
     }
+}
+
+export async function signInWithGoogle() {
+  const provider = new GoogleAuthProvider();
+  try {
+    const userCredential = await signInWithPopup(auth, provider);
+    const user = userCredential.user;
+
+    // Check if the user already exists in Firestore
+    const userDocRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (!userDoc.exists()) {
+      // User is new, create a document in Firestore
+      await setDoc(userDocRef, {
+        uid: user.uid,
+        name: user.displayName,
+        email: user.email,
+        phone: user.phoneNumber || '', // Google may not provide a phone number
+        createdAt: new Date().toISOString(),
+      });
+    }
+    return user;
+  } catch (error: any) {
+    // Handle errors here
+    if (error.code === 'auth/popup-closed-by-user') {
+      // Silently fail if user closes popup
+      return null;
+    }
+    throw new Error(error.message || 'Failed to sign in with Google.');
+  }
 }
