@@ -15,7 +15,7 @@ import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
 import caseLawData from '@/../case_law.json';
 import { GenerateLegalNoticeInputSchema } from '../schemas/legal-notice-schemas';
-export type { GenerateLegalNoticeInput } from '../schemas/legal-notice-schemas';
+import type { GenerateLegalNoticeInput } from '../schemas/legal-notice-schemas';
 
 
 const GenerateLegalNoticeOutputSchema = z.object({
@@ -30,7 +30,7 @@ const GenerateLegalNoticeOutputSchema = z.object({
 });
 export type GenerateLegalNoticeOutput = z.infer<typeof GenerateLegalNoticeOutputSchema>;
 
-export async function generateLegalNotice(input: z.infer<typeof GenerateLegalNoticeInputSchema>): Promise<GenerateLegalNoticeOutput> {
+export async function generateLegalNotice(input: GenerateLegalNoticeInput): Promise<GenerateLegalNoticeOutput> {
   return generateLegalNoticeFlow(input);
 }
 
@@ -41,6 +41,8 @@ const generateLegalNoticePrompt = ai.definePrompt({
   prompt: `You are a legal assistant. Based on the user's provided details, do the following:
 1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document.
 2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and any relevant case laws. This will help the user in discussions with their lawyer.
+
+When you use the effectiveDate, please format it as a readable date (e.g., "August 8, 2025").
 
 If the user provides supporting documents, analyze them to get more context about the case.
 

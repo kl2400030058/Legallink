@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const GenerateLegalNoticeInputSchema = z.object({
   purposeOfNotice: z.string().min(1, 'Purpose of notice is required.'),
   recipientName: z.string().min(1, 'Recipient name is required.'),
-  effectiveDate: z.date({ required_error: 'Effective date is required.' }),
+  effectiveDate: z.string({ required_error: 'Effective date is required.' }),
   subjectMatter: z.string().min(1, 'Subject matter is required.'),
   legalBasis: z.string().min(1, 'Legal basis is required.'),
   requiredActions: z.string().min(1, 'Required actions are required.'),
