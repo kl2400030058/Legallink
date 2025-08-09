@@ -18,25 +18,26 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
+    <div className='group flex min-h-screen relative' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
       <AppSidebar />
+      <button
+        onClick={toggleSidebar}
+        className={cn(
+            "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+            "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+            "top-1/2 -translate-y-1/2",
+            sidebarOpen ? "left-64 -translate-x-full" : "left-0"
+        )}
+        >
+        {sidebarOpen ? (
+            <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
+        ) : (
+            <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
+        )}
+      </button>
       <div className="flex flex-1 flex-col">
         <AppHeader />
-        <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
-          <button
-            onClick={toggleSidebar}
-            className={cn(
-                "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
-                "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                sidebarOpen ? "left-64 top-1/2 -translate-y-1/2 -translate-x-full" : "left-0 top-1/2 -translate-y-1/2"
-            )}
-            >
-            {sidebarOpen ? (
-                <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
-            ) : (
-                <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
-            )}
-          </button>
+        <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
         </main>
       </div>
