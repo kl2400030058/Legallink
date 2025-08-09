@@ -2,6 +2,7 @@
 
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { uploadFiles } from './storage-service';
 
 export interface UserProfile {
     name: string;
@@ -18,9 +19,8 @@ export interface GuarantorProfile {
     name: string;
     dob: string;
     gender: string;
-    aadhaarUrl?: string;
-    passportUrl?: string;
-    faceImageUrl?: string;
+    aadhaarNumber: string;
+    passportPhotoUrl?: string;
 }
 
 export async function getUserData(): Promise<UserProfile | null> {
@@ -54,4 +54,25 @@ export async function updateUserData(data: Partial<UserProfile>) {
     }
     const userDocRef = doc(db, 'users', user.uid);
     await setDoc(userDocRef, data, { merge: true });
+}
+
+export async function saveGuarantorData(data: Omit<GuarantorProfile, 'passportPhotoUrl'>, photoFile?: File) {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('No user is signed in.');
+    }
+    
+    let passportPhotoUrl: string | undefined = undefined;
+    if (photoFile) {
+        const [url] = await uploadFiles([photoFile], 'guarantor-photos');
+        passportPhotoUrl = url;
+    }
+
+    const guarantorData: GuarantorProfile = {
+        ...data,
+        passportPhotoUrl: passportPhotoUrl
+    };
+
+    await updateUserData({ guarantor: guarantorData });
+    return guarantorData;
 }

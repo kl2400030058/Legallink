@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, ShieldCheck } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -23,16 +23,6 @@ export function UserSidebar() {
                 <Gavel />
                 <span>
                     Legal Notice Generator
-                </span>
-                </SidebarMenuButton>
-            </Link>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-            <Link href="/guarantor" className="w-full">
-                <SidebarMenuButton isActive={pathname === '/guarantor'}>
-                <ShieldCheck />
-                <span>
-                    Guarantor Details
                 </span>
                 </SidebarMenuButton>
             </Link>

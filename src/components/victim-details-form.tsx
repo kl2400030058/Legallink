@@ -19,11 +19,11 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 
 
-interface VictimDetailsFormProps {
+interface LegalNoticeFormProps {
     onSubmit: (data: GenerateLegalNoticeInput, files: File[]) => Promise<void>;
 }
 
-export const VictimDetailsForm: React.FC<VictimDetailsFormProps> = ({ onSubmit }) => {
+export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
@@ -78,7 +78,7 @@ export const VictimDetailsForm: React.FC<VictimDetailsFormProps> = ({ onSubmit }
   return (
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Legal Notice Generator</CardTitle>
+        <CardTitle className="text-2xl font-bold">Legal Notice Details</CardTitle>
         <CardDescription>
           Fill out the form below to generate a legal notice based on your issue.
         </CardDescription>
@@ -125,7 +125,7 @@ export const VictimDetailsForm: React.FC<VictimDetailsFormProps> = ({ onSubmit }
                     <FormItem><FormLabel>Response Deadline *</FormLabel><FormControl><Input placeholder="e.g. 15 days from receipt of this notice" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="consequencesOfNonResponse" render={({ field }) => (
-                    <FormItem><FormLabel>Consequences of Non-Response *</FormLabel><FormControl><Input placeholder="e.g. Commencement of legal proceedings without further notice." {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Consequences of Non-Response *</FormLabel><FormControl><Textarea placeholder="e.g. Commencement of legal proceedings without further notice." {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="caseNumber" render={({ field }) => (
                     <FormItem><FormLabel>Reference Case/Matter Number</FormLabel><FormControl><Input placeholder="e.g. 2024-CIV-587" {...field} /></FormControl><FormMessage /></FormItem>
@@ -142,9 +142,11 @@ export const VictimDetailsForm: React.FC<VictimDetailsFormProps> = ({ onSubmit }
                 <FormField control={form.control} name="deliveryRequirements" render={({ field }) => (
                     <FormItem><FormLabel>Delivery Requirements</FormLabel><FormControl><Input placeholder="e.g. Certified Mail, Return Receipt Requested" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <FormField control={form.control} name="specialInstructions" render={({ field }) => (
-                    <FormItem><FormLabel>Special Instructions</FormLabel><FormControl><Textarea placeholder="e.g. All communications must be directed to the undersigned legal counsel." {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
+                <div className="md:col-span-2">
+                    <FormField control={form.control} name="specialInstructions" render={({ field }) => (
+                        <FormItem><FormLabel>Special Instructions</FormLabel><FormControl><Textarea placeholder="e.g. All communications must be directed to the undersigned legal counsel." {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
                  <div className="md:col-span-2">
                     <FormField control={form.control} name="additionalProvisions" render={({ field }) => (
                         <FormItem><FormLabel>Additional Provisions</FormLabel><FormControl><Textarea placeholder="e.g. This notice is made without prejudice to any other rights or remedies available." {...field} /></FormControl><FormMessage /></FormItem>
