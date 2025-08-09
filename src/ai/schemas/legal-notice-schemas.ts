@@ -2,6 +2,14 @@
 import { z } from 'zod';
 
 export const GenerateLegalNoticeInputSchema = z.object({
+  // Guarantor Details
+  guarantorName: z.string().min(1, 'Guarantor name is required.'),
+  guarantorDob: z.string({ required_error: "Guarantor's Date of birth is required." }),
+  guarantorGender: z.enum(['male', 'female', 'other'], { required_error: "Guarantor's gender is required." }),
+  guarantorAadhaarNumber: z.string().length(12, 'Aadhaar number must be 12 digits.'),
+  guarantorPhotoUrl: z.string().optional().describe('A URL to the uploaded passport-style photo of the guarantor.'),
+
+  // Legal Notice Details
   purposeOfNotice: z.string().min(1, 'Purpose of notice is required.'),
   recipientName: z.string().min(1, 'Recipient name is required.'),
   effectiveDate: z.string({ required_error: 'Effective date is required.' }),
