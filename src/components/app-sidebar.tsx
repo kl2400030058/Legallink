@@ -56,11 +56,11 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
           "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-l-0 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
           "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
           "top-1/2 -translate-y-1/2",
-           sidebarOpen ? "right-[-1.5rem]" : "left-0"
+           sidebarOpen ? "left-64" : "left-0"
         )}
       >
-        <div className={cn("transition-transform duration-300 ease-in-out")}>
-            {sidebarOpen ? <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" /> : <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />}
+        <div className={cn("transition-transform duration-300 ease-in-out", sidebarOpen && "rotate-180")}>
+            <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
         </div>
       </button>
     </div>
