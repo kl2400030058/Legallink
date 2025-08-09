@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProfileSettings } from '@/components/profile-settings';
-import { AccountSettings } from '@/components/account-settings';
+import { PersonalizeSettings } from '@/components/personalize-settings';
 
 function Settings() {
     return (
@@ -16,13 +16,13 @@ function Settings() {
             <Tabs defaultValue="profile">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="profile">Profile</TabsTrigger>
-                    <TabsTrigger value="account">Account</TabsTrigger>
+                    <TabsTrigger value="personalize">Personalize</TabsTrigger>
                 </TabsList>
                 <TabsContent value="profile">
                     <ProfileSettings />
                 </TabsContent>
-                <TabsContent value="account">
-                    <AccountSettings />
+                <TabsContent value="personalize">
+                    <PersonalizeSettings />
                 </TabsContent>
             </Tabs>
         </div>

@@ -7,6 +7,7 @@ export interface UserProfile {
     phone?: string;
     dob?: string;
     address?: string;
+    secondAddress?: string;
 }
 
 export async function getUserData(): Promise<UserProfile | null> {
@@ -24,6 +25,7 @@ export async function getUserData(): Promise<UserProfile | null> {
             phone: data.phone,
             dob: data.dob,
             address: data.address,
+            secondAddress: data.secondAddress,
         }
     }
     return { name: user.displayName || 'New User' };
