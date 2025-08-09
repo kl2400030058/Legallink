@@ -7,22 +7,29 @@ import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { SidebarInset } from '@/components/ui/sidebar';
-import { Search } from 'lucide-react';
+import { BrainCircuit, Search } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { analyzeCaseLaw } from '@/ai/flows/analyze-case-law';
+import { analyzeCaseDetails } from '@/ai/flows/analyze-case-details-flow';
 import type { AnalyzeCaseLawOutput } from '@/ai/schemas/case-law-schemas';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { AppHeader } from '@/components/app-header';
 import { AppSidebar } from '@/components/app-sidebar';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ReactMarkdown from 'react-markdown';
 
 function CaseLawSearch() {
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [results, setResults] = useState<AnalyzeCaseLawOutput | null>(null);
+    const [analysisResult, setAnalysisResult] = useState('');
+    const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
+    const [isAnalysisDialogOpen, setIsAnalysisDialogOpen] = useState(false);
+
     const { toast } = useToast();
 
     const handleSearch = async () => {
@@ -41,6 +48,22 @@ function CaseLawSearch() {
             setIsLoading(false);
         }
     };
+    
+    const handleAnalyzeCase = async (caseId: string) => {
+        setIsAnalysisLoading(true);
+        setAnalysisResult('');
+        setIsAnalysisDialogOpen(true);
+        try {
+            const res = await analyzeCaseDetails({ caseId });
+            setAnalysisResult(res.analysis);
+        } catch (error: any) {
+            toast({ title: "Error analyzing case details", description: error.message, variant: "destructive" });
+            setAnalysisResult(`Failed to analyze the case: ${error.message}`);
+        } finally {
+            setIsAnalysisLoading(false);
+        }
+    };
+
 
     return (
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
@@ -102,10 +125,16 @@ function CaseLawSearch() {
                                                 </AccordionTrigger>
                                                 <AccordionContent>
                                                     <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-                                                        <div className="flex flex-wrap gap-2">
-                                                            <Badge variant="outline">Jurisdiction: {caseItem.jurisdiction}</Badge>
-                                                            <Badge variant="outline">Court: {caseItem.court}</Badge>
-                                                            <Badge variant={caseItem.outcome === "Upheld" ? "default" : "destructive"}>Outcome: {caseItem.outcome}</Badge>
+                                                        <div className="flex justify-between items-center">
+                                                            <div className="flex flex-wrap gap-2">
+                                                                <Badge variant="outline">Jurisdiction: {caseItem.jurisdiction}</Badge>
+                                                                <Badge variant="outline">Court: {caseItem.court}</Badge>
+                                                                <Badge variant={caseItem.outcome === "Upheld" ? "default" : "destructive"}>Outcome: {caseItem.outcome}</Badge>
+                                                            </div>
+                                                            <Button size="sm" onClick={() => handleAnalyzeCase(caseItem.case_id)}>
+                                                                <BrainCircuit className="mr-2 h-4 w-4"/>
+                                                                Analyze Case
+                                                            </Button>
                                                         </div>
                                                         <div>
                                                             <h4 className="font-semibold">AI Analysis:</h4>
@@ -148,6 +177,31 @@ function CaseLawSearch() {
                     )}
                 </div>
             </div>
+             <Dialog open={isAnalysisDialogOpen} onOpenChange={setIsAnalysisDialogOpen}>
+                <DialogContent className="sm:max-w-3xl h-3/4 flex flex-col">
+                    <DialogHeader>
+                        <DialogTitle>AI Case Analysis</DialogTitle>
+                        <DialogDescription>
+                           In-depth analysis of the selected case.
+                        </DialogDescription>
+                    </DialogHeader>
+                     <div className="flex-1 overflow-y-auto pr-4">
+                        {isAnalysisLoading ? (
+                             <div className="flex items-center justify-center h-full">
+                                <div className="space-y-4 w-full">
+                                    <Skeleton className="h-8 w-3/4" />
+                                    <Skeleton className="h-24 w-full" />
+                                    <Skeleton className="h-16 w-full" />
+                                </div>
+                             </div>
+                        ) : (
+                            <ReactMarkdown className="prose dark:prose-invert max-w-none">
+                                {analysisResult}
+                            </ReactMarkdown>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
