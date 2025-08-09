@@ -10,18 +10,13 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
 import caseLawData from '@/../case_law.json';
+import { GenerateLegalNoticeInputSchema } from '../schemas/legal-notice-schemas';
+export type { GenerateLegalNoticeInput } from '../schemas/legal-notice-schemas';
 
-const GenerateLegalNoticeInputSchema = z.object({
-  issueDescription: z
-    .string()
-    .describe('A description of the legal issue in plain language.'),
-  fileUrls: z.array(z.string()).optional().describe('An optional list of URLs to supporting documents.'),
-});
-export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;
 
 const GenerateLegalNoticeOutputSchema = z.object({
   legalNotice: z
@@ -35,7 +30,7 @@ const GenerateLegalNoticeOutputSchema = z.object({
 });
 export type GenerateLegalNoticeOutput = z.infer<typeof GenerateLegalNoticeOutputSchema>;
 
-export async function generateLegalNotice(input: GenerateLegalNoticeInput): Promise<GenerateLegalNoticeOutput> {
+export async function generateLegalNotice(input: z.infer<typeof GenerateLegalNoticeInputSchema>): Promise<GenerateLegalNoticeOutput> {
   return generateLegalNoticeFlow(input);
 }
 
@@ -43,9 +38,9 @@ const generateLegalNoticePrompt = ai.definePrompt({
   name: 'generateLegalNoticePrompt',
   input: {schema: GenerateLegalNoticeInputSchema},
   output: {schema: GenerateLegalNoticeOutputSchema},
-  prompt: `You are a legal assistant. Based on the user's description of their legal issue, do the following:
-1. Generate a formal legal notice in markdown format.
-2. Provide a 'Suggestion Section' in markdown format. This section should analyze the case, suggest a possible solution, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and relevant case laws. This will help the user in discussions with their lawyer.
+  prompt: `You are a legal assistant. Based on the user's provided details, do the following:
+1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document.
+2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and any relevant case laws. This will help the user in discussions with their lawyer.
 
 If the user provides supporting documents, analyze them to get more context about the case.
 
@@ -54,8 +49,22 @@ Indian Penal Code: ${JSON.stringify(ipcData)}
 Constitution of India: ${JSON.stringify(constitutionData)}
 Case Law: ${JSON.stringify(caseLawData)}
 
-
-Issue Description: {{{issueDescription}}}
+Here are the details for the legal notice:
+- Purpose of Notice: {{{purposeOfNotice}}}
+- Recipient Name: {{{recipientName}}}
+- Effective Date: {{{effectiveDate}}}
+- Subject Matter: {{{subjectMatter}}}
+- Legal Basis: {{{legalBasis}}}
+- Required Actions: {{{requiredActions}}}
+- Response Deadline: {{{responseDeadline}}}
+- Consequences of Non-Response: {{{consequencesOfNonResponse}}}
+- Reference Case/Matter Number: {{{caseNumber}}}
+- Specific Statutes: {{{specificStatutes}}}
+- Jurisdictional Requirements: {{{jurisdiction}}}
+- Notice Period: {{{noticePeriod}}}
+- Delivery Requirements: {{{deliveryRequirements}}}
+- Special Instructions: {{{specialInstructions}}}
+- Additional Provisions: {{{additionalProvisions}}}
 
 {{#if fileUrls}}
 Supporting Documents:
