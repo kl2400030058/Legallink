@@ -27,15 +27,16 @@ const analyzeCaseLawPrompt = ai.definePrompt({
     name: 'analyzeCaseLawPrompt',
     input: {schema: AnalyzeCaseLawInputSchema},
     output: {schema: AnalyzeCaseLawOutputSchema},
+    model: 'googleai/gemini-2.0-flash',
     prompt: `You are a legal research assistant. Your task is to analyze the user's query and find relevant cases from the provided JSON data of case laws. 
     
-    For each relevant case you identify, you must provide an 'analysis' explaining why it is relevant to the user's query.
+    For each relevant case you identify, you must provide an 'analysis' explaining why it is relevant to the user's query. This analysis should be included in the 'analysis' field for each case object you return.
     
     User Query: {{{query}}}
 
     Case Law Data: ${JSON.stringify(caseLawData)}
     
-    Please return a list of relevant cases with your analysis for each. If no cases are relevant, return an empty list.
+    Please return a list of relevant cases with your analysis for each. If no cases are relevant, return an empty list inside the 'relevantCases' field.
     `,
 });
 
@@ -51,4 +52,3 @@ const analyzeCaseLawFlow = ai.defineFlow(
         return output!;
     }
 );
-
