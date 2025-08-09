@@ -3,26 +3,21 @@
 
 import {
   Sidebar,
-  SidebarContent,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Gavel, ChevronLeft } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { UserSidebar } from './user-sidebar';
+import { LawyerSidebar } from './lawyer-sidebar';
 
 interface AppSidebarProps {
     sidebarOpen: boolean;
     toggleSidebar: () => void;
+    role: 'user' | 'lawyer';
 }
 
-export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
-  const pathname = usePathname();
-
+export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps) {
   return (
     <div
       className={cn(
@@ -31,63 +26,26 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
       )}
     >
       <Sidebar>
-        <div className={cn("transition-opacity duration-200 h-full flex flex-col", !sidebarOpen && "opacity-0")}>
+        <div className="flex h-full flex-col">
             <SidebarHeader>
             <Card>
                 <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-xl">
+                <CardTitle className={cn(
+                  "flex items-center gap-2 text-xl transition-all duration-300",
+                  !sidebarOpen && "justify-center"
+                  )}>
                     <Gavel className="h-8 w-8 text-primary" />
-                    <span>
+                    <span className={cn(
+                      "transition-opacity",
+                      !sidebarOpen && "opacity-0 w-0"
+                    )}>
                     LegalLink AI
                     </span>
                 </CardTitle>
                 </CardHeader>
             </Card>
             </SidebarHeader>
-            <SidebarContent>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                <Link href="/" className="w-full">
-                    <SidebarMenuButton isActive={pathname === '/'}>
-                    <Gavel />
-                    <span>
-                        Legal Notice Generator
-                    </span>
-                    </SidebarMenuButton>
-                </Link>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                <Link href="/case-law" className="w-full">
-                    <SidebarMenuButton isActive={pathname === '/case-law'}>
-                    <Scale />
-                    <span>
-                        Case Law Database
-                    </span>
-                    </SidebarMenuButton>
-                </Link>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                <Link href="/articles" className="w-full">
-                    <SidebarMenuButton isActive={pathname === '/articles'}>
-                    <NotebookText />
-                    <span>
-                        Articles & Sections
-                    </span>
-                    </SidebarMenuButton>
-                </Link>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                <Link href="/settings" className="w-full">
-                    <SidebarMenuButton isActive={pathname === '/settings'}>
-                    <Settings />
-                    <span>
-                        Settings
-                    </span>
-                    </SidebarMenuButton>
-                </Link>
-                </SidebarMenuItem>
-            </SidebarMenu>
-            </SidebarContent>
+            {role === 'lawyer' ? <LawyerSidebar /> : <UserSidebar />}
         </div>
       </Sidebar>
       <button

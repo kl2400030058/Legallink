@@ -1,3 +1,4 @@
+
 import { auth, db } from '@/lib/firebase';
 import { 
   createUserWithEmailAndPassword, 
@@ -20,6 +21,7 @@ const SignUpSchema = z.object({
   email: z.string().email(),
   phone: z.string(),
   password: z.string(),
+  role: z.enum(['user', 'lawyer']),
 });
 export type SignUpInput = z.infer<typeof SignUpSchema>;
 
@@ -44,6 +46,7 @@ export async function createUser(input: SignUpInput) {
       name: input.name,
       email: input.email,
       phone: input.phone,
+      role: input.role,
       createdAt: new Date().toISOString(),
     });
 
@@ -68,7 +71,7 @@ export async function signInUser(input: SignInInput) {
     }
 }
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(role: string) {
   const provider = new GoogleAuthProvider();
   try {
     const userCredential = await signInWithPopup(auth, provider);
@@ -83,6 +86,7 @@ export async function signInWithGoogle() {
         name: user.displayName,
         email: user.email,
         phone: user.phoneNumber || '',
+        role: role,
         createdAt: new Date().toISOString(),
       });
     }

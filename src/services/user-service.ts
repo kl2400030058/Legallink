@@ -8,6 +8,17 @@ export interface UserProfile {
     dob?: string;
     address?: string;
     secondAddress?: string;
+    role: 'user' | 'lawyer';
+    guarantor?: GuarantorProfile;
+}
+
+export interface GuarantorProfile {
+    name: string;
+    dob: string;
+    gender: string;
+    aadhaarUrl?: string;
+    passportUrl?: string;
+    faceImageUrl?: string;
 }
 
 export async function getUserData(): Promise<UserProfile | null> {
@@ -26,12 +37,14 @@ export async function getUserData(): Promise<UserProfile | null> {
             dob: data.dob,
             address: data.address,
             secondAddress: data.secondAddress,
+            role: data.role || 'user',
+            guarantor: data.guarantor,
         }
     }
-    return { name: user.displayName || 'New User' };
+    return { name: user.displayName || 'New User', role: 'user' };
 }
 
-export async function updateUserData(data: UserProfile) {
+export async function updateUserData(data: Partial<UserProfile>) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');

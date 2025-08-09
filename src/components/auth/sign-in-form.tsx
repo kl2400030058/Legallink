@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useForm } from "react-hook-form"
@@ -52,7 +53,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
   }
 
-export function SignInForm() {
+export function SignInForm({ role }: { role: string }) {
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const { toast } = useToast()
@@ -89,7 +90,7 @@ export function SignInForm() {
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
     try {
-      const user = await signInWithGoogle();
+      const user = await signInWithGoogle(role);
       if (user) {
         toast({
           title: "Success",

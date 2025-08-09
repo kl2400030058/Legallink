@@ -1,3 +1,4 @@
+
 import { SignUpForm } from '@/components/auth/sign-up-form';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Gavel } from 'lucide-react';
