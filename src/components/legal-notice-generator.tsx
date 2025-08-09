@@ -1,8 +1,8 @@
 
+
 "use client";
 
 import { useRef, useState } from "react";
-import { LegalNoticeForm } from "./legal-notice-form";
 import { generateLegalNotice, GenerateLegalNoticeInput } from "@/ai/flows/generate-legal-notice";
 import { useToast } from "@/hooks/use-toast";
 import { uploadFiles } from "@/services/storage-service";
@@ -70,9 +70,6 @@ export function LegalNoticeGenerator() {
 
   return (
     <div className="flex flex-col flex-1 gap-4">
-      <div>
-        <LegalNoticeForm onGenerate={handleGenerate} isLoading={isLoading} />
-      </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Card className="shadow-lg rounded-lg flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
