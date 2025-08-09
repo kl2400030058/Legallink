@@ -6,7 +6,7 @@ import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, Search, Languages, Volume2 } from 'lucide-react';
+import { BrainCircuit, Search, Languages, Volume2, Landmark } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import caseLawData from '@/../case_law.json';
 
 const indianLanguages = [
     { value: 'English', label: 'English' },
@@ -40,6 +41,8 @@ function CaseLawSearch() {
     const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
     const [selectedLanguage, setSelectedLanguage] = useState('English');
     const { toast } = useToast();
+    
+    const latestCases = [...caseLawData].sort((a, b) => b.year - a.year).slice(0, 3);
 
     const handleSearch = async () => {
         if (!query.trim()) {
@@ -64,24 +67,23 @@ function CaseLawSearch() {
         setIsAnalysisDialogOpen(true);
     };
     
-    const handleAnalyzeCase = async (caseId: string, language: string) => {
-        setIsAnalysisLoading(true);
-        setAnalysisResult(null);
-        try {
-            const res = await analyzeCaseDetails({ caseId, language });
-            setAnalysisResult(res);
-        } catch (error: any) {
-            toast({ title: "Error analyzing case details", description: error.message, variant: "destructive" });
-        } finally {
-            setIsAnalysisLoading(false);
-        }
-    };
-    
     useEffect(() => {
         if (selectedCaseId && isAnalysisDialogOpen) {
+            const handleAnalyzeCase = async (caseId: string, language: string) => {
+                setIsAnalysisLoading(true);
+                setAnalysisResult(null);
+                try {
+                    const res = await analyzeCaseDetails({ caseId, language });
+                    setAnalysisResult(res);
+                } catch (error: any) {
+                    toast({ title: "Error analyzing case details", description: error.message, variant: "destructive" });
+                } finally {
+                    setIsAnalysisLoading(false);
+                }
+            };
             handleAnalyzeCase(selectedCaseId, selectedLanguage);
         }
-    }, [selectedCaseId, selectedLanguage, isAnalysisDialogOpen]);
+    }, [selectedCaseId, selectedLanguage, isAnalysisDialogOpen, toast]);
 
 
     return (
@@ -193,6 +195,28 @@ function CaseLawSearch() {
                         </CardContent>
                     </Card>
                 )}
+
+                {!results && !isLoading && (
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Landmark/> Latest Landmark Cases</CardTitle>
+                            <CardDescription>
+                                Here are some of the most recent cases in the database.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {latestCases.map(caseItem => (
+                                <div key={caseItem.case_id} className="border-b pb-4 last:border-b-0">
+                                    <h2 className="text-lg font-semibold">{caseItem.case_name} ({caseItem.year})</h2>
+                                    <p className="text-sm text-muted-foreground mt-1">{caseItem.summary}</p>
+                                     <Button size="sm" variant="link" className="p-0 h-auto mt-2" onClick={() => openAnalysisDialog(caseItem.case_id)}>
+                                        Analyze Case
+                                    </Button>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )}
             </div>
              <Dialog open={isAnalysisDialogOpen} onOpenChange={setIsAnalysisDialogOpen}>
                 <DialogContent className="sm:max-w-3xl h-3/4 flex flex-col">
@@ -291,3 +315,5 @@ export default function CaseLawPage() {
         <CaseLawSearch />
     );
 }
+
+    
