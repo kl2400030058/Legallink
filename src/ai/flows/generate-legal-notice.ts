@@ -19,6 +19,7 @@ const GenerateLegalNoticeInputSchema = z.object({
   issueDescription: z
     .string()
     .describe('A description of the legal issue in plain language.'),
+  fileUrls: z.array(z.string()).optional().describe('An optional list of URLs to supporting documents.'),
 });
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;
 
@@ -46,13 +47,23 @@ const generateLegalNoticePrompt = ai.definePrompt({
 1. Generate a formal legal notice in markdown format.
 2. Provide a 'Suggestion Section' in markdown format. This section should analyze the case, suggest a possible solution, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and relevant case laws. This will help the user in discussions with their lawyer.
 
+If the user provides supporting documents, analyze them to get more context about the case.
+
 Here is the data you can use for your analysis:
 Indian Penal Code: ${JSON.stringify(ipcData)}
 Constitution of India: ${JSON.stringify(constitutionData)}
 Case Law: ${JSON.stringify(caseLawData)}
 
 
-Issue Description: {{{issueDescription}}}`,
+Issue Description: {{{issueDescription}}}
+
+{{#if fileUrls}}
+Supporting Documents:
+{{#each fileUrls}}
+- {{{this}}}
+{{/each}}
+{{/if}}
+`,
 });
 
 const generateLegalNoticeFlow = ai.defineFlow(

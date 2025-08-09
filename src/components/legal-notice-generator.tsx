@@ -11,16 +11,30 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, Lightbulb, Send } from "lucide-react";
+import { Edit, Lightbulb, Send, Paperclip, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
+import { uploadFiles } from "@/services/storage-service";
+import { Badge } from "@/components/ui/badge";
 
 export function LegalNoticeGenerator() {
   const [issueDescription, setIssueDescription] = useState("");
   const [legalNotice, setLegalNotice] = useState("");
   const [suggestions, setSuggestions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
   const { toast } = useToast();
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setFiles((prevFiles) => [...prevFiles, ...Array.from(event.target.files!)]);
+    }
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+  };
+
 
   const handleGenerate = async () => {
     if (!issueDescription.trim()) {
@@ -36,13 +50,21 @@ export function LegalNoticeGenerator() {
     setSuggestions("");
 
     try {
-      const result = await generateLegalNotice({ issueDescription });
+      let uploadedFileUrls: string[] = [];
+      if (files.length > 0) {
+        uploadedFileUrls = await uploadFiles(files);
+      }
+
+      const result = await generateLegalNotice({
+        issueDescription,
+        fileUrls: uploadedFileUrls,
+      });
       setLegalNotice(result.legalNotice);
       setSuggestions(result.suggestions);
-    } catch (e) {
+    } catch (e: any) {
       toast({
         title: "Error",
-        description: "Failed to generate legal notice. Please try again.",
+        description: e.message || "Failed to generate legal notice. Please try again.",
         variant: "destructive",
       });
       console.error(e);
@@ -53,54 +75,78 @@ export function LegalNoticeGenerator() {
 
   return (
     <div className="flex flex-col h-full">
-       <div className="px-4 py-4 bg-background border-b">
+      <div className="px-4 py-4 bg-background border-b">
         <div className="relative max-w-xl mx-auto">
           <Textarea
             placeholder="e.g., My tenant has not paid rent for two months..."
             value={issueDescription}
             onChange={(e) => setIssueDescription(e.target.value)}
             rows={1}
-            className="pr-16 min-h-[48px] resize-none"
+            className="pr-24 min-h-[48px] resize-none"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 handleGenerate();
               }
             }}
           />
-          <Button
-            size="icon"
-            className="absolute top-1/2 right-3 -translate-y-1/2"
-            onClick={handleGenerate}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <svg
-                className="animate-spin h-5 w-5"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-            ) : (
-              <Send className="h-5 w-5" />
-            )}
-            <span className="sr-only">Generate</span>
-          </Button>
+          <div className="absolute top-1/2 right-3 -translate-y-1/2 flex items-center gap-2">
+            <label htmlFor="file-upload" className="cursor-pointer">
+              <Paperclip className="h-5 w-5 text-muted-foreground hover:text-primary" />
+              <input
+                id="file-upload"
+                type="file"
+                multiple
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </label>
+            <Button
+              size="icon"
+              onClick={handleGenerate}
+              disabled={isLoading}
+              className="h-8 w-8"
+            >
+              {isLoading ? (
+                <svg
+                  className="animate-spin h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              ) : (
+                <Send className="h-5 w-5" />
+              )}
+              <span className="sr-only">Generate</span>
+            </Button>
+          </div>
         </div>
+        {files.length > 0 && (
+          <div className="max-w-xl mx-auto mt-2 flex flex-wrap gap-2">
+            {files.map((file, index) => (
+              <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                {file.name}
+                <button onClick={() => handleRemoveFile(index)} className="rounded-full hover:bg-muted-foreground/20 p-0.5">
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            ))}
+          </div>
+        )}
       </div>
       <div className="flex-grow container mx-auto py-8 px-4 md:px-6">
         <div className="grid gap-8 md:grid-cols-2 items-start">
@@ -144,7 +190,7 @@ export function LegalNoticeGenerator() {
             <CardContent>
               <div className="prose prose-sm dark:prose-invert max-w-none h-[400px] overflow-auto rounded-md border p-2">
                 {isLoading && !suggestions && (
-                   <div className="flex items-center justify-center h-full text-muted-foreground">
+                  <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating AI suggestions...</p>
                   </div>
                 )}
