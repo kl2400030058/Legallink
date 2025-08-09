@@ -31,7 +31,7 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
       )}
     >
       <Sidebar>
-        <div className={cn("transition-opacity duration-200", !sidebarOpen && "opacity-0 h-0")}>
+        <div className={cn("transition-opacity duration-200 h-full flex flex-col", !sidebarOpen && "opacity-0")}>
             <SidebarHeader>
             <Card>
                 <CardHeader>
@@ -95,16 +95,11 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
         className={cn(
           "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-l-0 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
           "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-          "top-1/2 -translate-y-1/2",
-          sidebarOpen ? "right-[-1.5rem]" : "right-[-1.5rem] bg-transparent border-none"
+          "top-1/2 -translate-y-1/2 right-[-1.5rem]"
         )}
       >
-        <div className={cn("absolute transition-all duration-300 ease-in-out", !sidebarOpen && "left-1/2 -translate-x-1/2")}>
-            {sidebarOpen ? (
+        <div className={cn("transition-transform duration-300 ease-in-out", !sidebarOpen && "rotate-180")}>
             <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
-            ) : (
-            <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
-            )}
         </div>
       </button>
     </div>
