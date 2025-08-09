@@ -19,7 +19,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className='min-h-screen bg-background'>
       <AppSidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "pl-64" : "pl-14")}>
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "pl-64" : "pl-[4.5rem]")}>
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
