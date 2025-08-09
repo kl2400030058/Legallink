@@ -1,6 +1,7 @@
 import { LegalNoticeGenerator } from '@/components/legal-notice-generator';
 import {
   Sidebar,
+  SidebarClose,
   SidebarContent,
   SidebarHeader,
   SidebarInset,
@@ -16,7 +17,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background font-body text-foreground">
        <Sidebar>
-        <SidebarHeader>
+        <SidebarHeader className="relative">
+           <SidebarClose />
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-xl">
