@@ -26,7 +26,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             "group/button fixed z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
             "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
             "top-1/2 -translate-y-1/2",
-            sidebarOpen ? "left-64 -translate-x-full" : "left-0"
+            sidebarOpen ? "left-64" : "left-0"
         )}
         >
         {sidebarOpen ? (
@@ -35,7 +35,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
         )}
       </button>
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col transition-all duration-300 ease-in-out group-data-[state=collapsed]:ml-6">
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
