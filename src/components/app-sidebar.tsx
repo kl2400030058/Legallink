@@ -5,7 +5,7 @@ import {
   Sidebar,
   SidebarHeader,
 } from '@/components/ui/sidebar';
-import { Gavel, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Gavel, ChevronLeft } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { UserSidebar } from './user-sidebar';
@@ -31,10 +31,9 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
             <Card>
                 <CardHeader>
                 <CardTitle className={cn(
-                  "flex items-center gap-2 text-xl transition-all duration-300",
-                  !sidebarOpen && "justify-center"
+                  "flex items-center justify-center gap-2 text-xl transition-all duration-300"
                   )}>
-                    <Gavel className="h-8 w-8 text-primary" />
+                    <Gavel className="h-8 w-8 text-amber-800 dark:text-amber-600" />
                     <span className={cn(
                       "transition-opacity whitespace-nowrap",
                       !sidebarOpen && "opacity-0 w-0"
