@@ -36,7 +36,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className='flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
+          <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
             <AppSidebar />
             <div className="flex-grow flex flex-col">
               <AppHeader onToggleSidebar={toggleSidebar} />
