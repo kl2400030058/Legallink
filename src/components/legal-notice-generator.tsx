@@ -199,7 +199,7 @@ export function LegalNoticeGenerator() {
                 <span className="sr-only">Download PDF</span>
               </Button>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto">
+            <CardContent className="flex-1">
               <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
                 {isLoading && !legalNotice && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
@@ -226,7 +226,7 @@ export function LegalNoticeGenerator() {
                 Here are some suggestions and relevant legal sections.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto">
+            <CardContent className="flex-1">
               <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
                 {isLoading && !suggestions && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
