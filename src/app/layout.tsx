@@ -23,7 +23,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <button
         onClick={toggleSidebar}
         className={cn(
-            "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+            "group/button fixed z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
             "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
             "top-1/2 -translate-y-1/2",
             sidebarOpen ? "left-64 -translate-x-full" : "left-0"
