@@ -7,12 +7,13 @@ import { getFirestore } from "firebase/firestore";
 // IMPORTANT: This object is populated automatically by the AI.
 // Do not replace it with your own config.
 const firebaseConfig = {
-  apiKey: "API_KEY",
-  authDomain: "PROJECT_ID.firebaseapp.com",
-  projectId: "PROJECT_ID",
-  storageBucket: "PROJECT_ID.appspot.com",
-  messagingSenderId: "MESSAGING_SENDER_ID",
-  appId: "APP_ID"
+  "projectId": "legallink-ai",
+  "appId": "1:438802646115:web:49ca4af3e924fd63d36456",
+  "storageBucket": "legallink-ai.firebasestorage.app",
+  "apiKey": "AIzaSyD8l63aVSMQcBwNo-Ze96PIGcbz9PLw7_o",
+  "authDomain": "legallink-ai.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "438802646115"
 };
 
 // Initialize Firebase
