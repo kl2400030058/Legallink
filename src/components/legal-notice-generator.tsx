@@ -19,6 +19,7 @@ import { uploadFiles } from "@/services/storage-service";
 import { Badge } from "@/components/ui/badge";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { useSidebar } from "@/components/ui/sidebar";
 
 export function LegalNoticeGenerator() {
   const [issueDescription, setIssueDescription] = useState("");
@@ -28,6 +29,8 @@ export function LegalNoticeGenerator() {
   const [files, setFiles] = useState<File[]>([]);
   const { toast } = useToast();
   const legalNoticeRef = useRef<HTMLDivElement>(null);
+  const { setOpen, setOpenMobile, isMobile, open, openMobile } = useSidebar();
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
@@ -49,6 +52,14 @@ export function LegalNoticeGenerator() {
       });
       return;
     }
+    
+    if (isMobile && openMobile) {
+        setOpenMobile(false);
+    }
+    if (!isMobile && open) {
+        setOpen(false);
+    }
+
     setIsLoading(true);
     setLegalNotice("");
     setSuggestions("");
