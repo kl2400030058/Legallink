@@ -30,7 +30,7 @@ const guarantorFormSchema = z.object({
 type GuarantorFormInput = z.infer<typeof guarantorFormSchema>;
 
 interface GuarantorFormProps {
-    onSubmit: (data: GuarantorProfile) => void;
+    onSubmit: (data: GuarantorProfile) => Promise<void>;
 }
 
 export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
@@ -91,7 +91,7 @@ export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
                 aadhaarNumber: data.aadhaarNumber,
             };
             const savedData = await saveGuarantorData(guarantorDataToSave, photoFile);
-            onSubmit(savedData);
+            await onSubmit(savedData);
         } catch (error: any) {
             toast({ title: "Error", description: error.message, variant: "destructive" });
         } finally {

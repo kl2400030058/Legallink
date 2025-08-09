@@ -47,7 +47,7 @@ export default function Home() {
     generatorRef.current?.handleGenerate(data, files);
   };
   
-  const handleGuarantorSubmit = (data: GuarantorProfile) => {
+  const handleGuarantorSubmit = async (data: GuarantorProfile) => {
       // In a real app, OTP verification would happen here.
       // For now, we'll just mark it as verified on successful form submission.
       setGuarantorVerified(true);
