@@ -10,17 +10,46 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
+  return (
+    <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
+      <AppSidebar />
+      <div className="flex flex-1 flex-col">
+        <AppHeader />
+        <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
+          <button
+            onClick={toggleSidebar}
+            className={cn(
+                "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+                "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                sidebarOpen ? "left-64 top-1/2 -translate-y-1/2 -translate-x-full" : "left-0 top-1/2 -translate-y-1/2"
+            )}
+            >
+            {sidebarOpen ? (
+                <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
+            ) : (
+                <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
+            )}
+          </button>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -38,29 +67,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
-            <AppSidebar />
-            <div className="flex flex-1 flex-col">
-              <AppHeader />
-              <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
-                 <button
-                    onClick={toggleSidebar}
-                    className={cn(
-                        "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
-                        "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                        sidebarOpen ? "left-64 top-16 -translate-x-full" : "left-0 top-1/2 -translate-y-1/2"
-                    )}
-                    >
-                    {sidebarOpen ? (
-                        <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
-                    ) : (
-                        <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
-                    )}
-                 </button>
+            <AppLayout>
                 {children}
-              </main>
-            </div>
-          </div>
+            </AppLayout>
           <Toaster />
         </ThemeProvider>
       </body>
