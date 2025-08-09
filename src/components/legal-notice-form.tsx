@@ -40,7 +40,7 @@ export function LegalNoticeForm({ onGenerate, isLoading }: LegalNoticeFormProps)
             deliveryRequirements: '',
             specialInstructions: '',
             additionalProvisions: '',
-        }
+        },
     });
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,8 +53,8 @@ export function LegalNoticeForm({ onGenerate, isLoading }: LegalNoticeFormProps)
         setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
     };
     
-    const onSubmit = (data: GenerateLegalNoticeInput) => {
-        onGenerate(data, files);
+    const onSubmit = (data: any) => {
+        onGenerate({ ...data, effectiveDate: data.effectiveDate.toISOString() }, files);
     }
 
     return (
@@ -70,9 +70,9 @@ export function LegalNoticeForm({ onGenerate, isLoading }: LegalNoticeFormProps)
                     <FormField control={form.control} name="effectiveDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Effective Date *</FormLabel><Popover>
                             <PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent>
+                            <PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={new Date(field.value)} onSelect={field.onChange} initialFocus /></PopoverContent>
                         </Popover><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="subjectMatter" render={({ field }) => (

@@ -7,7 +7,7 @@ export const GenerateLegalNoticeInputSchema = z.object({
   effectiveDate: z.string({ required_error: 'Effective date is required.' }),
   subjectMatter: z.string().min(1, 'Subject matter is required.'),
   legalBasis: z.string().min(1, 'Legal basis is required.'),
-  requiredActions: z.string().min(1, 'Required actions are required.'),
+  requiredActions: z.string().min(1, 'Required actions is required.'),
   responseDeadline: z.string().min(1, 'Response deadline is required.'),
   consequencesOfNonResponse: z.string().min(1, 'Consequences of non-response are required.'),
   caseNumber: z.string().optional(),
