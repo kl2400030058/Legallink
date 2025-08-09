@@ -64,6 +64,7 @@ export function LegalNoticeGenerator() {
     setIsLoading(true);
     html2canvas(legalNoticeRef.current, {
       scale: 2,
+      backgroundColor: null,
     }).then((canvas) => {
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF({
@@ -101,7 +102,7 @@ export function LegalNoticeGenerator() {
               </Button>
             </CardHeader>
             <CardContent className="flex-1">
-              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px]">
+              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px] bg-background">
                 {isLoading && !legalNotice && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating your legal notice...</p>
