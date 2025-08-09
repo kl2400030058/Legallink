@@ -73,15 +73,16 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   }
 
   return (
-    <header className="flex-shrink-0 flex items-center justify-between p-4 border-b sticky top-0 bg-background z-20">
+    <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7"
+          className="h-8 w-8"
           onClick={onToggleSidebar}
         >
           <PanelLeftOpen />
+           <span className="sr-only">Toggle sidebar</span>
         </Button>
         <h1 className="text-2xl font-bold">{getTitle()}</h1>
       </div>

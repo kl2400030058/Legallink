@@ -8,9 +8,6 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
   Tooltip,
   TooltipContent,
@@ -32,11 +29,11 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     return (
-      <div
+      <aside
         ref={ref}
         className={cn(
-          "flex-shrink-0 bg-sidebar text-sidebar-foreground flex flex-col transition-all duration-200 ease-in-out z-40",
-          "h-screen",
+          "bg-sidebar text-sidebar-foreground flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out z-40",
+          "h-screen sticky top-0",
           "group-data-[state=expanded]:w-64",
           "group-data-[state=collapsed]:w-20",
           className
@@ -44,7 +41,7 @@ const Sidebar = React.forwardRef<
         {...props}
       >
         {children}
-      </div>
+      </aside>
     )
   }
 )

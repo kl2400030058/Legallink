@@ -38,7 +38,7 @@ export default function RootLayout({
         >
           <div className='group flex min-h-screen' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
             <AppSidebar />
-            <div className="flex-grow flex flex-col">
+            <div className="flex flex-1 flex-col">
               <AppHeader onToggleSidebar={toggleSidebar} />
               <main className="flex-grow overflow-y-auto p-4 md:p-6">
                 {children}
