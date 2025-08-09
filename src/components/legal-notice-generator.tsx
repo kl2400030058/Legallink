@@ -109,13 +109,13 @@ export function LegalNoticeGenerator() {
   return (
     <div className="flex flex-col h-full">
       <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
-        <div className="relative max-w-xl mx-auto">
+        <div className="flex items-center gap-2 max-w-xl mx-auto">
           <Textarea
             placeholder="e.g., My tenant has not paid rent for two months..."
             value={issueDescription}
             onChange={(e) => setIssueDescription(e.target.value)}
             rows={1}
-            className="pr-24 min-h-[48px] resize-none"
+            className="flex-1 min-h-[48px] resize-none"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -123,7 +123,7 @@ export function LegalNoticeGenerator() {
               }
             }}
           />
-          <div className="absolute top-1/2 right-3 -translate-y-1/2 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <label htmlFor="file-upload" className="cursor-pointer">
               <Paperclip className="h-5 w-5 text-muted-foreground hover:text-primary" />
               <input
