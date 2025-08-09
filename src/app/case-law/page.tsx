@@ -6,27 +6,40 @@ import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, Search } from 'lucide-react';
+import { BrainCircuit, Search, Languages, Volume2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { analyzeCaseLaw } from '@/ai/flows/analyze-case-law';
-import { analyzeCaseDetails } from '@/ai/flows/analyze-case-details-flow';
+import { analyzeCaseDetails, AnalyzeCaseDetailsOutput } from '@/ai/flows/analyze-case-details-flow';
 import type { AnalyzeCaseLawOutput } from '@/ai/schemas/case-law-schemas';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import ReactMarkdown from 'react-markdown';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const indianLanguages = [
+    { value: 'English', label: 'English' },
+    { value: 'Hindi', label: 'Hindi (हिन्दी)' },
+    { value: 'Bengali', label: 'Bengali (বাংলা)' },
+    { value: 'Tamil', label: 'Tamil (தமிழ்)' },
+    { value: 'Telugu', label: 'Telugu (తెలుగు)' },
+    { value: 'Marathi', label: 'Marathi (मराठी)' },
+    { value: 'Gujarati', label: 'Gujarati (ગુજરાતી)' },
+    { value: 'Kannada', label: 'Kannada (ಕನ್ನಡ)' },
+];
 
 function CaseLawSearch() {
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [results, setResults] = useState<AnalyzeCaseLawOutput | null>(null);
-    const [analysisResult, setAnalysisResult] = useState('');
+    const [analysisResult, setAnalysisResult] = useState<AnalyzeCaseDetailsOutput | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
     const [isAnalysisDialogOpen, setIsAnalysisDialogOpen] = useState(false);
-
+    const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+    const [selectedLanguage, setSelectedLanguage] = useState('English');
     const { toast } = useToast();
 
     const handleSearch = async () => {
@@ -46,20 +59,31 @@ function CaseLawSearch() {
         }
     };
     
-    const handleAnalyzeCase = async (caseId: string) => {
-        setIsAnalysisLoading(true);
-        setAnalysisResult('');
+    const openAnalysisDialog = (caseId: string) => {
+        setSelectedCaseId(caseId);
         setIsAnalysisDialogOpen(true);
+        handleAnalyzeCase(caseId, selectedLanguage);
+    };
+    
+    const handleAnalyzeCase = async (caseId: string, language: string) => {
+        setIsAnalysisLoading(true);
+        setAnalysisResult(null);
         try {
-            const res = await analyzeCaseDetails({ caseId });
-            setAnalysisResult(res.analysis);
+            const res = await analyzeCaseDetails({ caseId, language });
+            setAnalysisResult(res);
         } catch (error: any) {
             toast({ title: "Error analyzing case details", description: error.message, variant: "destructive" });
-            setAnalysisResult(`Failed to analyze the case: ${error.message}`);
+            // Optionally set an error state in analysisResult to display in the dialog
         } finally {
             setIsAnalysisLoading(false);
         }
     };
+    
+    useEffect(() => {
+        if (selectedCaseId && isAnalysisDialogOpen) {
+            handleAnalyzeCase(selectedCaseId, selectedLanguage);
+        }
+    }, [selectedLanguage]);
 
 
     return (
@@ -127,7 +151,7 @@ function CaseLawSearch() {
                                                             <Badge variant="outline">Court: {caseItem.court}</Badge>
                                                             <Badge variant={caseItem.outcome === "Upheld" ? "default" : "destructive"}>Outcome: {caseItem.outcome}</Badge>
                                                         </div>
-                                                        <Button size="sm" onClick={() => handleAnalyzeCase(caseItem.case_id)}>
+                                                        <Button size="sm" onClick={() => openAnalysisDialog(caseItem.case_id)}>
                                                             <BrainCircuit className="mr-2 h-4 w-4"/>
                                                             Analyze Case
                                                         </Button>
@@ -177,23 +201,57 @@ function CaseLawSearch() {
                     <DialogHeader>
                         <DialogTitle>AI Case Analysis</DialogTitle>
                         <DialogDescription>
-                           In-depth analysis of the selected case.
+                           In-depth analysis of the selected case, with audio explanation.
                         </DialogDescription>
                     </DialogHeader>
-                     <div className="flex-1 overflow-y-auto pr-4">
+                    <div className="flex items-center gap-2">
+                        <Languages className="h-5 w-5" />
+                        <Select onValueChange={setSelectedLanguage} defaultValue={selectedLanguage}>
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Select language" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {indianLanguages.map(lang => (
+                                    <SelectItem key={lang.value} value={lang.value}>{lang.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="flex-1 overflow-y-auto pr-4 border-t pt-4 mt-2">
                         {isAnalysisLoading ? (
-                             <div className="flex items-center justify-center h-full">
-                                <div className="space-y-4 w-full">
-                                    <Skeleton className="h-8 w-3/4" />
-                                    <Skeleton className="h-24 w-full" />
-                                    <Skeleton className="h-16 w-full" />
-                                </div>
+                            <div className="flex flex-col items-center justify-center h-full">
+                                <svg className="animate-spin h-8 w-8 text-primary mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <p className="text-muted-foreground">Analyzing in {selectedLanguage}...</p>
                              </div>
-                        ) : (
-                            <ReactMarkdown className="prose dark:prose-invert max-w-none">
-                                {analysisResult}
-                            </ReactMarkdown>
-                        )}
+                        ) : analysisResult ? (
+                            <div className="prose dark:prose-invert max-w-none space-y-6">
+                                <div>
+                                    <h3 className="flex items-center gap-2 font-bold"><Volume2 /> Audio Summary</h3>
+                                    <audio controls src={analysisResult.analysisAudio} className="w-full">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                                <div>
+                                    <h3 className="font-bold">Summary for a Common Person</h3>
+                                    <p>{analysisResult.analysis.summary}</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-bold">Key Legal Points</h3>
+                                    <ul className="list-disc pl-5">
+                                        {analysisResult.analysis.keyPoints.map((point, index) => <li key={index}>{point}</li>)}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3 className="font-bold">Practical Applications</h3>
+                                    <ul className="list-disc pl-5">
+                                        {analysisResult.analysis.applications.map((point, index) => <li key={index}>{point}</li>)}
+                                    </ul>
+                                </div>
+                            </div>
+                        ) : <p className="text-center text-muted-foreground">Could not load analysis.</p>}
                     </div>
                 </DialogContent>
             </Dialog>

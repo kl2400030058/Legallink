@@ -7,14 +7,23 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { getCaseById, updateCaseAnalysis } from '@/services/firestore-service';
+import { textToSpeech } from './text-to-speech-flow';
 
 const AnalyzeCaseDetailsInputSchema = z.object({
   caseId: z.string().describe('The ID of the case to analyze.'),
+  language: z.string().describe("The language for the analysis (e.g., 'English', 'Hindi', 'Tamil')."),
 });
 export type AnalyzeCaseDetailsInput = z.infer<typeof AnalyzeCaseDetailsInputSchema>;
 
+const AnalysisSchema = z.object({
+    summary: z.string().describe('A plain-language summary understandable by a common person.'),
+    keyPoints: z.array(z.string()).describe('A bulleted list of the key legal principles and takeaways.'),
+    applications: z.array(z.string()).describe('A bulleted list of practical applications or "where this case applies".')
+});
+
 const AnalyzeCaseDetailsOutputSchema = z.object({
-  analysis: z.string().describe('The detailed AI analysis of the case.'),
+  analysis: AnalysisSchema,
+  analysisAudio: z.string().describe("A data URI of the spoken analysis in WAV format."),
 });
 export type AnalyzeCaseDetailsOutput = z.infer<typeof AnalyzeCaseDetailsOutputSchema>;
 
@@ -30,45 +39,76 @@ const analyzeCaseDetailsFlow = ai.defineFlow(
     inputSchema: AnalyzeCaseDetailsInputSchema,
     outputSchema: AnalyzeCaseDetailsOutputSchema,
   },
-  async ({ caseId }) => {
+  async ({ caseId, language }) => {
     
     const caseData = await getCaseById(caseId);
     if (!caseData) {
         throw new Error(`Case with ID ${caseId} not found.`);
     }
 
-    const prompt = `You are a legal research assistant. Analyze the following case and provide:
-    1) Key legal principles
-    2) Short plain-language summary (for laypeople)
-    3) Related precedents (based on citations field)
-    4) Notable dissenting points (if any)
-    5) Short bullet list of "Where this case applies" (practical applications)
-
-    Case metadata:
-    - Case ID: ${caseId}
-    - Name: ${caseData.case_name || 'N/A'}
-    - Court: ${caseData.court || 'N/A'}
-    - Jurisdiction: ${caseData.jurisdiction || 'N/A'}
-    - Date: ${caseData.year || 'N/A'}
-    - Outcome: ${caseData.outcome || 'N/A'}
-    - Tags: ${Array.isArray(caseData.tags) ? caseData.tags.join(', ') : (caseData.tags || '')}
-
-    Full summary/text:
-    ${caseData.summary || caseData.full_text || ''}
-
-    Citations:
-    ${Array.isArray(caseData.citations) ? caseData.citations.join(', ') : (caseData.citations || '')}
+    const caseDetailsString = `
+      Case Name: ${caseData.case_name || 'N/A'}
+      Year: ${caseData.year || 'N/A'}
+      Court: ${caseData.court || 'N/A'}
+      Jurisdiction: ${caseData.jurisdiction || 'N/A'}
+      Summary: ${caseData.summary || ''}
+      Full Text/Details: ${caseData.full_text || ''}
+      Outcome: ${caseData.outcome || 'N/A'}
+      Relevant Sections: ${Array.isArray(caseData.relevant_sections) ? caseData.relevant_sections.join(', ') : 'N/A'}
+      Tags: ${Array.isArray(caseData.tags) ? caseData.tags.join(', ') : (caseData.tags || 'N/A')}
     `;
 
-    const { output } = await ai.generate({
-        prompt: prompt,
-        model: 'googleai/gemini-2.0-flash',
+    const analysisPrompt = ai.definePrompt({
+        name: 'analysisPrompt',
+        input: { schema: z.object({ caseDetails: z.string(), language: z.string() }) },
+        output: { schema: AnalysisSchema },
+        prompt: `You are a legal analyst who explains complex cases to laypeople.
+        Analyze the following case details and generate a response in ${language}.
+
+        Your response must include:
+        1. A 'summary' in simple, clear language that a common person can understand.
+        2. A 'keyPoints' array containing the most important legal takeaways and principles from the case.
+        3. An 'applications' array describing practical situations where this case law would apply.
+
+        Case Details:
+        {{{caseDetails}}}
+        `,
     });
 
-    const analysisText = output.text;
+    const { output: analysis } = await analysisPrompt({ caseDetails: caseDetailsString, language });
+    
+    if (!analysis) {
+        throw new Error("Failed to generate case analysis.");
+    }
+    
+    // Create a simple text version of the analysis for TTS
+    const textForSpeech = `
+        Summary: ${analysis.summary}
+        Key Points: ${analysis.keyPoints.join('. ')}
+        Practical Applications: ${analysis.applications.join('. ')}
+    `;
 
-    await updateCaseAnalysis(caseId, analysisText);
+    const { audioUri } = await textToSpeech({ text: textForSpeech });
+    
+    // Store the English analysis in Firestore
+    if(language.toLowerCase() === 'english') {
+      const analysisText = `
+### Summary
+${analysis.summary}
 
-    return { analysis: analysisText };
+### Key Points
+${analysis.keyPoints.map(p => `- ${p}`).join('\n')}
+
+### Practical Applications
+${analysis.applications.map(p => `- ${p}`).join('\n')}
+      `;
+      await updateCaseAnalysis(caseId, analysisText);
+    }
+    
+
+    return {
+        analysis: analysis,
+        analysisAudio: audioUri
+    };
   }
 );
