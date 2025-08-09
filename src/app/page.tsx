@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <>
       <AppSidebar />
-      <div className='w-full h-screen overflow-hidden flex flex-col'>
+      <div className='w-full min-h-screen flex flex-col'>
           <AppHeader />
           <SidebarInset>
             <LegalNoticeGenerator />
