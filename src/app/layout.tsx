@@ -4,6 +4,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { ThemeProvider } from '@/components/theme-provider';
+import { AppSidebar } from '@/components/app-sidebar';
+import { AppHeader } from '@/components/app-header';
 
 export const metadata: Metadata = {
   title: 'LegalLink AI',
@@ -33,8 +35,14 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <SidebarProvider>
-            <div className='flex'>
-              {children}
+            <div className='flex min-h-screen'>
+              <AppSidebar />
+              <div className="flex-grow flex flex-col">
+                <AppHeader />
+                <main className="flex-grow overflow-y-auto p-4 md:p-6">
+                  {children}
+                </main>
+              </div>
             </div>
           </SidebarProvider>
           <Toaster />

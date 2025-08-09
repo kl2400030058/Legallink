@@ -9,6 +9,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Gavel, Scale, NotebookText, Settings } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +18,11 @@ import { usePathname } from 'next/navigation';
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
+  const handleLinkClick = () => {
+    setOpenMobile(false);
+  }
 
   return (
     <Sidebar>
@@ -34,7 +40,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/" className="w-full">
+            <Link href="/" className="w-full" onClick={handleLinkClick}>
               <SidebarMenuButton isActive={pathname === '/'}>
                 <Gavel />
                 Legal Notice Generator
@@ -42,7 +48,7 @@ export function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/case-law" className="w-full">
+            <Link href="/case-law" className="w-full" onClick={handleLinkClick}>
               <SidebarMenuButton isActive={pathname === '/case-law'}>
                 <Scale />
                 Case Law Database
@@ -50,7 +56,7 @@ export function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-             <Link href="/articles" className="w-full">
+             <Link href="/articles" className="w-full" onClick={handleLinkClick}>
                 <SidebarMenuButton isActive={pathname === '/articles'}>
                     <NotebookText />
                     Articles & Sections
@@ -58,7 +64,7 @@ export function AppSidebar() {
              </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/settings" className="w-full">
+            <Link href="/settings" className="w-full" onClick={handleLinkClick}>
               <SidebarMenuButton isActive={pathname === '/settings'}>
                 <Settings />
                 Settings

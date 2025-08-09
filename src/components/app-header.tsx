@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Gavel, LogOut, PanelLeftOpen } from 'lucide-react';
 import {
@@ -21,11 +20,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
+import { useSidebar } from './ui/sidebar';
 
 export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
-  const { state, toggleSidebar } = useSidebar();
+  const { toggleSidebar } = useSidebar();
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -71,15 +71,15 @@ export function AppHeader() {
   }
 
   return (
-    <header className="flex items-center justify-between p-4 border-b sticky top-0 bg-background z-20">
+    <header className="flex-shrink-0 flex items-center justify-between p-4 border-b sticky top-0 bg-background z-20">
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7"
+          className="h-7 w-7 md:hidden"
           onClick={toggleSidebar}
         >
-          {state === 'expanded' ? <PanelLeftOpen /> : <Gavel />}
+          <PanelLeftOpen />
         </Button>
         <h1 className="text-2xl font-bold">{getTitle()}</h1>
       </div>

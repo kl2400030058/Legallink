@@ -5,31 +5,26 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import { SidebarInset } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AppHeader } from '@/components/app-header';
-import { AppSidebar } from '@/components/app-sidebar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProfileSettings } from '@/components/profile-settings';
 import { AccountSettings } from '@/components/account-settings';
 
 function Settings() {
     return (
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
-            <div className="max-w-4xl mx-auto">
-                <Tabs defaultValue="profile">
-                    <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="profile">Profile</TabsTrigger>
-                        <TabsTrigger value="account">Account</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="profile">
-                        <ProfileSettings />
-                    </TabsContent>
-                    <TabsContent value="account">
-                        <AccountSettings />
-                    </TabsContent>
-                </Tabs>
-            </div>
+        <div className="max-w-4xl mx-auto">
+            <Tabs defaultValue="profile">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="profile">Profile</TabsTrigger>
+                    <TabsTrigger value="account">Account</TabsTrigger>
+                </TabsList>
+                <TabsContent value="profile">
+                    <ProfileSettings />
+                </TabsContent>
+                <TabsContent value="account">
+                    <AccountSettings />
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }
@@ -55,7 +50,7 @@ export default function SettingsPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-screen">
+            <div className="flex items-center justify-center h-full">
                 <Skeleton className="w-full h-full" />
             </div>
         );
@@ -66,14 +61,6 @@ export default function SettingsPage() {
     }
 
     return (
-        <>
-            <AppSidebar />
-            <div className='w-full min-h-screen flex flex-col'>
-                <AppHeader />
-                <SidebarInset>
-                    <Settings />
-                </SidebarInset>
-            </div>
-        </>
+        <Settings />
     );
 }

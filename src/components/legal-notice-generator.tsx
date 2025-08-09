@@ -2,7 +2,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useSidebar } from "@/components/ui/sidebar";
 import { LegalNoticeForm } from "./legal-notice-form";
 import { generateLegalNotice, GenerateLegalNoticeInput } from "@/ai/flows/generate-legal-notice";
 import { useToast } from "@/hooks/use-toast";
@@ -20,17 +19,8 @@ export function LegalNoticeGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const legalNoticeRef = useRef<HTMLDivElement>(null);
-  const { setOpen, setOpenMobile, isMobile, open, openMobile } = useSidebar();
-
 
   const handleGenerate = async (data: GenerateLegalNoticeInput, files: File[]) => {
-    if (isMobile && openMobile) {
-        setOpenMobile(false);
-    }
-    if (!isMobile && open) {
-        setOpen(false);
-    }
-
     setIsLoading(true);
     setLegalNotice("");
     setSuggestions("");
@@ -79,12 +69,11 @@ export function LegalNoticeGenerator() {
   };
 
   return (
-    <div className="flex flex-col flex-1">
-      <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
+    <div className="flex flex-col flex-1 gap-4">
+      <div>
         <LegalNoticeForm onGenerate={handleGenerate} isLoading={isLoading} />
       </div>
-      <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Card className="shadow-lg rounded-lg flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
               <div className="space-y-1.5">
@@ -144,7 +133,6 @@ export function LegalNoticeGenerator() {
               </div>
             </CardContent>
           </Card>
-        </div>
       </div>
     </div>
   );

@@ -2,14 +2,11 @@
 'use client';
 
 import { LegalNoticeGenerator } from '@/components/legal-notice-generator';
-import { SidebarInset } from '@/components/ui/sidebar';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AppHeader } from '@/components/app-header';
-import { AppSidebar } from '@/components/app-sidebar';
 
 export default function Home() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -31,7 +28,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center h-full">
         <Skeleton className="w-full h-full" />
       </div>
     );
@@ -42,14 +39,6 @@ export default function Home() {
   }
 
   return (
-    <>
-      <AppSidebar />
-      <div className='w-full min-h-screen flex flex-col'>
-          <AppHeader />
-          <SidebarInset>
-            <LegalNoticeGenerator />
-          </SidebarInset>
-      </div>
-    </>
+    <LegalNoticeGenerator />
   );
 }
