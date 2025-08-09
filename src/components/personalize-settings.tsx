@@ -48,7 +48,7 @@ export function PersonalizeSettings() {
                     <CardDescription>Customize the look and feel of the application.</CardDescription>
                 </CardHeader>
                 <CardContent className='flex items-center gap-4'>
-                    <FormLabel>Theme</FormLabel>
+                    <label className="text-sm font-medium">Theme</label>
                     <ThemeToggle />
                 </CardContent>
             </Card>
