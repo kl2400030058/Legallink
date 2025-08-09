@@ -7,7 +7,6 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/components/app-header';
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -18,24 +17,9 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className='group flex min-h-screen relative' data-state={sidebarOpen ? 'expanded' : 'collapsed'}>
-      <AppSidebar />
-       <button
-        onClick={toggleSidebar}
-        className={cn(
-            "group/button fixed z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
-            "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-            "top-1/2 -translate-y-1/2",
-            sidebarOpen ? "left-64" : "left-0"
-        )}
-        >
-        {sidebarOpen ? (
-            <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
-        ) : (
-            <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
-        )}
-      </button>
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-6")}>
+    <div className='min-h-screen bg-background'>
+      <AppSidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "pl-64" : "pl-14")}>
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
