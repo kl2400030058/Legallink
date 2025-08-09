@@ -170,7 +170,7 @@ export default function CaseLawPage() {
     }
 
     return (
-        <div className="h-screen w-full flex flex-col">
+        <div className="w-full flex flex-col">
             <AppSidebar />
             <SidebarInset className="flex flex-col h-screen">
                 <AppHeader />
