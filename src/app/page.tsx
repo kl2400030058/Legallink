@@ -71,7 +71,7 @@ function AppHeader() {
   }
 
   return (
-    <header className="flex items-center justify-between p-4 border-b">
+    <header className="flex items-center justify-between p-4 border-b sticky top-0 bg-background z-20">
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"
@@ -191,12 +191,8 @@ export default function Home() {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <div className="flex flex-col h-screen">
           <AppHeader />
-          <main className="flex-1 overflow-y-auto">
-            <LegalNoticeGenerator />
-          </main>
-        </div>
+          <LegalNoticeGenerator />
       </SidebarInset>
     </div>
   );

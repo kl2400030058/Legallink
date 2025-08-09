@@ -75,7 +75,7 @@ export function LegalNoticeGenerator() {
   };
 
   return (
-    <>
+    <div className="flex flex-col h-[calc(100vh-65px)]">
       <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
         <div className="relative max-w-xl mx-auto">
           <Textarea
@@ -149,8 +149,8 @@ export function LegalNoticeGenerator() {
           </div>
         )}
       </div>
-      <div className="container mx-auto py-8 px-4 md:px-6">
-        <div className="grid gap-8 md:grid-cols-2 items-start">
+      <div className="flex-1 overflow-y-auto">
+        <div className="grid gap-8 md:grid-cols-2 items-start p-4 md:p-6">
           <Card className="shadow-lg rounded-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-headline">
@@ -206,6 +206,6 @@ export function LegalNoticeGenerator() {
           </Card>
         </div>
       </div>
-    </>
+    </div>
   );
 }
