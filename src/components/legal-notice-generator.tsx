@@ -54,12 +54,12 @@ export function LegalNoticeGenerator() {
   return (
     <div className="flex flex-col h-full">
        <div className="px-4 py-4 bg-background border-b">
-        <div className="relative max-w-2xl mx-auto">
+        <div className="relative max-w-xl mx-auto">
           <Textarea
             placeholder="e.g., My tenant has not paid rent for two months..."
             value={issueDescription}
             onChange={(e) => setIssueDescription(e.target.value)}
-            rows={2}
+            rows={1}
             className="pr-16 min-h-[48px] resize-none"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
