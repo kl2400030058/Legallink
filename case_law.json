@@ -1,3 +1,4 @@
+
 [
   {
     "case_id": "CL001",
@@ -25,5 +26,41 @@
     "summary": "A foundational case in tort law that established the modern concept of negligence. The plaintiff fell ill after consuming a ginger beer that contained a decomposed snail.",
     "verdict": "The House of Lords held that the manufacturer owed a duty of care to the ultimate consumer, establishing the 'neighbour principle'. A person owes a duty of care to those who they can reasonably foresee will be affected by their actions.",
     "relevant_sections": ["Law of Torts", "Duty of Care"]
+  },
+  {
+    "case_id": "CL004",
+    "case_name": "Justice K. S. Puttaswamy (Retd.) vs. Union of India",
+    "citation": "(2017) 10 SCC 1",
+    "year": 2017,
+    "summary": "In this landmark judgment, the Supreme Court declared the Right to Privacy as a fundamental right protected under Article 21 of the Constitution of India.",
+    "verdict": "A nine-judge bench unanimously held that the Right to Privacy is an intrinsic part of the Right to Life and Personal Liberty under Article 21 and is protected as a fundamental right. This ruling has wide-ranging implications for data protection, surveillance, and individual autonomy.",
+    "relevant_sections": ["Article 21"]
+  },
+  {
+    "case_id": "CL005",
+    "case_name": "Navtej Singh Johar vs. Union of India",
+    "citation": "AIR 2018 SC 4321",
+    "year": 2018,
+    "summary": "This case led to the decriminalization of consensual homosexual acts between adults by striking down Section 377 of the Indian Penal Code to the extent it was applicable to consensual same-sex relations.",
+    "verdict": "The Supreme Court ruled that Section 377 was unconstitutional as it violated the fundamental rights to equality, dignity, and privacy. The court held that sexual orientation is a natural and immutable aspect of identity and that criminalizing it was irrational, arbitrary, and discriminatory.",
+    "relevant_sections": ["IPC Section 377", "Article 14", "Article 15", "Article 19", "Article 21"]
+  },
+  {
+    "case_id": "CL006",
+    "case_name": "Indian Young Lawyers Association vs. State of Kerala",
+    "citation": "(2019) 11 SCC 1",
+    "year": 2018,
+    "summary": "This case, popularly known as the Sabarimala Temple entry case, dealt with the constitutionality of a rule that prohibited women in their 'menstruating years' (10-50) from entering the Sabarimala temple.",
+    "verdict": "The Supreme Court, in a 4-1 majority verdict, lifted the ban, holding that the practice violated the fundamental rights of women and the constitutional principle of equality. It ruled that devotion cannot be subjected to gender discrimination.",
+    "relevant_sections": ["Article 14", "Article 15", "Article 25"]
+  },
+  {
+    "case_id": "CL007",
+    "case_name": "Joseph Shine vs. Union of India",
+    "citation": "(2019) 3 SCC 39",
+    "year": 2018,
+    "summary": "This case challenged the constitutionality of Section 497 of the Indian Penal Code, which criminalized adultery.",
+    "verdict": "The Supreme Court struck down the 158-year-old law on adultery, declaring it unconstitutional. The court ruled that the law was arbitrary, treated women as chattel, and violated the dignity of women, thereby infringing upon Articles 14 and 21 of the Constitution.",
+    "relevant_sections": ["IPC Section 497", "Article 14", "Article 21"]
   }
 ]
