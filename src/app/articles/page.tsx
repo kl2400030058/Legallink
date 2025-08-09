@@ -165,12 +165,14 @@ export default function ArticlesPage() {
     }
 
     return (
-        <div className="w-full flex flex-col">
+        <>
             <AppSidebar />
-            <SidebarInset className="flex flex-col h-screen">
+            <div className='w-full h-screen overflow-hidden flex flex-col'>
                 <AppHeader />
-                <ArticleResearch />
-            </SidebarInset>
-        </div>
+                <SidebarInset>
+                    <ArticleResearch />
+                </SidebarInset>
+            </div>
+        </>
     );
 }

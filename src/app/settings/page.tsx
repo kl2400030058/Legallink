@@ -66,12 +66,14 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="w-full flex flex-col">
+        <>
             <AppSidebar />
-            <SidebarInset className="flex flex-col h-screen">
+            <div className='w-full h-screen overflow-hidden flex flex-col'>
                 <AppHeader />
-                <Settings />
-            </SidebarInset>
-        </div>
+                <SidebarInset>
+                    <Settings />
+                </SidebarInset>
+            </div>
+        </>
     );
 }

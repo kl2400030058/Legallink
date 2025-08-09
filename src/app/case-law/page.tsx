@@ -237,12 +237,14 @@ export default function CaseLawPage() {
     }
 
     return (
-        <div className="w-full flex flex-col">
+        <>
             <AppSidebar />
-            <SidebarInset>
+            <div className='w-full h-screen overflow-hidden flex flex-col'>
                 <AppHeader />
-                <CaseLawSearch />
-            </SidebarInset>
-        </div>
+                <SidebarInset>
+                    <CaseLawSearch />
+                </SidebarInset>
+            </div>
+        </>
     );
 }

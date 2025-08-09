@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -32,7 +33,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <SidebarProvider>
-            {children}
+            <div className='flex'>
+              {children}
+            </div>
           </SidebarProvider>
           <Toaster />
         </ThemeProvider>
