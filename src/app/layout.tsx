@@ -35,7 +35,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
         )}
       </button>
-      <div className="flex flex-1 flex-col transition-all duration-300 ease-in-out group-data-[state=collapsed]:ml-6">
+      <div className={cn("flex flex-1 flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-6")}>
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
