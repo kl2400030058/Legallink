@@ -191,10 +191,12 @@ export default function Home() {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <AppHeader />
-        <main className="flex flex-col h-[calc(100vh-65px)]">
-          <LegalNoticeGenerator />
-        </main>
+        <div className="flex flex-col h-screen">
+          <AppHeader />
+          <main className="flex-1 overflow-y-auto">
+            <LegalNoticeGenerator />
+          </main>
+        </div>
       </SidebarInset>
     </div>
   );

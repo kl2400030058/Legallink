@@ -75,7 +75,7 @@ export function LegalNoticeGenerator() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="px-4 py-4 bg-background border-b">
+      <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
         <div className="relative max-w-xl mx-auto">
           <Textarea
             placeholder="e.g., My tenant has not paid rent for two months..."
@@ -148,7 +148,7 @@ export function LegalNoticeGenerator() {
           </div>
         )}
       </div>
-      <div className="flex-grow container mx-auto py-8 px-4 md:px-6">
+      <div className="container mx-auto py-8 px-4 md:px-6">
         <div className="grid gap-8 md:grid-cols-2 items-start">
           <Card className="shadow-lg rounded-lg">
             <CardHeader>
