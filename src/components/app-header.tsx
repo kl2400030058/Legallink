@@ -62,6 +62,8 @@ export function AppHeader() {
         return 'Legal Notice Generator';
       case '/case-law':
         return 'Case Law Database';
+      case '/articles':
+        return 'Articles & Sections';
       default:
         return 'LegalLink AI';
     }

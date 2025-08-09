@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, Search, Settings } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -50,10 +50,12 @@ export function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Search />
-              Legal Research
-            </SidebarMenuButton>
+             <Link href="/articles" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/articles'}>
+                    <NotebookText />
+                    Articles & Sections
+                </SidebarMenuButton>
+             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton>
