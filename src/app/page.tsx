@@ -148,7 +148,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background font-body text-foreground">
+    <div className="h-screen w-full flex flex-col">
       <Sidebar>
         <SidebarHeader className="relative">
           <SidebarClose />
@@ -190,7 +190,7 @@ export default function Home() {
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="flex flex-col h-screen">
           <AppHeader />
           <LegalNoticeGenerator />
       </SidebarInset>

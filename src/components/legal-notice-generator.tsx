@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { generateLegalNotice } from "@/ai/flows/generate-legal-notice";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,11 +12,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, Lightbulb, Send, Paperclip, X } from "lucide-react";
+import { Edit, Lightbulb, Send, Paperclip, X, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 import { uploadFiles } from "@/services/storage-service";
 import { Badge } from "@/components/ui/badge";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 export function LegalNoticeGenerator() {
   const [issueDescription, setIssueDescription] = useState("");
@@ -25,6 +27,7 @@ export function LegalNoticeGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const { toast } = useToast();
+  const legalNoticeRef = useRef<HTMLDivElement>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
@@ -73,9 +76,27 @@ export function LegalNoticeGenerator() {
       setIsLoading(false);
     }
   };
+  
+  const handleDownloadPdf = () => {
+    if (!legalNoticeRef.current) return;
+    setIsLoading(true);
+    html2canvas(legalNoticeRef.current, {
+      scale: 2,
+    }).then((canvas) => {
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'px',
+        format: [canvas.width, canvas.height],
+      });
+      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.save('legal_notice.pdf');
+      setIsLoading(false);
+    });
+  };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-65px)]">
+    <div className="flex flex-col h-full">
       <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
         <div className="relative max-w-xl mx-auto">
           <Textarea
@@ -150,19 +171,25 @@ export function LegalNoticeGenerator() {
         )}
       </div>
       <div className="flex-1 overflow-y-auto">
-        <div className="grid gap-8 md:grid-cols-2 items-start p-4 md:p-6">
-          <Card className="shadow-lg rounded-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-headline">
-                <Edit className="h-6 w-6 text-primary" />
-                <span>Generated Legal Notice</span>
-              </CardTitle>
-              <CardDescription>
-                Review the generated notice. You can edit the text directly.
-              </CardDescription>
+        <div className="grid gap-8 md:grid-cols-2 items-start p-4 md:p-6 h-full">
+          <Card className="shadow-lg rounded-lg h-full flex flex-col">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div className="space-y-1.5">
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <Edit className="h-6 w-6 text-primary" />
+                  <span>Generated Legal Notice</span>
+                </CardTitle>
+                <CardDescription>
+                  Review the generated notice. You can edit the text directly.
+                </CardDescription>
+              </div>
+              <Button variant="outline" size="icon" onClick={handleDownloadPdf} disabled={!legalNotice || isLoading}>
+                <Download className="h-4 w-4" />
+                <span className="sr-only">Download PDF</span>
+              </Button>
             </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm dark:prose-invert max-w-none h-[400px] overflow-auto rounded-md border p-2">
+            <CardContent className="flex-1 overflow-auto">
+              <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-2 h-full">
                 {isLoading && !legalNotice && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating your legal notice...</p>
@@ -178,7 +205,7 @@ export function LegalNoticeGenerator() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-lg rounded-lg">
+          <Card className="shadow-lg rounded-lg h-full flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-headline">
                 <Lightbulb className="h-6 w-6 text-primary" />
@@ -188,8 +215,8 @@ export function LegalNoticeGenerator() {
                 Here are some suggestions and relevant legal sections.
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm dark:prose-invert max-w-none h-[400px] overflow-auto rounded-md border p-2">
+            <CardContent className="flex-1 overflow-auto">
+              <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-2 h-full">
                 {isLoading && !suggestions && (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <p>Generating AI suggestions...</p>
