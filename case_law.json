@@ -1,0 +1,29 @@
+[
+  {
+    "case_id": "CL001",
+    "case_name": "Kesavananda Bharati vs. State of Kerala",
+    "citation": "AIR 1973 SC 1461",
+    "year": 1973,
+    "summary": "This landmark case established the 'Basic Structure Doctrine' of the Indian Constitution, which rules that the Parliament's power to amend the Constitution is not unlimited and cannot be used to alter its fundamental framework.",
+    "verdict": "The Supreme Court held that while Parliament has the power to amend the Constitution, it cannot abrogate or destroy its 'basic structure'. This includes principles like supremacy of the Constitution, republican and democratic form of government, secular character, and separation of powers.",
+    "relevant_sections": ["Article 368"]
+  },
+  {
+    "case_id": "CL002",
+    "case_name": "Maneka Gandhi vs. Union of India",
+    "citation": "AIR 1978 SC 597",
+    "year": 1978,
+    "summary": "The case significantly expanded the interpretation of 'personal liberty' under Article 21 of the Constitution. The petitioner's passport was impounded without a prior hearing.",
+    "verdict": "The Supreme Court ruled that the 'procedure established by law' under Article 21 must be fair, just, and reasonable, not arbitrary. It held that the right to travel abroad is part of the right to personal liberty. This introduced the principles of natural justice into the interpretation of Article 21.",
+    "relevant_sections": ["Article 21", "Article 14", "Article 19"]
+  },
+  {
+    "case_id": "CL003",
+    "case_name": "Donoghue vs. Stevenson",
+    "citation": "[1932] AC 562",
+    "year": 1932,
+    "summary": "A foundational case in tort law that established the modern concept of negligence. The plaintiff fell ill after consuming a ginger beer that contained a decomposed snail.",
+    "verdict": "The House of Lords held that the manufacturer owed a duty of care to the ultimate consumer, establishing the 'neighbour principle'. A person owes a duty of care to those who they can reasonably foresee will be affected by their actions.",
+    "relevant_sections": ["Law of Torts", "Duty of Care"]
+  }
+]
