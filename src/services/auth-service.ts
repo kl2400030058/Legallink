@@ -1,0 +1,62 @@
+import { auth, db } from '@/lib/firebase';
+import { 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword,
+  updateProfile
+} from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { z } from 'zod';
+
+const SignUpSchema = z.object({
+  name: z.string(),
+  email: z.string().email(),
+  phone: z.string(),
+  password: z.string(),
+});
+export type SignUpInput = z.infer<typeof SignUpSchema>;
+
+
+const SignInSchema = z.object({
+  email: z.string().email(),
+  password: z.string(),
+});
+export type SignInInput = z.infer<typeof SignInSchema>;
+
+export async function createUser(input: SignUpInput) {
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, input.email, input.password);
+    const user = userCredential.user;
+
+    await updateProfile(user, {
+      displayName: input.name,
+    });
+    
+    await setDoc(doc(db, "users", user.uid), {
+      uid: user.uid,
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      createdAt: new Date().toISOString(),
+    });
+
+    return user;
+  } catch (error: any) {
+    // Handle Firebase errors (e.g., email-already-in-use)
+    if (error.code === 'auth/email-already-in-use') {
+        throw new Error('This email address is already in use.');
+    }
+    throw new Error(error.message || 'Failed to create user.');
+  }
+}
+
+export async function signInUser(input: SignInInput) {
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, input.email, input.password);
+        return userCredential.user;
+    } catch (error: any) {
+         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            throw new Error('Invalid email or password.');
+        }
+        throw new Error(error.message || 'Failed to sign in.');
+    }
+}
