@@ -24,7 +24,6 @@ const guarantorFormSchema = z.object({
   dob: z.date({ required_error: 'Date of birth is required.' }),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.' }),
   aadhaarNumber: z.string().length(12, 'Aadhaar number must be 12 digits.'),
-  otp: z.string().optional(),
 });
 
 type GuarantorFormInput = z.infer<typeof guarantorFormSchema>;
@@ -36,7 +35,6 @@ interface GuarantorFormProps {
 export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [otpSent, setOtpSent] = useState(false);
     const { toast } = useToast();
 
     const form = useForm<GuarantorFormInput>({
@@ -45,7 +43,6 @@ export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
             name: '',
             gender: undefined,
             aadhaarNumber: '',
-            otp: ''
         }
     });
 
@@ -61,26 +58,12 @@ export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
         if(input) input.value = '';
     }
 
-    const handleSendOtp = () => {
-        // In a real app, this would trigger a backend service.
-        // Here we just simulate it.
-        setOtpSent(true);
-        toast({ title: 'OTP Sent', description: 'An OTP has been sent to the guarantor\'s registered mobile number.' });
-    };
-
     const handleFormSubmit = async (data: GuarantorFormInput) => {
         setIsLoading(true);
         if (!photoFile) {
             toast({ title: "Photo Required", description: "Please upload a passport-style photo of the guarantor.", variant: "destructive" });
             setIsLoading(false);
             return;
-        }
-
-        // Simulate OTP verification
-        if(data.otp !== '123456') {
-             toast({ title: "Invalid OTP", description: "The entered OTP is incorrect. Please use 123456 for this demo.", variant: "destructive" });
-             setIsLoading(false);
-             return;
         }
 
         try {
@@ -103,7 +86,7 @@ export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
         <CardTitle className="text-2xl font-bold flex items-center gap-2">
-            <ShieldCheck /> Guarantor Verification
+            <ShieldCheck /> Guarantor Details
         </CardTitle>
         <CardDescription>
           Provide guarantor details for accountability. This is required to generate a legal notice.
@@ -155,18 +138,8 @@ export const GuarantorForm: React.FC<GuarantorFormProps> = ({ onSubmit }) => {
                     )}
                 </div>
 
-                <div className="flex items-end gap-4">
-                     <FormField control={form.control} name="otp" render={({ field }) => (
-                        <FormItem className="flex-1"><FormLabel>OTP for Verification</FormLabel><FormControl><Input placeholder="Enter 6-digit OTP" {...field} disabled={!otpSent} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                     <Button type="button" variant="secondary" onClick={handleSendOtp} disabled={otpSent}>
-                        {otpSent ? 'OTP Sent' : 'Send OTP'}
-                     </Button>
-                </div>
-
-
                 <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-                    {isLoading ? 'Verifying...' : 'Save & Verify Guarantor'}
+                    {isLoading ? 'Saving...' : 'Save Guarantor Details'}
                 </Button>
             </form>
         </Form>
