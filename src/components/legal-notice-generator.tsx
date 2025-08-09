@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Gavel, FileText, Languages, Download, Edit, Lightbulb } from "lucide-react";
+import { FileText, Languages, Download, Edit, Lightbulb } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 
@@ -60,10 +60,6 @@ export function LegalNoticeGenerator() {
   return (
     <div className="container mx-auto py-12 px-4 md:px-6">
       <header className="flex flex-col items-center text-center mb-12">
-        <Gavel className="h-16 w-16 mb-4 text-primary" />
-        <h1 className="text-4xl font-bold tracking-tight font-headline">
-          LegalLink AI
-        </h1>
         <p className="mt-2 text-lg text-muted-foreground max-w-2xl">
           Empowering you with accessible legal assistance. Describe your issue to
           generate a legal notice, ready for review and use.
