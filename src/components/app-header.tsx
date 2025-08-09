@@ -6,7 +6,7 @@ import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth
 import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,12 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
 
-interface AppHeaderProps {
-  onToggleSidebar: () => void;
-  sidebarOpen: boolean;
-}
-
-export function AppHeader({ onToggleSidebar, sidebarOpen }: AppHeaderProps) {
+export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -76,17 +71,6 @@ export function AppHeader({ onToggleSidebar, sidebarOpen }: AppHeaderProps) {
   return (
     <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-2 relative">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={onToggleSidebar}
-            className={`absolute -translate-y-1/2 z-50 h-8 w-8 rounded-full transition-all duration-300 ease-in-out
-              ${sidebarOpen ? 'top-1/2 -left-10' : 'top-1/2 -left-4'}`
-            }
-          >
-            {sidebarOpen ? <ChevronLeft /> : <ChevronRight />}
-            <span className="sr-only">Toggle sidebar</span>
-          </Button>
         <h1 className="text-2xl font-bold">{getTitle()}</h1>
       </div>
       <div className='flex items-center gap-2'>
