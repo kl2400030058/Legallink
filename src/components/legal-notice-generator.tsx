@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -74,7 +75,7 @@ export function LegalNoticeGenerator() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <>
       <div className="px-4 py-4 bg-background border-b sticky top-0 z-10">
         <div className="relative max-w-xl mx-auto">
           <Textarea
@@ -205,6 +206,6 @@ export function LegalNoticeGenerator() {
           </Card>
         </div>
       </div>
-    </div>
+    </>
   );
 }
