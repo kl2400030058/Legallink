@@ -1,4 +1,5 @@
 
+
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
@@ -9,6 +10,7 @@ export interface UserProfile {
     address?: string;
     secondAddress?: string;
     role: 'user' | 'lawyer';
+    barCouncilId?: string;
     guarantor?: GuarantorProfile;
 }
 
@@ -38,6 +40,7 @@ export async function getUserData(): Promise<UserProfile | null> {
             address: data.address,
             secondAddress: data.secondAddress,
             role: data.role || 'user',
+            barCouncilId: data.barCouncilId,
             guarantor: data.guarantor,
         }
     }

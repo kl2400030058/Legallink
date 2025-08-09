@@ -19,7 +19,8 @@ import { createUser } from "@/services/auth-service"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group"
-import { User, Briefcase } from "lucide-react"
+import { User, Briefcase, ShieldAlert } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required." }),
@@ -27,7 +28,17 @@ const formSchema = z.object({
   phone: z.string().min(10, { message: "Phone number must be at least 10 digits." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   role: z.enum(["user", "lawyer"], { required_error: "You must select a role."}),
-})
+  barCouncilId: z.string().optional(),
+}).refine(data => {
+    if (data.role === 'lawyer') {
+        return data.barCouncilId && data.barCouncilId.length > 0;
+    }
+    return true;
+}, {
+    message: "Bar Council ID is required for lawyers.",
+    path: ["barCouncilId"],
+});
+
 
 export function SignUpForm() {
   const [isLoading, setIsLoading] = useState(false)
@@ -42,8 +53,11 @@ export function SignUpForm() {
       phone: "",
       password: "",
       role: "user",
+      barCouncilId: "",
     },
   })
+  
+  const selectedRole = form.watch("role");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
@@ -102,6 +116,27 @@ export function SignUpForm() {
             </FormItem>
           )}
         />
+        
+        <div className={cn("space-y-4 transition-all duration-300", selectedRole === 'lawyer' ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 overflow-hidden')}>
+             <FormField
+              control={form.control}
+              name="barCouncilId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Bar Council ID</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. MAHA/1234/2024" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="flex items-start gap-2 p-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md">
+                <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
+                <span>For verification purposes, your professional ID will be validated. This is to ensure the security and integrity of the platform.</span>
+            </div>
+        </div>
+
         <FormField
           control={form.control}
           name="name"

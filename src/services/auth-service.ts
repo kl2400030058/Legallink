@@ -1,4 +1,5 @@
 
+
 import { auth, db } from '@/lib/firebase';
 import { 
   createUserWithEmailAndPassword, 
@@ -22,6 +23,7 @@ const SignUpSchema = z.object({
   phone: z.string(),
   password: z.string(),
   role: z.enum(['user', 'lawyer']),
+  barCouncilId: z.string().optional(),
 });
 export type SignUpInput = z.infer<typeof SignUpSchema>;
 
@@ -29,6 +31,8 @@ export type SignUpInput = z.infer<typeof SignUpSchema>;
 const SignInSchema = z.object({
   email: z.string().email(),
   password: z.string(),
+  role: z.string(),
+  barCouncilId: z.string().optional(),
 });
 export type SignInInput = z.infer<typeof SignInSchema>;
 
@@ -41,14 +45,20 @@ export async function createUser(input: SignUpInput) {
       displayName: input.name,
     });
     
-    await setDoc(doc(db, "users", user.uid), {
+    const userData: any = {
       uid: user.uid,
       name: input.name,
       email: input.email,
       phone: input.phone,
       role: input.role,
       createdAt: new Date().toISOString(),
-    });
+    };
+    
+    if (input.role === 'lawyer' && input.barCouncilId) {
+        userData.barCouncilId = input.barCouncilId;
+    }
+
+    await setDoc(doc(db, "users", user.uid), userData);
 
     return user;
   } catch (error: any) {
@@ -62,7 +72,18 @@ export async function createUser(input: SignUpInput) {
 export async function signInUser(input: SignInInput) {
     try {
         const userCredential = await signInWithEmailAndPassword(auth, input.email, input.password);
-        return userCredential.user;
+        const user = userCredential.user;
+
+        if (input.role === 'lawyer') {
+            const userDocRef = doc(db, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (!userDoc.exists() || userDoc.data()?.role !== 'lawyer' || userDoc.data()?.barCouncilId !== input.barCouncilId) {
+                await auth.signOut();
+                throw new Error('Invalid Bar Council ID or user is not registered as a lawyer.');
+            }
+        }
+        
+        return user;
     } catch (error: any) {
          if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             throw new Error('Invalid email or password.');
@@ -79,6 +100,15 @@ export async function signInWithGoogle(role: string) {
 
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
+    
+    if(role === 'lawyer') {
+        // For Google Sign-In, we can't enforce Bar Council ID on login.
+        // We assume if they exist as a lawyer, it's okay.
+        // A more secure app might require them to link their professional ID after first Google Sign-In.
+        if (userDoc.exists() && userDoc.data()?.role !== 'lawyer') {
+            throw new Error('This Google account is not registered as a lawyer.');
+        }
+    }
 
     if (!userDoc.exists()) {
       await setDoc(userDocRef, {

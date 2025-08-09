@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation"
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(1, { message: "Password is required." }),
+  barCouncilId: z.string().optional(),
 })
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -60,17 +61,24 @@ export function SignInForm({ role }: { role: string }) {
   const router = useRouter()
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema.refine(data => {
+        if (role === 'lawyer') return !!data.barCouncilId;
+        return true;
+    }, {
+        message: "Bar Council ID is required for lawyers.",
+        path: ["barCouncilId"]
+    })),
     defaultValues: {
       email: "",
       password: "",
+      barCouncilId: "",
     },
   })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      await signInUser(values)
+      await signInUser({ ...values, role })
       toast({
         title: "Success",
         description: "You have been signed in.",
@@ -167,6 +175,21 @@ export function SignInForm({ role }: { role: string }) {
               </FormItem>
             )}
           />
+          {role === 'lawyer' && (
+             <FormField
+                control={form.control}
+                name="barCouncilId"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Bar Council ID</FormLabel>
+                    <FormControl>
+                    <Input placeholder="Enter your professional ID" {...field} disabled={isGoogleLoading || isLoading} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )}
           <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
             {isLoading ? 'Signing In...' : 'Sign In with Email'}
           </Button>
