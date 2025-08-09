@@ -4,10 +4,16 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  updateEmail,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { z } from 'zod';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+
 
 const SignUpSchema = z.object({
   name: z.string(),
@@ -87,4 +93,67 @@ export async function signInWithGoogle() {
     }
     throw new Error(error.message || 'Failed to sign in with Google.');
   }
+}
+
+
+export async function updateUserProfile(profile: { displayName?: string, photoURL?: string }) {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('No user is signed in.');
+    }
+    await updateProfile(user, profile);
+}
+
+
+export async function updateUserEmail(newEmail: string) {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('No user is signed in.');
+    }
+    // Note: This is a sensitive operation and might require re-authentication.
+    // For simplicity, we are not handling re-authentication here.
+    // In a real app, you would prompt the user for their password.
+    try {
+        await updateEmail(user, newEmail);
+        // Also update the email in your Firestore database
+        await setDoc(doc(db, "users", user.uid), { email: newEmail }, { merge: true });
+    } catch (error: any) {
+        if (error.code === 'auth/requires-recent-login') {
+            throw new Error('This action requires a recent sign-in. Please sign out and sign back in to update your email.');
+        }
+        throw error;
+    }
+}
+
+
+export async function updateUserPassword(newPassword: string) {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('No user is signed in.');
+    }
+    try {
+        await updatePassword(user, newPassword);
+    } catch (error: any) {
+        if (error.code === 'auth/requires-recent-login') {
+            throw new Error('This action requires a recent sign-in. Please sign out and sign back in to update your password.');
+        }
+        throw error;
+    }
+}
+
+export async function uploadProfilePicture(file: File): Promise<string> {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('You must be logged in to upload files.');
+    }
+
+    const storage = getStorage();
+    const storageRef = ref(storage, `profile-pictures/${user.uid}`);
+    
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
+
+    await updateUserProfile({ photoURL: downloadURL });
+    
+    return downloadURL;
 }

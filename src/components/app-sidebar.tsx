@@ -58,10 +58,12 @@ export function AppSidebar() {
              </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Settings />
-              Settings
-            </SidebarMenuButton>
+            <Link href="/settings" className="w-full">
+              <SidebarMenuButton isActive={pathname === '/settings'}>
+                <Settings />
+                Settings
+              </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>

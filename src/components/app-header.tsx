@@ -19,16 +19,20 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getInitials } from '@/lib/utils';
+import { ThemeToggle } from './theme-toggle';
 
 export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
   const { state, toggleSidebar } = useSidebar();
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+      setLoading(false);
     });
     return () => unsubscribe();
   }, []);
@@ -50,11 +54,6 @@ export function AppHeader() {
     }
   };
 
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-  }
-
   const pathname = usePathname();
   const getTitle = () => {
     switch (pathname) {
@@ -64,6 +63,8 @@ export function AppHeader() {
         return 'Case Law Database';
       case '/articles':
         return 'Articles & Sections';
+      case '/settings':
+        return 'Settings';
       default:
         return 'LegalLink AI';
     }
@@ -82,8 +83,11 @@ export function AppHeader() {
         </Button>
         <h1 className="text-2xl font-bold">{getTitle()}</h1>
       </div>
-      <div>
-        {user ? (
+      <div className='flex items-center gap-2'>
+        <ThemeToggle />
+        {loading ? (
+           <Skeleton className="w-10 h-10 rounded-full" />
+        ) : user ? (
           <DropdownMenu>
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full">
@@ -107,9 +111,7 @@ export function AppHeader() {
                   </DropdownMenuItem>
               </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
-          <Skeleton className="w-10 h-10 rounded-full" />
-        )}
+        ) : null}
       </div>
     </header>
   );
