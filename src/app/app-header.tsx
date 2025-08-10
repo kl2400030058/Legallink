@@ -20,20 +20,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from '../components/theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
 
 export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
-  const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const handleSignOut = async () => {
     try {
