@@ -26,10 +26,34 @@ const fontSizes = [
 ];
 
 const languages = [
+    // Indian Languages
     { value: 'en', label: 'English' },
     { value: 'hi', label: 'Hindi (हिन्दी)' },
+    { value: 'bn', label: 'Bengali (বাংলা)' },
+    { value: 'ta', label: 'Tamil (தமிழ்)' },
+    { value: 'te', label: 'Telugu (తెలుగు)' },
+    { value: 'mr', label: 'Marathi (मराठी)' },
+    { value: 'gu', label: 'Gujarati (ગુજરાતી)' },
+    { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' },
+    { value: 'ml', label: 'Malayalam (മലയാളം)' },
+    { value: 'pa', label: 'Punjabi (ਪੰਜਾਬੀ)' },
+    { value: 'ur', label: 'Urdu (اُردُو)' },
+    // Foreign Languages
     { value: 'es', label: 'Spanish (Español)' },
     { value: 'fr', label: 'French (Français)' },
+    { value: 'de', label: 'German (Deutsch)' },
+    { value: 'zh', label: 'Mandarin Chinese (中文)' },
+    { value: 'ja', label: 'Japanese (日本語)' },
+    { value: 'ru', label: 'Russian (Русский)' },
+    { value: 'ar', label: 'Arabic (العربية)' },
+    { value: 'pt', label: 'Portuguese (Português)' },
+    { value: 'it', label: 'Italian (Italiano)' },
+    { value: 'ko', label: 'Korean (한국어)' },
+    { value: 'tr', label: 'Turkish (Türkçe)' },
+    { value: 'nl', label: 'Dutch (Nederlands)' },
+    { value: 'sv', label: 'Swedish (Svenska)' },
+    { value: 'id', label: 'Indonesian (Bahasa Indonesia)' },
+    { value: 'vi', label: 'Vietnamese (Tiếng Việt)' },
 ];
 
 
@@ -102,7 +126,7 @@ export function PersonalizeSettings() {
                                         <FormLabel>Language</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
-                                                <SelectTrigger className="w-[180px]">
+                                                <SelectTrigger className="w-[220px]">
                                                     <SelectValue placeholder="Select language" />
                                                 </SelectTrigger>
                                             </FormControl>

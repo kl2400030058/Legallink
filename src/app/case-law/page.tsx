@@ -24,12 +24,27 @@ import Image from 'next/image';
 const indianLanguages = [
     { value: 'English', label: 'English' },
     { value: 'Hindi', label: 'Hindi (हिन्दी)' },
+    { value: 'Assamese', label: 'Assamese (অসমীয়া)' },
     { value: 'Bengali', label: 'Bengali (বাংলা)' },
-    { value: 'Tamil', label: 'Tamil (தமிழ்)' },
-    { value: 'Telugu', label: 'Telugu (తెలుగు)' },
-    { value: 'Marathi', label: 'Marathi (मराठी)' },
+    { value: 'Bodo', label: 'Bodo (बोड़ो)' },
+    { value: 'Dogri', label: 'Dogri (डोगरी)' },
     { value: 'Gujarati', label: 'Gujarati (ગુજરાતી)' },
     { value: 'Kannada', label: 'Kannada (ಕನ್ನಡ)' },
+    { value: 'Kashmiri', label: 'Kashmiri (कश्मीरी)' },
+    { value: 'Konkani', label: 'Konkani (कोंकणी)' },
+    { value: 'Maithili', label: 'Maithili (मैथिली)' },
+    { value: 'Malayalam', label: 'Malayalam (മലയാളം)' },
+    { value: 'Manipuri', label: 'Manipuri (মৈতৈলোন্)' },
+    { value: 'Marathi', label: 'Marathi (मराठी)' },
+    { value: 'Nepali', label: 'Nepali (नेपाली)' },
+    { value: 'Odia', label: 'Odia (ଓଡ଼ିଆ)' },
+    { value: 'Punjabi', label: 'Punjabi (ਪੰਜਾਬੀ)' },
+    { value: 'Sanskrit', label: 'Sanskrit (संस्कृतम्)' },
+    { value: 'Santali', label: 'Santali (ᱥᱟᱱᱛᱟᱲᱤ)' },
+    { value: 'Sindhi', label: 'Sindhi (सिन्धी)' },
+    { value: 'Tamil', label: 'Tamil (தமிழ்)' },
+    { value: 'Telugu', label: 'Telugu (తెలుగు)' },
+    { value: 'Urdu', label: 'Urdu (اُردُو)' },
 ];
 
 function CaseLawSearch() {
@@ -295,35 +310,6 @@ function CaseLawSearch() {
 }
 
 export default function CaseLawPage() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
-    const router = useRouter();
-
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
-                router.push('/auth/sign-in');
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router]);
-
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Skeleton className="w-full h-full" />
-            </div>
-        );
-    }
-
-    if (!user) {
-        return null;
-    }
-
     return (
         <CaseLawSearch />
     );
