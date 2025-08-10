@@ -17,7 +17,7 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase for SSR
-const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 const auth: Auth = getAuth(app);
 const db: Firestore = getFirestore(app);
@@ -26,8 +26,6 @@ const storage: FirebaseStorage = getStorage(app);
 // Initialize Firestore with settings only on the client
 if (typeof window !== 'undefined') {
   try {
-    // These settings must be applied before any other Firestore operations.
-    // They are wrapped in a try-catch to prevent errors on hot-reloads in development.
     initializeFirestore(app, {
       experimentalForceLongPolling: true,
       useFetchStreams: false,
@@ -43,7 +41,6 @@ if (typeof window !== 'undefined') {
 
   // Connect to emulators in development
   if (process.env.NODE_ENV === 'development') {
-    // Check for a custom flag to prevent re-connecting the emulators, which throws an error.
     if (!(globalThis as any)._firebaseEmulatorsConnected) {
       connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
       connectFirestoreEmulator(db, 'localhost', 8080);
