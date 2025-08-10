@@ -13,20 +13,20 @@ const DetectTamperingInputSchema = z.object({
 export type DetectTamperingInput = z.infer<typeof DetectTamperingInputSchema>;
 
 const TamperingFindingSchema = z.object({
-    finding: z.string().describe("A description of a specific sign of potential tampering."),
+    finding: z.string().describe("A friendly, clear description of a specific sign of potential tampering."),
     confidence: z.enum(['Low', 'Medium', 'High']).describe("The confidence level of this finding."),
     region: z.object({
-        x: z.number().describe("The x-coordinate of the top-left corner of the region."),
-        y: z.number().describe("The y-coordinate of the top-left corner of the region."),
-        width: z.number().describe("The width of the region."),
-        height: z.number().describe("The height of the region."),
-    }).optional().describe("The specific region of the document where the tampering was detected."),
+        x: z.number().describe("The x-coordinate (from left) of the top-left corner of the region in pixels."),
+        y: z.number().describe("The y-coordinate (from top) of the top-left corner of the region in pixels."),
+        width: z.number().describe("The width of the region in pixels."),
+        height: z.number().describe("The height of the region in pixels."),
+    }).optional().describe("The specific region of the document where tampering was detected. The coordinates are based on the original image dimensions."),
 });
 
 const DetectTamperingOutputSchema = z.object({
     isTampered: z.boolean().describe('Whether the document is likely to have been tampered with.'),
     overallConfidence: z.enum(['Low', 'Medium', 'High', 'Very High']).describe("The overall confidence in the tampering assessment."),
-    summary: z.string().describe('A summary of the findings.'),
+    summary: z.string().describe('A clear, user-friendly summary of the findings.'),
     findings: z.array(TamperingFindingSchema).describe("A list of specific findings related to potential tampering."),
 });
 export type DetectTamperingOutput = z.infer<typeof DetectTamperingOutputSchema>;
@@ -40,7 +40,7 @@ const detectTamperingPrompt = ai.definePrompt({
     input: { schema: DetectTamperingInputSchema },
     output: { schema: DetectTamperingOutputSchema },
     model: 'googleai/gemini-2.5-pro',
-    prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Analyze the provided document image with extreme scrutiny to detect any signs of tampering.
+    prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Your goal is to provide a clear and helpful analysis for a user. Analyze the provided document image with extreme scrutiny to detect any signs of tampering.
 
 Your analysis must be thorough. Look for the following signs of manipulation:
 - **Font & Text Inconsistencies**: Look for subtle differences in font type, size, weight, kerning, or baseline alignment. Check for text that looks "off" compared to the rest of the document.
@@ -52,8 +52,8 @@ Your analysis must be thorough. Look for the following signs of manipulation:
 Based on your comprehensive forensic analysis, provide a structured JSON response.
 - Set 'isTampered' to true if you find credible evidence of tampering.
 - Provide an 'overallConfidence' level for your assessment (Low, Medium, High, Very High).
-- Write a 'summary' of your professional conclusion.
-- Detail each specific observation in the 'findings' array. For each finding, include a description, your confidence level, and the specific region of the document where the tampering was detected if possible.
+- Write a 'summary' of your professional conclusion in a way that is easy for a non-expert to understand.
+- Detail each specific observation in the 'findings' array. For each finding, include a description, your confidence level, and if possible, the specific pixel region of the document where the tampering was detected.
 
 Document to analyze:
 {{media url=documentDataUri}}
