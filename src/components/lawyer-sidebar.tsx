@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info, FileCheck2 } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info, FileCheck2, Building } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -89,6 +89,11 @@ export function LawyerSidebar() {
                     </AccordionTrigger>
                     <AccordionContent className='pt-1'>
                         <SidebarMenu>
+                             <SidebarMenuItem>
+                                <Link href="/about" className='w-full'>
+                                    <SidebarMenuButton isActive={pathname === '/about'} size={'sm'}>About App</SidebarMenuButton>
+                                </Link>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <Link href="/contact-us" className='w-full'>
                                     <SidebarMenuButton isActive={pathname === '/contact-us'} size={'sm'}>Contact Us</SidebarMenuButton>

@@ -60,6 +60,7 @@ export function AppHeader() {
         '/faq': 'Frequently Asked Questions',
         '/terms-and-conditions': 'Terms & Conditions',
         '/trademarks': 'Trademarks',
+        '/about': 'About App',
     };
     return pathMap[pathname] || 'Legal-Link AI';
 }
