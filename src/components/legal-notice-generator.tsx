@@ -12,6 +12,7 @@ import { Button } from "./ui/button";
 import { Download, Edit, Lightbulb } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { generateLegalNotice } from "@/ai/flows/generate-legal-notice";
+import { useAuth } from "@/hooks/use-auth";
 
 export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(props, ref) {
   const [legalNotice, setLegalNotice] = useState("");
@@ -19,6 +20,7 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const legalNoticeRef = useRef<HTMLDivElement>(null);
+  const { auth, storage } = useAuth();
 
   useImperativeHandle(ref, () => ({
       async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string) {
@@ -29,20 +31,20 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
         try {
           let uploadedFileUrls: string[] = [];
           if (files.length > 0) {
-            uploadedFileUrls = await uploadFiles(files);
+            uploadedFileUrls = await uploadFiles(auth, storage, files);
             toast({ title: "Supporting documents uploaded", description: `${files.length} file(s) have been attached.`});
           }
           
           let guarantorPhotoUrl: string | undefined;
           if (guarantorPhoto) {
-              const [url] = await uploadFiles([guarantorPhoto], 'guarantor-photos');
+              const [url] = await uploadFiles(auth, storage, [guarantorPhoto], 'guarantor-photos');
               guarantorPhotoUrl = url;
                toast({ title: "Guarantor photo uploaded" });
           }
           
           let proofPhotoUrl: string | undefined;
           if (proofPhoto) {
-              const [url] = await uploadFiles([proofPhoto], 'proof-photos');
+              const [url] = await uploadFiles(auth, storage, [proofPhoto], 'proof-photos');
               proofPhotoUrl = url;
               toast({ title: "Proof photo uploaded" });
           }

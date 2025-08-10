@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast"
 import { signInUser, signInWithGoogle } from "@/services/auth-service"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/hooks/use-auth"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -59,6 +60,7 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
+  const { auth, db } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema.refine(data => {
@@ -78,7 +80,7 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      const user = await signInUser({ ...values, role })
+      const user = await signInUser(auth, db, { ...values, role })
       toast({
         title: "Success",
         description: `Welcome back, ${user.displayName}!`,
@@ -102,7 +104,7 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
     try {
-      const user = await signInWithGoogle(role);
+      const user = await signInWithGoogle(auth, db, role);
       if (user) {
         toast({
           title: "Success",

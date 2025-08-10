@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation"
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group"
 import { User, Briefcase, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/hooks/use-auth"
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required." }),
@@ -44,6 +45,7 @@ export function SignUpForm() {
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
+  const { auth, db } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,7 +64,7 @@ export function SignUpForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      await createUser(values)
+      await createUser(auth, db, values)
       toast({
         title: "Success",
         description: "Your account has been created.",

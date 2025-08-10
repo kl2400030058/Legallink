@@ -45,7 +45,7 @@ const passwordFormSchema = z.object({
 
 
 export function ProfileSettings() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, auth, db, storage } = useAuth();
   const { toast } = useToast();
   const [profileLoading, setProfileLoading] = useState(false);
   const [emailLoading, setEmailLoading] = useState(false);
@@ -100,12 +100,12 @@ export function ProfileSettings() {
     if (!currentUser) return;
     setProfileLoading(true);
     try {
-      await updateUserData({
+      await updateUserData(auth, db, {
           ...data,
           dob: data.dob?.toISOString()
       });
       if (currentUser?.displayName !== data.name) {
-        await updateUserProfile({ displayName: data.name });
+        await updateUserProfile(auth, { displayName: data.name });
         // Manually update local state as auth state listener might be slow
         setCurrentUser(prevUser => prevUser ? { ...prevUser, displayName: data.name } : null);
       }
@@ -121,7 +121,7 @@ export function ProfileSettings() {
     if (!currentUser) return;
     setEmailLoading(true);
     try {
-      await updateUserEmail(data.email);
+      await updateUserEmail(auth, db, data.email);
       // Manually update local state
       setCurrentUser(prevUser => prevUser ? { ...prevUser, email: data.email } : null);
       toast({ title: 'Success', description: 'Your email has been updated.' });
@@ -135,7 +135,7 @@ export function ProfileSettings() {
   const onPasswordSubmit = async (data: z.infer<typeof passwordFormSchema>) => {
     setPasswordLoading(true);
     try {
-      await updateUserPassword(data.newPassword);
+      await updateUserPassword(auth, data.newPassword);
       toast({ title: 'Success', description: 'Your password has been updated.' });
       passwordForm.reset({newPassword: '', confirmPassword: ''});
     } catch (error: any) {
@@ -152,7 +152,7 @@ export function ProfileSettings() {
 
     setAvatarLoading(true);
     try {
-        const photoURL = await uploadProfilePicture(file);
+        const photoURL = await uploadProfilePicture(auth, storage, file);
         // Manually update local state
         setCurrentUser(prevUser => prevUser ? { ...prevUser, photoURL } : null);
         toast({ title: 'Success', description: 'Profile picture updated.'});

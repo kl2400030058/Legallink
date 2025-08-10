@@ -1,9 +1,9 @@
 
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth } from 'firebase/auth';
+import { getFirestore, doc, setDoc, getDoc, Firestore } from 'firebase/firestore';
 import { z } from 'zod';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { getStorage, ref, uploadBytes, getDownloadURL, FirebaseStorage } from 'firebase/storage';
 
 
 const SignUpSchema = z.object({
@@ -25,9 +25,7 @@ const SignInSchema = z.object({
 });
 export type SignInInput = z.infer<typeof SignInSchema>;
 
-export async function createUser(input: SignUpInput) {
-  const auth = getAuth();
-  const db = getFirestore();
+export async function createUser(auth: Auth, db: Firestore, input: SignUpInput) {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, input.email, input.password);
     const user = userCredential.user;
@@ -60,9 +58,7 @@ export async function createUser(input: SignUpInput) {
   }
 }
 
-export async function signInUser(input: SignInInput) {
-    const auth = getAuth();
-    const db = getFirestore();
+export async function signInUser(auth: Auth, db: Firestore, input: SignInInput) {
     try {
         const userCredential = await signInWithEmailAndPassword(auth, input.email, input.password);
         const user = userCredential.user;
@@ -92,9 +88,7 @@ export async function signInUser(input: SignInInput) {
     }
 }
 
-export async function signInWithGoogle(role: string) {
-  const auth = getAuth();
-  const db = getFirestore();
+export async function signInWithGoogle(auth: Auth, db: Firestore, role: string) {
   const provider = new GoogleAuthProvider();
   try {
     const userCredential = await signInWithPopup(auth, provider);
@@ -128,8 +122,7 @@ export async function signInWithGoogle(role: string) {
 }
 
 
-export async function updateUserProfile(profile: { displayName?: string, photoURL?: string }) {
-    const auth = getAuth();
+export async function updateUserProfile(auth: Auth, profile: { displayName?: string, photoURL?: string }) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -138,9 +131,7 @@ export async function updateUserProfile(profile: { displayName?: string, photoUR
 }
 
 
-export async function updateUserEmail(newEmail: string) {
-    const auth = getAuth();
-    const db = getFirestore();
+export async function updateUserEmail(auth: Auth, db: Firestore, newEmail: string) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -157,8 +148,7 @@ export async function updateUserEmail(newEmail: string) {
 }
 
 
-export async function updateUserPassword(newPassword: string) {
-    const auth = getAuth();
+export async function updateUserPassword(auth: Auth, newPassword: string) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -173,20 +163,18 @@ export async function updateUserPassword(newPassword: string) {
     }
 }
 
-export async function uploadProfilePicture(file: File): Promise<string> {
-    const auth = getAuth();
+export async function uploadProfilePicture(auth: Auth, storage: FirebaseStorage, file: File): Promise<string> {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('You must be logged in to upload files.');
     }
 
-    const storage = getStorage();
     const storageRef = ref(storage, `profile-pictures/${user.uid}`);
     
     await uploadBytes(storageRef, file);
     const downloadURL = await getDownloadURL(storageRef);
 
-    await updateUserProfile({ photoURL: downloadURL });
+    await updateUserProfile(auth, { photoURL: downloadURL });
     
     return downloadURL;
 }

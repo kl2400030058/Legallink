@@ -1,8 +1,9 @@
 
 
-import { getAuth } from 'firebase/auth';
-import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { Auth } from 'firebase/auth';
+import { Firestore, doc, setDoc } from 'firebase/firestore';
 import { uploadFiles } from './storage-service';
+import { FirebaseStorage } from 'firebase/storage';
 
 export interface UserProfile {
     uid: string;
@@ -26,9 +27,7 @@ export interface GuarantorProfile {
     passportPhotoUrl?: string;
 }
 
-export async function updateUserData(data: Partial<UserProfile>) {
-    const auth = getAuth();
-    const db = getFirestore();
+export async function updateUserData(auth: Auth, db: Firestore, data: Partial<UserProfile>) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -37,8 +36,7 @@ export async function updateUserData(data: Partial<UserProfile>) {
     await setDoc(userDocRef, data, { merge: true });
 }
 
-export async function saveGuarantorData(data: Omit<GuarantorProfile, 'passportPhotoUrl'>, photoFile?: File) {
-    const auth = getAuth();
+export async function saveGuarantorData(auth: Auth, db: Firestore, storage: FirebaseStorage, data: Omit<GuarantorProfile, 'passportPhotoUrl'>, photoFile?: File) {
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -46,7 +44,7 @@ export async function saveGuarantorData(data: Omit<GuarantorProfile, 'passportPh
     
     let passportPhotoUrl: string | undefined = undefined;
     if (photoFile) {
-        const [url] = await uploadFiles([photoFile], 'guarantor-photos');
+        const [url] = await uploadFiles(auth, storage, [photoFile], 'guarantor-photos');
         passportPhotoUrl = url;
     }
 
@@ -55,6 +53,6 @@ export async function saveGuarantorData(data: Omit<GuarantorProfile, 'passportPh
         passportPhotoUrl: passportPhotoUrl
     };
 
-    await updateUserData({ guarantor: guarantorData });
+    await updateUserData(auth, db, { guarantor: guarantorData });
     return guarantorData;
 }
