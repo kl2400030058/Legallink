@@ -26,7 +26,9 @@ interface Message {
 function ChatInterface() {
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [messages, setMessages] = useState<Message[]>([]);
+    const [messages, setMessages] = useState<Message[]>([
+        { role: 'bot', content: 'Ask something like "What is IPC Section 302?" or "Find cases about negligence".' }
+    ]);
     const { toast } = useToast();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const user = auth.currentUser;
@@ -43,24 +45,34 @@ function ChatInterface() {
     const handleSendMessage = async () => {
         if (!query.trim()) return;
 
-        const newMessages: Message[] = [...messages, { role: 'user', content: query }];
+        const userMessage: Message = { role: 'user', content: query };
+        const newMessages: Message[] = [...messages, userMessage];
         setMessages(newMessages);
+        const currentQuery = query;
         setQuery('');
         setIsLoading(true);
 
         try {
-            const response = await chat({ query });
+            const response = await chat({ query: currentQuery });
             let botContent = "Sorry, I couldn't process that. Please try again.";
 
-            // Check if the response is valid and has an answer
             if (response && response.answer) {
-                 botContent = response.answer;
+                 try {
+                    // THE FIX: Parse the JSON string from the AI's answer
+                    const aiData = JSON.parse(response.answer);
+                    // Then, format it into a readable string for display
+                    if (aiData.answer) {
+                        botContent = aiData.answer;
+                    }
+                } catch(e) {
+                    // If it's not a JSON string, just use it directly
+                    botContent = response.answer;
+                }
             }
             
             setMessages([...newMessages, { role: 'bot', content: botContent }]);
         } catch (error: any) {
             toast({ title: 'Error', description: error.message, variant: 'destructive' });
-             // Add an error message to the chat
             setMessages([...newMessages, { role: 'bot', content: 'An error occurred. Please try again later.' }]);
         } finally {
             setIsLoading(false);
@@ -76,11 +88,6 @@ function ChatInterface() {
             <CardContent className="flex-1 overflow-hidden">
                  <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
                     <div className="space-y-6">
-                        {messages.length === 0 && (
-                            <div className="text-center text-muted-foreground">
-                                <p>Ask something like "What is IPC Section 302?" or "Find cases about negligence".</p>
-                            </div>
-                        )}
                         {messages.map((message, index) => (
                             <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
                                 {message.role === 'bot' && (
@@ -89,7 +96,7 @@ function ChatInterface() {
                                     </Avatar>
                                 )}
                                 <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                                    <ReactMarkdown className="prose dark:prose-invert max-w-none">{message.content}</ReactMarkdown>
+                                    <ReactMarkdown className="prose dark:prose-invert prose-p:my-0 prose-headings:my-0 max-w-none">{message.content}</ReactMarkdown>
                                 </div>
                                  {message.role === 'user' && (
                                      <Avatar className="h-8 w-8">
