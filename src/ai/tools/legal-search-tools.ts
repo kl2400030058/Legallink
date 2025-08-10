@@ -12,6 +12,7 @@ import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
 import glossaryData from '@/../glossary.json';
 import discussionsData from '@/../discussions.json';
+import { getCaseById } from '@/services/firestore-service';
 
 
 // Helper function for simple text search
@@ -39,7 +40,16 @@ export const findRelevantCaseLaw = ai.defineTool(
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(caseLawData, query, ['case_name', 'summary', 'outcome', 'relevant_sections', 'tags', 'parties', 'full_text']);
+    const results = simpleSearch(caseLawData, query, ['case_name', 'summary', 'outcome', 'relevant_sections', 'tags', 'parties', 'full_text']);
+    // Attempt to enrich with firestore data if available
+    const enrichedResults = await Promise.all(results.map(async (caseItem) => {
+        if (caseItem.case_id) {
+            const firestoreData = await getCaseById(caseItem.case_id);
+            return firestoreData ? { ...caseItem, ...firestoreData } : caseItem;
+        }
+        return caseItem;
+    }));
+    return enrichedResults;
   }
 );
 
@@ -51,7 +61,7 @@ export const findRelevantIpcSections = ai.defineTool(
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(ipcData, query, ['section_title', 'chapter_title', 'section_description']);
+    return simpleSearch(ipcData, query, ['section_title', 'chapter_title', 'section']);
   }
 );
 
@@ -63,7 +73,7 @@ export const findRelevantConstitutionArticles = ai.defineTool(
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(constitutionData, query, ['title', 'description']);
+    return simpleSearch(constitutionData, query, ['title', 'description', 'article']);
   }
 );
 
