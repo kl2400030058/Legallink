@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, MessageSquare, LifeBuoy, Info, ShieldAlert, Lightbulb } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, MessageSquare, LifeBuoy, Info, ShieldAlert, FileCheck2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -49,11 +49,11 @@ export function UserSidebar() {
             </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <Link href="/patent-checker" className="w-full">
-                    <SidebarMenuButton isActive={pathname === '/patent-checker'}>
-                    <Lightbulb />
+                <Link href="/document-verifier" className="w-full">
+                    <SidebarMenuButton isActive={pathname === '/document-verifier'}>
+                    <FileCheck2 />
                     <span>
-                        Patent Checker
+                        Document Verifier
                     </span>
                     </SidebarMenuButton>
                 </Link>

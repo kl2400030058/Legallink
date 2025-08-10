@@ -45,7 +45,7 @@ const reviews = [
     {
         name: "Sunita Reddy",
         role: "Startup Founder",
-        review: "The new Patent Checker is fantastic! It gave me a solid baseline analysis of my startup idea and pointed out potential conflicts. The suggestions were actionable and insightful.",
+        review: "The new Document Verifier is fantastic! It gave me a solid baseline analysis of my startup idea and pointed out potential conflicts. The suggestions were actionable and insightful.",
     },
     {
         name: "Vikram Desai",

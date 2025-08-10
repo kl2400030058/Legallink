@@ -62,7 +62,7 @@ export function AppHeader() {
         '/my-cases': 'My Cases Dashboard',
         '/server/dashboard': 'Server Dashboard',
         '/tamper-detection': 'Tamper Detection',
-        '/patent-checker': 'Patent Checker',
+        '/document-verifier': 'Document Verifier',
         '/contact-us': 'Contact Us',
         '/faq': 'Frequently Asked Questions',
         '/terms-and-conditions': 'Terms & Conditions',

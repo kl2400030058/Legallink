@@ -9,7 +9,7 @@ import '@/ai/flows/chat-flow.ts';
 import '@/ai/flows/enhance-text-flow.ts';
 import '@/ai/flows/parse-notice-text-flow.ts';
 import '@/ai/flows/detect-tampering-flow.ts';
-import '@/ai/flows/patent-check-flow.ts';
+import '@/ai/flows/document-verifier-flow.ts';
 import '@/ai/schemas/article-research-schemas.ts';
 import '@/ai/tools/legal-search-tools.ts';
 import '@/ai/tools/patent-search-tool.ts';

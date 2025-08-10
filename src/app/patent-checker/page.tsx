@@ -5,21 +5,21 @@ import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Lightbulb, AlertTriangle, BadgeCheck, Wand2 } from 'lucide-react';
-import { checkPatent, PatentCheckOutput } from '@/ai/flows/patent-check-flow';
+import { Lightbulb, AlertTriangle, BadgeCheck, Wand2, FileCheck2 } from 'lucide-react';
+import { verifyDocument, DocumentVerifierOutput } from '@/ai/flows/document-verifier-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 
-function PatentCheckerPage() {
+function DocumentVerifierPage() {
     const [ideaDescription, setIdeaDescription] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [result, setResult] = useState<PatentCheckOutput | null>(null);
+    const [result, setResult] = useState<DocumentVerifierOutput | null>(null);
     const { toast } = useToast();
 
     const handleAnalyze = async () => {
         if (!ideaDescription.trim()) {
-            toast({ title: 'No idea description', description: 'Please describe your idea before analyzing.', variant: 'destructive' });
+            toast({ title: 'No description provided', description: 'Please describe your idea or document before analyzing.', variant: 'destructive' });
             return;
         }
 
@@ -27,7 +27,7 @@ function PatentCheckerPage() {
         setResult(null);
 
         try {
-            const analysisResult = await checkPatent({ ideaDescription });
+            const analysisResult = await verifyDocument({ ideaDescription });
             setResult(analysisResult);
         } catch (error: any) {
             toast({ title: 'Analysis Failed', description: error.message, variant: 'destructive' });
@@ -50,12 +50,12 @@ function PatentCheckerPage() {
         <div className="max-w-4xl mx-auto space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Lightbulb /> Patent Checker</CardTitle>
-                    <CardDescription>Enter a description of your startup idea to check if it's potentially patentable.</CardDescription>
+                    <CardTitle className="flex items-center gap-2"><FileCheck2 /> Document Verifier</CardTitle>
+                    <CardDescription>Enter a description of your idea, invention, or document to check for its uniqueness and patentability.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Textarea 
-                        placeholder="Describe your startup idea in detail. Include the problem it solves, its key features, and what makes it unique."
+                        placeholder="Describe your idea or document in detail. Include the problem it solves, its key features, and what makes it unique."
                         value={ideaDescription}
                         onChange={(e) => setIdeaDescription(e.target.value)}
                         rows={6}
@@ -63,7 +63,7 @@ function PatentCheckerPage() {
                     />
                     <Button onClick={handleAnalyze} disabled={!ideaDescription || isLoading} className="w-full">
                         <Wand2 className="mr-2" />
-                        {isLoading ? 'Analyzing...' : 'Analyze My Idea'}
+                        {isLoading ? 'Analyzing...' : 'Analyze Uniqueness'}
                     </Button>
                 </CardContent>
             </Card>
@@ -89,14 +89,14 @@ function PatentCheckerPage() {
                             <div>
                                 <CardTitle className="flex items-center gap-2">
                                      {result.isPatentable ? <BadgeCheck className="text-green-500"/> : <AlertTriangle className="text-destructive"/>}
-                                     Patentability Analysis
+                                     Uniqueness Analysis
                                 </CardTitle>
                                 <CardDescription>
-                                    {result.isPatentable ? "This idea has potential for patentability." : "This idea may face challenges in getting patented."}
+                                    {result.isPatentable ? "This idea appears to be unique and has potential for patentability." : "This idea may face challenges in getting patented due to existing art."}
                                 </CardDescription>
                             </div>
                             <Badge variant={result.isPatentable ? "default" : "destructive"}>
-                                {result.isPatentable ? "Likely Patentable" : "Likely Not Patentable"}
+                                {result.isPatentable ? "Likely Unique" : "Likely Not Unique"}
                             </Badge>
                         </div>
                     </CardHeader>
@@ -133,4 +133,4 @@ function PatentCheckerPage() {
     );
 }
 
-export default PatentCheckerPage;
+export default DocumentVerifierPage;
