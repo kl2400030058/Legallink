@@ -38,7 +38,7 @@
     --sidebar-accent-foreground: 224 71% 4%;
     --sidebar-border: 228 44% 88%;
     --sidebar-ring: 228 83% 60%;
-    --logo-color: 24 9.8% 10%;
+    --logo-color: 24 95% 53%;
   }
 
   .dark {
@@ -75,7 +75,7 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 215 20.2% 65.1%;
-    --logo-color: 24 9.8% 10%;
+    --logo-color: 24 95% 53%;
   }
 
   /* Custom Themes */

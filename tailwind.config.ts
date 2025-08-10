@@ -16,6 +16,10 @@ export default {
           '0 0 3px hsl(var(--primary) / 0.8)',
           '0 0 8px hsl(var(--primary) / 0.5)',
         ],
+        'glow-logo': [
+            '0 0 3px hsl(var(--logo-color) / 0.8)',
+            '0 0 8px hsl(var(--logo-color) / 0.5)',
+        ]
       },
       fontFamily: {
         body: ['PT Sans', 'sans-serif'],
