@@ -2,27 +2,33 @@
 'use server';
 
 import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getFirestore, Firestore, FieldValue } from 'firebase-admin/firestore';
 import * as fs from 'fs';
 import * as path from 'path';
 
-let app: App;
-if (getApps().length === 0) {
-    const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
-    if (fs.existsSync(serviceAccountPath)) {
-        const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
-        app = initializeApp({
-            credential: cert(serviceAccount),
-        });
+let db: Firestore | null = null;
+
+try {
+    let app: App;
+    if (getApps().length === 0) {
+        const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
+        if (fs.existsSync(serviceAccountPath)) {
+            const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+            app = initializeApp({
+                credential: cert(serviceAccount),
+            });
+            db = getFirestore(app);
+        } else {
+            console.warn("Service account key not found. Server-side Firebase features will be limited to local JSON fallbacks.");
+        }
     } else {
-        console.warn("Service account key not found. Server-side Firebase features will be limited.");
-        app = initializeApp();
+        app = getApps()[0];
+        db = getFirestore(app);
     }
-} else {
-    app = getApps()[0];
+} catch (error) {
+    console.error("Failed to initialize Firebase Admin SDK:", error);
 }
 
-const db = getFirestore(app);
 
 interface CaseData {
     case_name: string;
@@ -38,15 +44,17 @@ interface CaseData {
 }
 
 export async function getCaseById(caseId: string): Promise<CaseData | null> {
-  try {
-    const docRef = db.collection('case_law').doc(caseId);
-    const snap = await docRef.get();
-    
-    if (snap.exists) {
-        return snap.data() as CaseData;
+  if (db) {
+    try {
+        const docRef = db.collection('case_law').doc(caseId);
+        const snap = await docRef.get();
+        
+        if (snap.exists) {
+            return snap.data() as CaseData;
+        }
+    } catch (error) {
+        console.warn("Could not connect to Firestore to get case by ID. Falling back to local JSON.", error);
     }
-  } catch (error) {
-      console.warn("Could not connect to Firestore to get case by ID. Falling back to local JSON.", error);
   }
 
   // Fallback to local JSON if not found in Firestore or if Firestore fails
@@ -57,6 +65,10 @@ export async function getCaseById(caseId: string): Promise<CaseData | null> {
 
 
 export async function updateCaseAnalysis(caseId: string, analysis: string) {
+    if (!db) {
+        console.warn("Firestore is not available. Skipping update for case analysis.");
+        return;
+    }
     const docRef = db.collection('case_law').doc(caseId);
     try {
         await docRef.update({
