@@ -1,8 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -20,20 +19,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
 
 export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
-  const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  const { user, loading } = useAuth();
 
   const handleSignOut = async () => {
     try {
@@ -62,6 +53,7 @@ export function AppHeader() {
         '/my-cases': 'My Cases Dashboard',
         '/server/dashboard': 'Server Dashboard',
         '/tamper-detection': 'Tamper Detection',
+        '/document-verifier': 'Document Verifier',
         '/contact-us': 'Contact Us',
         '/faq': 'Frequently Asked Questions',
         '/terms-and-conditions': 'Terms & Conditions',

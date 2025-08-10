@@ -2,14 +2,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, FileText, Landmark, Clock, Activity, Wifi, WifiOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 const mockStats = {
     totalUsers: 125,
@@ -122,40 +122,21 @@ function ServerDashboard() {
 }
 
 export default function ServerDashboardPageWrapper() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { user, loading, role } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
+        if (!loading) {
+            if (!user) {
                 router.push('/auth/sign-in');
+            } else if (role !== 'server') {
+                 router.push('/'); // Redirect non-server users to the main page
             }
-            setLoading(false);
-        });
+        }
+    }, [user, loading, role, router]);
 
-        return () => unsubscribe();
-    }, [router]);
-
-    if (loading) {
-        return (
-            <div className="space-y-6">
-                <Skeleton className="h-12 w-1/2" />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <Skeleton className="h-28" />
-                    <Skeleton className="h-28" />
-                    <Skeleton className="h-28" />
-                    <Skeleton className="h-28" />
-                </div>
-                <Skeleton className="h-64" />
-            </div>
-        );
-    }
-
-    if (!user) {
-        return null;
+    if (loading || !user || role !== 'server') {
+        return <FullScreenLoader />;
     }
 
     return <ServerDashboard />;

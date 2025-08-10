@@ -3,7 +3,7 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
 import { getFirestore, enableIndexedDbPersistence, connectFirestoreEmulator, Firestore } from "firebase/firestore";
-import { getStorage, FirebaseStorage } from "firebase/storage";
+import { getStorage, FirebaseStorage, connectStorageEmulator } from "firebase/storage";
 
 
 // Your web app's Firebase configuration
@@ -19,39 +19,45 @@ const firebaseConfig = {
   "messagingSenderId": "438802646115"
 };
 
-// Initialize Firebase for Singleton Pattern
 let app: FirebaseApp;
 let auth: Auth;
 let db: Firestore;
 let storage: FirebaseStorage;
 
-if (getApps().length === 0) {
-    app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
 
-    if (process.env.NODE_ENV === 'development') {
-        // Connect to emulators
-        connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-        connectFirestoreEmulator(db, 'localhost', 8080);
-    }
+function initializeFirebase() {
+    if (getApps().length === 0) {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
 
-    // Enable offline persistence
-    try {
-        enableIndexedDbPersistence(db);
-    } catch (err: any) {
-        if (err.code == 'failed-precondition') {
-            console.warn('Firestore persistence failed: multiple tabs open.');
-        } else if (err.code == 'unimplemented') {
-            console.warn('Firestore persistence not available in this browser.');
+        if (process.env.NODE_ENV === 'development') {
+            // Connect to emulators
+            connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+            connectFirestoreEmulator(db, 'localhost', 8080);
+            connectStorageEmulator(storage, "localhost", 9199);
         }
+
+        // Enable offline persistence
+        try {
+            enableIndexedDbPersistence(db);
+        } catch (err: any) {
+            if (err.code === 'failed-precondition') {
+                console.warn('Firestore persistence failed: multiple tabs open.');
+            } else if (err.code === 'unimplemented') {
+                console.warn('Firestore persistence not available in this browser.');
+            }
+        }
+    } else {
+        app = getApp();
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
     }
-} else {
-    app = getApp();
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
 }
+
+// Call initialization
+initializeFirebase();
 
 export { app, auth, db, storage };

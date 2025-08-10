@@ -2,13 +2,10 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Send, User, Bot, Mic, MicOff } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { chat, ChatOutput } from '@/ai/flows/chat-flow';
@@ -16,6 +13,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getInitials } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
+import { useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 
 interface Message {
@@ -31,7 +30,7 @@ function ChatInterface() {
     ]);
     const { toast } = useToast();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
-    const user = auth.currentUser;
+    const { user } = useAuth();
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
 
@@ -196,29 +195,17 @@ function ChatInterface() {
 
 
 export default function ChatPage() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { user, loading } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
-                router.push('/auth/sign-in');
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router]);
+        if (!loading && !user) {
+            router.push('/auth/sign-in');
+        }
+    }, [user, loading, router]);
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Skeleton className="w-full max-w-3xl h-[80vh]" />
-            </div>
-        );
+        return <FullScreenLoader />;
     }
 
     if (!user) {
