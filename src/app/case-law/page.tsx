@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import caseLawData from '@/../case_law.json';
+import Image from 'next/image';
 
 const indianLanguages = [
     { value: 'English', label: 'English' },
@@ -145,6 +146,18 @@ function CaseLawSearch() {
                                             </AccordionTrigger>
                                             <AccordionContent>
                                                 <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
+                                                    {caseItem.image_url && (
+                                                        <div className="relative w-full h-48 rounded-lg overflow-hidden my-4">
+                                                            <Image
+                                                                src={caseItem.image_url}
+                                                                alt={`Image for ${caseItem.case_name}`}
+                                                                layout="fill"
+                                                                objectFit="cover"
+                                                                className="transition-transform duration-300 hover:scale-105"
+                                                                data-ai-hint="landmark court"
+                                                            />
+                                                        </div>
+                                                    )}
                                                     <div className="flex justify-between items-center">
                                                         <div className="flex flex-wrap gap-2">
                                                             <Badge variant="outline">Jurisdiction: {caseItem.jurisdiction}</Badge>
@@ -315,5 +328,3 @@ export default function CaseLawPage() {
         <CaseLawSearch />
     );
 }
-
-    

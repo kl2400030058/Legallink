@@ -23,6 +23,7 @@ const CaseSchema = z.object({
   relevant_sections: z.array(z.string()),
   tags: z.array(z.string()),
   analysis: z.string().describe("A brief analysis of why this case is relevant to the user's query."),
+  image_url: z.string().optional().describe('A URL for an image related to the case.'),
 });
 
 export const AnalyzeCaseLawOutputSchema = z.object({
