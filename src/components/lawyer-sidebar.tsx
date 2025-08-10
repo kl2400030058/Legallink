@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, Briefcase } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -33,6 +33,16 @@ export function LawyerSidebar() {
                 <Briefcase />
                 <span>
                     My Cases
+                </span>
+                </SidebarMenuButton>
+            </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+            <Link href="/chat" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/chat'}>
+                <MessageSquare />
+                <span>
+                    Chat
                 </span>
                 </SidebarMenuButton>
             </Link>

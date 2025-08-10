@@ -1,0 +1,164 @@
+
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Send, User, Bot } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { chat } from '@/ai/flows/chat-flow';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { getInitials } from '@/lib/utils';
+import ReactMarkdown from 'react-markdown';
+
+
+interface Message {
+    role: 'user' | 'bot';
+    content: string;
+}
+
+function ChatInterface() {
+    const [query, setQuery] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [messages, setMessages] = useState<Message[]>([]);
+    const { toast } = useToast();
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const user = auth.currentUser;
+
+    useEffect(() => {
+        if (scrollAreaRef.current) {
+            scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
+        }
+    }, [messages]);
+
+    const handleSendMessage = async () => {
+        if (!query.trim()) return;
+
+        const newMessages: Message[] = [...messages, { role: 'user', content: query }];
+        setMessages(newMessages);
+        setQuery('');
+        setIsLoading(true);
+
+        try {
+            const response = await chat({ query });
+            setMessages([...newMessages, { role: 'bot', content: response.answer }]);
+        } catch (error: any) {
+            toast({ title: 'Error', description: error.message, variant: 'destructive' });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+    return (
+        <Card className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col">
+            <CardHeader>
+                <CardTitle>Chat with Legal-Link AI</CardTitle>
+                <CardDescription>Ask any legal question, and our AI will assist you.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 overflow-hidden">
+                 <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
+                    <div className="space-y-6">
+                        {messages.length === 0 && (
+                            <div className="text-center text-muted-foreground">
+                                <p>Ask something like "What is IPC Section 302?" or "Find cases about negligence".</p>
+                            </div>
+                        )}
+                        {messages.map((message, index) => (
+                            <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                                {message.role === 'bot' && (
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarFallback><Bot /></AvatarFallback>
+                                    </Avatar>
+                                )}
+                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                    <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">{message.content}</ReactMarkdown>
+                                </div>
+                                 {message.role === 'user' && (
+                                     <Avatar className="h-8 w-8">
+                                        <AvatarImage src={user?.photoURL ?? ''} />
+                                        <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                                    </Avatar>
+                                )}
+                            </div>
+                        ))}
+                         {isLoading && (
+                            <div className="flex items-start gap-3">
+                                 <Avatar className="h-8 w-8">
+                                    <AvatarFallback><Bot /></AvatarFallback>
+                                </Avatar>
+                                <div className="rounded-lg p-3 bg-muted">
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-2 w-2 bg-foreground rounded-full animate-bounce [animation-delay:-0.3s]" />
+                                        <div className="h-2 w-2 bg-foreground rounded-full animate-bounce [animation-delay:-0.15s]" />
+                                        <div className="h-2 w-2 bg-foreground rounded-full animate-bounce" />
+                                    </div>
+                                </div>
+                            </div>
+                         )}
+                    </div>
+                 </ScrollArea>
+            </CardContent>
+            <CardFooter className="border-t pt-4">
+                <div className="flex w-full items-center space-x-2">
+                    <Input
+                        id="message"
+                        placeholder="Type your message..."
+                        className="flex-1"
+                        autoComplete="off"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSendMessage();
+                        }}
+                    />
+                    <Button onClick={handleSendMessage} disabled={isLoading}>
+                        <Send className="h-4 w-4" />
+                        <span className="sr-only">Send</span>
+                    </Button>
+                </div>
+            </CardFooter>
+        </Card>
+    );
+}
+
+
+export default function ChatPage() {
+    const [user, setUser] = useState<FirebaseUser | null>(null);
+    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                setUser(user);
+            } else {
+                router.push('/auth/sign-in');
+            }
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [router]);
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Skeleton className="w-full max-w-3xl h-[80vh]" />
+            </div>
+        );
+    }
+
+    if (!user) {
+        return null;
+    }
+
+    return (
+        <ChatInterface />
+    );
+}

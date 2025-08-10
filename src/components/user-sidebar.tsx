@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -23,6 +23,16 @@ export function UserSidebar() {
                 <Gavel />
                 <span>
                     Legal Notice Generator
+                </span>
+                </SidebarMenuButton>
+            </Link>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+            <Link href="/chat" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/chat'}>
+                <MessageSquare />
+                <span>
+                    Chat
                 </span>
                 </SidebarMenuButton>
             </Link>

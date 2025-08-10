@@ -63,6 +63,8 @@ export function AppHeader() {
         return 'Articles & Sections';
       case '/settings':
         return 'Settings';
+      case '/chat':
+        return 'AI Legal Chat';
       default:
         return 'Legal-Link AI';
     }
