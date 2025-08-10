@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getInitials } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
-import { auth } from '@/lib/firebase';
+import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 
 interface Message {
@@ -29,7 +29,7 @@ export function ChatWidget() {
     ]);
     const { toast } = useToast();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
-    const user = auth.currentUser;
+    const { user } = useAuth();
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
 
@@ -157,6 +157,10 @@ export function ChatWidget() {
             window.removeEventListener('mouseup', onMouseUp);
         };
     }, [isDragging]);
+
+    if (!user) {
+        return null;
+    }
 
     return (
         <>

@@ -1,8 +1,8 @@
 
-import { auth, db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, onSnapshot, DocumentData } from 'firebase/firestore';
+
+import { getAuth } from 'firebase/auth';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import { uploadFiles } from './storage-service';
-import type { User } from 'firebase/auth';
 
 export interface UserProfile {
     uid: string;
@@ -27,6 +27,8 @@ export interface GuarantorProfile {
 }
 
 export async function updateUserData(data: Partial<UserProfile>) {
+    const auth = getAuth();
+    const db = getFirestore();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -36,6 +38,7 @@ export async function updateUserData(data: Partial<UserProfile>) {
 }
 
 export async function saveGuarantorData(data: Omit<GuarantorProfile, 'passportPhotoUrl'>, photoFile?: File) {
+    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');

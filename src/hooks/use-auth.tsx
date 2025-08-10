@@ -3,9 +3,15 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
 import { doc, onSnapshot, DocumentData } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
+
+// Firebase imports
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import { getFirestore, initializeFirestore, enableIndexedDbPersistence, connectFirestoreEmulator } from 'firebase/firestore';
+import { getStorage, connectStorageEmulator } from 'firebase/storage';
+import { firebaseConfig } from '@/lib/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -27,6 +33,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // --- Start Firebase Initialization ---
+    const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // Initialize Firestore with settings only on the client
+    if (typeof window !== 'undefined') {
+        try {
+            initializeFirestore(app, { experimentalForceLongPolling: true });
+            enableIndexedDbPersistence(db);
+        } catch (error: any) {
+            if (error.code === 'failed-precondition') {
+                console.warn('Firestore persistence failed: multiple tabs open.');
+            } else if (error.code !== 'already-exists') {
+                console.error('Firestore initialization error:', error);
+            }
+        }
+
+        // Connect to emulators in development
+        if (process.env.NODE_ENV === 'development') {
+            if (!(globalThis as any)._firebaseEmulatorsConnected) {
+                connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+                connectFirestoreEmulator(db, 'localhost', 8080);
+                connectStorageEmulator(storage, "localhost", 9199);
+                (globalThis as any)._firebaseEmulatorsConnected = true;
+                console.log('Connected to Firebase Emulators');
+            }
+        }
+    }
+    // --- End Firebase Initialization ---
+
+
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       setLoading(true);
       if (authUser) {
@@ -50,8 +89,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             };
             setProfile(userProfile);
           } else {
-            // Handle case where user exists in auth but not in firestore
-            // This might happen if the user was created but the firestore doc creation failed
             setProfile(null);
           }
           setLoading(false);

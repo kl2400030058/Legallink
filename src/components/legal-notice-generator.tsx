@@ -1,9 +1,8 @@
 
-
 "use client";
 
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { GenerateLegalNoticeInput } from "@/ai/flows/generate-legal-notice";
+import type { GenerateLegalNoticeInput } from "@/ai/schemas/legal-notice-schemas";
 import { useToast } from "@/hooks/use-toast";
 import { uploadFiles } from "@/services/storage-service";
 import jsPDF from "jspdf";
@@ -22,7 +21,7 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
   const legalNoticeRef = useRef<HTMLDivElement>(null);
 
   useImperativeHandle(ref, () => ({
-      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) {
+      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string) {
         setIsLoading(true);
         setLegalNotice("");
         setSuggestions("");
@@ -53,6 +52,7 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
             fileUrls: uploadedFileUrls,
             guarantorPhotoUrl: guarantorPhotoUrl,
             proofPhotoUrl: proofPhotoUrl,
+            signatureDataUrl: signature,
           });
           setLegalNotice(result.legalNotice);
           setSuggestions(result.suggestions);

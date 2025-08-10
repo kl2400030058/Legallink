@@ -1,18 +1,7 @@
 
 
-import { auth, db } from '@/lib/firebase';
-import { 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword,
-  updateProfile,
-  GoogleAuthProvider,
-  signInWithPopup,
-  updateEmail,
-  updatePassword,
-  reauthenticateWithCredential,
-  EmailAuthProvider
-} from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword } from 'firebase/auth';
+import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
 import { z } from 'zod';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
@@ -37,6 +26,8 @@ const SignInSchema = z.object({
 export type SignInInput = z.infer<typeof SignInSchema>;
 
 export async function createUser(input: SignUpInput) {
+  const auth = getAuth();
+  const db = getFirestore();
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, input.email, input.password);
     const user = userCredential.user;
@@ -70,6 +61,8 @@ export async function createUser(input: SignUpInput) {
 }
 
 export async function signInUser(input: SignInInput) {
+    const auth = getAuth();
+    const db = getFirestore();
     try {
         const userCredential = await signInWithEmailAndPassword(auth, input.email, input.password);
         const user = userCredential.user;
@@ -100,6 +93,8 @@ export async function signInUser(input: SignInInput) {
 }
 
 export async function signInWithGoogle(role: string) {
+  const auth = getAuth();
+  const db = getFirestore();
   const provider = new GoogleAuthProvider();
   try {
     const userCredential = await signInWithPopup(auth, provider);
@@ -109,6 +104,7 @@ export async function signInWithGoogle(role: string) {
     const userDoc = await getDoc(userDocRef);
     
     if (userDoc.exists() && userDoc.data()?.role !== role) {
+        await auth.signOut();
         throw new Error(`This Google account is already registered as a ${userDoc.data()?.role}.`);
     }
 
@@ -133,6 +129,7 @@ export async function signInWithGoogle(role: string) {
 
 
 export async function updateUserProfile(profile: { displayName?: string, photoURL?: string }) {
+    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -142,16 +139,14 @@ export async function updateUserProfile(profile: { displayName?: string, photoUR
 
 
 export async function updateUserEmail(newEmail: string) {
+    const auth = getAuth();
+    const db = getFirestore();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
     }
-    // Note: This is a sensitive operation and might require re-authentication.
-    // For simplicity, we are not handling re-authentication here.
-    // In a real app, you would prompt the user for their password.
     try {
         await updateEmail(user, newEmail);
-        // Also update the email in your Firestore database
         await setDoc(doc(db, "users", user.uid), { email: newEmail }, { merge: true });
     } catch (error: any) {
         if (error.code === 'auth/requires-recent-login') {
@@ -163,6 +158,7 @@ export async function updateUserEmail(newEmail: string) {
 
 
 export async function updateUserPassword(newPassword: string) {
+    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('No user is signed in.');
@@ -178,6 +174,7 @@ export async function updateUserPassword(newPassword: string) {
 }
 
 export async function uploadProfilePicture(file: File): Promise<string> {
+    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error('You must be logged in to upload files.');

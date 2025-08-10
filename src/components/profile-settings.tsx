@@ -21,6 +21,7 @@ import { updateUserEmail, updateUserPassword, updateUserProfile, uploadProfilePi
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Textarea } from './ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
+import type { User } from 'firebase/auth';
 
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -50,7 +51,7 @@ export function ProfileSettings() {
   const [emailLoading, setEmailLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
-  const [currentUser, setCurrentUser] = useState(user);
+  const [currentUser, setCurrentUser] = useState<User | null>(user);
 
   useEffect(() => {
     setCurrentUser(user);
@@ -105,7 +106,8 @@ export function ProfileSettings() {
       });
       if (currentUser?.displayName !== data.name) {
         await updateUserProfile({ displayName: data.name });
-        setCurrentUser({ ...currentUser, displayName: data.name });
+        // Manually update local state as auth state listener might be slow
+        setCurrentUser(prevUser => prevUser ? { ...prevUser, displayName: data.name } : null);
       }
       toast({ title: 'Success', description: 'Your profile has been updated.' });
     } catch (error: any) {
@@ -120,7 +122,8 @@ export function ProfileSettings() {
     setEmailLoading(true);
     try {
       await updateUserEmail(data.email);
-      setCurrentUser({ ...currentUser, email: data.email });
+      // Manually update local state
+      setCurrentUser(prevUser => prevUser ? { ...prevUser, email: data.email } : null);
       toast({ title: 'Success', description: 'Your email has been updated.' });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
@@ -150,7 +153,8 @@ export function ProfileSettings() {
     setAvatarLoading(true);
     try {
         const photoURL = await uploadProfilePicture(file);
-        setCurrentUser({ ...currentUser, photoURL });
+        // Manually update local state
+        setCurrentUser(prevUser => prevUser ? { ...prevUser, photoURL } : null);
         toast({ title: 'Success', description: 'Profile picture updated.'});
     } catch (error: any) {
         toast({ title: 'Error', description: error.message, variant: 'destructive'});
