@@ -13,6 +13,7 @@ import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { Label } from './ui/label';
 
 const themes = [
     { name: 'default', label: 'Default Blue', color: 'hsl(210 90% 50%)' },

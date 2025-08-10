@@ -38,7 +38,7 @@
     --sidebar-accent-foreground: 224 71% 4%;
     --sidebar-border: 228 44% 88%;
     --sidebar-ring: 228 83% 60%;
-    --logo-color: 210 90% 50%;
+    --logo-color: 24 9.8% 10%;
   }
 
   .dark {
@@ -75,25 +75,23 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 215 20.2% 65.1%;
+    --logo-color: 24 9.8% 10%;
   }
 
   /* Custom Themes */
     .theme-rose {
         --primary: 346.8 77.2% 49.8%;
         --primary-foreground: 355.7 100% 97.3%;
-        --logo-color: 346.8 77.2% 49.8%;
         --sidebar-primary: 346.8 77.2% 49.8%;
     }
     .theme-green {
         --primary: 142.1 76.2% 36.3%;
         --primary-foreground: 144.9 80.4% 97.3%;
-        --logo-color: 142.1 76.2% 36.3%;
         --sidebar-primary: 142.1 76.2% 36.3%;
     }
     .theme-violet {
         --primary: 262.1 83.3% 57.8%;
         --primary-foreground: 265.1 89.5% 98.2%;
-        --logo-color: 262.1 83.3% 57.8%;
         --sidebar-primary: 262.1 83.3% 57.8%;
     }
 }
