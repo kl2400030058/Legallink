@@ -27,7 +27,7 @@ const analyzeCaseLawPrompt = ai.definePrompt({
     name: 'analyzeCaseLawPrompt',
     input: { schema: AnalyzeCaseLawInputSchema },
     output: { schema: AnalyzeCaseLawOutputSchema },
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-2.5-pro',
     tools: [findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a legal research assistant. Your task is to analyze the user's query and find relevant cases, Indian Penal Code (IPC) sections, and articles of the Constitution of India.
 

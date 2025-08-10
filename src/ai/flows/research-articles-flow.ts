@@ -24,7 +24,7 @@ const researchArticlesPrompt = ai.definePrompt({
     name: 'researchArticlesPrompt',
     input: { schema: ResearchArticlesInputSchema },
     output: { schema: ResearchArticlesOutputSchema },
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-2.5-pro',
     tools: [findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a legal research expert. Your task is to provide a detailed analysis of the legal article or section mentioned in the user's query.
 

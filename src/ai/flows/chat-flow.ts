@@ -28,7 +28,7 @@ const chatPrompt = ai.definePrompt({
     name: 'chatPrompt',
     input: { schema: ChatInputSchema },
     output: { schema: ChatOutputSchema },
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-2.5-pro',
     tools: [findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a friendly and helpful legal assistant bot. Your name is Legal-Link AI.
     
