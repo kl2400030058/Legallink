@@ -3,11 +3,15 @@
 
 import { LegalNoticeForm } from '@/components/victim-details-form';
 import { LegalNoticeGenerator } from '@/components/legal-notice-generator';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef }from 'react';
 import { useRouter } from 'next/navigation';
 import type { GenerateLegalNoticeInput } from '@/ai/schemas/legal-notice-schemas';
 import { useAuth } from '@/hooks/use-auth';
 import { FullScreenLoader } from '@/components/full-screen-loader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import Image from 'next/image';
+import Autoplay from "embla-carousel-autoplay";
 
 // Pre-filled data from the conversation
 const prefilledData: Partial<GenerateLegalNoticeInput> = {
@@ -35,6 +39,15 @@ const prefilledData: Partial<GenerateLegalNoticeInput> = {
   // We don't have these files, so they are not included
   // guarantorPhotoUrl, proofPhotoUrl
 };
+
+const carouselImages = [
+    { src: 'https://placehold.co/1200x500.png', alt: 'Law books and gavel', hint: 'law books' },
+    { src: 'https://placehold.co/1200x500.png', alt: 'Modern courthouse architecture', hint: 'courtroom' },
+    { src: 'https://placehold.co/1200x500.png', alt: 'Signing legal documents', hint: 'legal documents' },
+    { src: 'https://placehold.co/1200x500.png', alt: 'Scales of justice statue', hint: 'scales justice' },
+    { src: 'https://placehold.co/1200x500.png', alt: 'A professional law office', hint: 'lawyer office' },
+    { src: 'https://placehold.co/1200x500.png', alt: 'A diverse group of people in a business meeting', hint: 'diverse meeting' },
+];
 
 
 export default function Home() {
@@ -65,11 +78,63 @@ export default function Home() {
 
   return (
     <div className='space-y-8'>
-      <LegalNoticeForm 
-        onSubmit={handleFormSubmit}
-        initialData={prefilledData}
-      />
-      <LegalNoticeGenerator ref={generatorRef} />
+        <section className="w-full">
+            <div className="container mx-auto px-4 md:px-6">
+                <div className="grid gap-6 lg:grid-cols-1 lg:gap-12 xl:grid-cols-1">
+                    <div className="space-y-4">
+                        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-6xl/none font-headline">
+                            Your Bridge to Justice, Simplified
+                        </h1>
+                        <p className="max-w-[700px] text-muted-foreground md:text-xl">
+                            Welcome to Legal-Link AI. Generate legal notices, research case law, and verify documents with the power of artificial intelligence.
+                        </p>
+                    </div>
+                    <Carousel
+                        plugins={[
+                            Autoplay({
+                            delay: 3000,
+                            stopOnInteraction: true,
+                            }),
+                        ]}
+                        className="w-full"
+                        opts={{
+                            align: "start",
+                            loop: true,
+                        }}
+                    >
+                        <CarouselContent>
+                            {carouselImages.map((image, index) => (
+                                <CarouselItem key={index}>
+                                <div className="p-1">
+                                    <Card>
+                                    <CardContent className="flex aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
+                                         <Image
+                                            src={image.src}
+                                            alt={image.alt}
+                                            width={1200}
+                                            height={500}
+                                            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                                            data-ai-hint={image.hint}
+                                        />
+                                    </CardContent>
+                                    </Card>
+                                </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
+                        <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+                    </Carousel>
+                </div>
+            </div>
+        </section>
+
+        <LegalNoticeForm 
+            onSubmit={handleFormSubmit}
+            initialData={prefilledData}
+        />
+        <LegalNoticeGenerator ref={generatorRef} />
     </div>
   );
 }
+
