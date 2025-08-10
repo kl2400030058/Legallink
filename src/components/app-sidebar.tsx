@@ -6,7 +6,7 @@ import {
   SidebarHeader,
 } from '@/components/ui/sidebar';
 import { Gavel, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { UserSidebar } from './user-sidebar';
 import { LawyerSidebar } from './lawyer-sidebar';
@@ -45,7 +45,7 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
             <SidebarHeader>
              <Link href="/" className="group/header">
                 <Card className="border-2 border-transparent group-hover/header:border-primary transition-all duration-300">
-                    <CardHeader>
+                    <CardHeader className='p-4'>
                     <CardTitle className={cn(
                       "flex flex-col items-center justify-center gap-1 text-xl transition-all duration-300 group-hover/header:scale-110"
                       )}>
@@ -60,6 +60,12 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
                         Legal-Link AI
                         </span>
                     </CardTitle>
+                    <CardDescription className={cn(
+                        "text-center text-xs transition-opacity duration-300",
+                        !sidebarOpen && "opacity-0"
+                    )}>
+                        Your Bridge to Justice
+                    </CardDescription>
                     </CardHeader>
                 </Card>
             </Link>

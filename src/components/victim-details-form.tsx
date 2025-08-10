@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from './ui/form';
 import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema, ParseNoticeInput, ParseNoticeInputSchema, ParseNoticeOutput } from '@/ai/schemas/legal-notice-schemas';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin, TestTubeDiagonal } from 'lucide-react';
+import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin, TestTubeDiagonal, Mic, MicOff } from 'lucide-react';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -47,6 +47,8 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
     const [isParsing, setIsParsing] = useState(false);
     const [isParseDialogOpen, setIsParseDialogOpen] = useState(false);
     const [caseText, setCaseText] = useState("");
+    const [isListening, setIsListening] = useState(false);
+    const recognitionRef = useRef<any>(null);
     const { toast } = useToast();
 
     const form = useForm<GenerateLegalNoticeInput>({
@@ -208,6 +210,46 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
         }
     };
 
+    const handleVoiceInput = () => {
+        if (isListening) {
+            recognitionRef.current?.stop();
+            setIsListening(false);
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            toast({ title: 'Voice Recognition Not Supported', description: 'Your browser does not support voice recognition.', variant: 'destructive' });
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US'; // This can be adapted based on user's language preference
+        recognitionRef.current = recognition;
+
+        recognition.onresult = (event) => {
+            const transcript = Array.from(event.results)
+                .map(result => result[0])
+                .map(result => result.transcript)
+                .join('');
+            setCaseText(transcript);
+        };
+        
+        recognition.onerror = (event) => {
+            toast({ title: 'Voice Recognition Error', description: event.error, variant: 'destructive' });
+            setIsListening(false);
+        };
+
+        recognition.onend = () => {
+            setIsListening(false);
+        };
+
+        recognition.start();
+        setIsListening(true);
+    };
+
   return (
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
@@ -227,18 +269,22 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                     <DialogHeader>
                     <DialogTitle>Parse Case Details from Text</DialogTitle>
                     <DialogDescription>
-                        Paste the raw text of your case below, and the AI will attempt to extract the details and fill out the form for you.
+                        Paste the raw text of your case below, or use your voice to dictate the details. The AI will attempt to extract the information and fill out the form for you.
                     </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <Textarea 
-                            placeholder="Paste your case details here..." 
+                            placeholder="Paste your case details here or use the microphone to speak..." 
                             className="h-64"
                             value={caseText}
                             onChange={(e) => setCaseText(e.target.value)}
                         />
                     </div>
                     <DialogFooter>
+                    <Button type="button" variant="outline" onClick={handleVoiceInput}>
+                            {isListening ? <MicOff className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}
+                            {isListening ? 'Stop Listening' : 'Use Voice'}
+                        </Button>
                     <DialogClose asChild>
                         <Button type="button" variant="secondary">
                             Cancel

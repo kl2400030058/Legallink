@@ -4,17 +4,27 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { Check, Palette } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { ThemeToggle } from './theme-toggle';
 
+const themes = [
+    { name: 'default', label: 'Default Orange', color: 'hsl(35 91% 55%)' },
+    { name: 'rose', label: 'Rose Pink', color: 'hsl(346.8 77.2% 49.8%)' },
+    { name: 'green', label: 'Emerald Green', color: 'hsl(142.1 76.2% 36.3%)' },
+    { name: 'violet', label: 'Deep Violet', color: 'hsl(262.1 83.3% 57.8%)' },
+];
+
 const personalizeFormSchema = z.object({
     fontSize: z.string().optional(),
     language: z.string().optional(),
+    colorTheme: z.string().optional(),
 });
 
 const fontSizes = [
@@ -68,16 +78,42 @@ export function PersonalizeSettings() {
         resolver: zodResolver(personalizeFormSchema),
         defaultValues: {
             fontSize: 'text-base',
-            language: 'en'
+            language: 'en',
+            colorTheme: 'default',
         }
     });
+
+    useEffect(() => {
+        // Load saved preferences from local storage
+        const savedFontSize = localStorage.getItem('fontSize') || 'text-base';
+        const savedLanguage = localStorage.getItem('language') || 'en';
+        const savedTheme = localStorage.getItem('color-theme') || 'default';
+        form.reset({ fontSize: savedFontSize, language: savedLanguage, colorTheme: savedTheme });
+
+        // Apply theme
+        document.body.classList.remove(...themes.map(t => `theme-${t.name}`));
+        document.body.classList.add(`theme-${savedTheme}`);
+
+    }, [form]);
 
     const onSubmit = (data: z.infer<typeof personalizeFormSchema>) => {
         setIsLoading(true);
         // Simulate saving the preference
         console.log("Saving personalization settings:", data);
-        document.documentElement.style.fontSize = data.fontSize;
-        if(data.fontSize) document.body.className = data.fontSize;
+        if(data.fontSize) {
+            document.body.className = document.body.className.replace(/text-(xs|sm|base|lg|xl)/g, '');
+            document.body.classList.add(data.fontSize);
+            localStorage.setItem('fontSize', data.fontSize);
+        }
+        if(data.language) {
+            localStorage.setItem('language', data.language);
+        }
+        if(data.colorTheme) {
+            document.body.classList.remove(...themes.map(t => `theme-${t.name}`));
+            document.body.classList.add(`theme-${data.colorTheme}`);
+            localStorage.setItem('color-theme', data.colorTheme);
+        }
+
         toast({ title: 'Success', description: 'Your personalization settings have been saved.' });
         setIsLoading(false);
     };
@@ -90,19 +126,53 @@ export function PersonalizeSettings() {
                     <CardDescription>Customize the look and feel of the application.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className='flex items-center gap-4'>
-                        <label className="text-sm font-medium">Theme</label>
-                        <ThemeToggle />
-                    </div>
                      <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                            <div className='flex items-center gap-4'>
+                                <label className="text-sm font-medium">Appearance</label>
+                                <ThemeToggle />
+                            </div>
+
+                             <FormField
+                                control={form.control}
+                                name="colorTheme"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                        <FormLabel className='flex items-center gap-2'><Palette/> Color Theme</FormLabel>
+                                         <RadioGroup
+                                            onValueChange={field.onChange}
+                                            value={field.value}
+                                            className="grid grid-cols-2 md:grid-cols-4 gap-4"
+                                            >
+                                            {themes.map((theme) => (
+                                                <FormItem key={theme.name}>
+                                                    <RadioGroupItem value={theme.name} id={theme.name} className='sr-only' />
+                                                    <FormLabel htmlFor={theme.name}
+                                                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                                                    >
+                                                        <span
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full"
+                                                            style={{ backgroundColor: theme.color }}
+                                                        >
+                                                            {field.value === theme.name && <Check className="h-4 w-4 text-white" />}
+                                                        </span>
+                                                        {theme.label}
+                                                    </FormLabel>
+                                                </FormItem>
+                                            ))}
+                                        </RadioGroup>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
                              <FormField
                                 control={form.control}
                                 name="fontSize"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Font Size</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger className="w-[180px]">
                                                     <SelectValue placeholder="Select font size" />
@@ -124,7 +194,7 @@ export function PersonalizeSettings() {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Language</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger className="w-[220px]">
                                                     <SelectValue placeholder="Select language" />
