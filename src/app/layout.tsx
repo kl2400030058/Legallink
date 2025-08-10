@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { ChatWidget } from '@/components/chat-widget';
 import { NetworkStatus } from '@/components/network-status';
-
+import { AuthProvider } from '@/hooks/use-auth';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -69,17 +69,19 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-            <AppLayout>
-                {children}
-            </AppLayout>
-          <Toaster />
-        </ThemeProvider>
+        <AuthProvider>
+            <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange
+            >
+                <AppLayout>
+                    {children}
+                </AppLayout>
+            <Toaster />
+            </ThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );

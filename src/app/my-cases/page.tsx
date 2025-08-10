@@ -2,8 +2,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 // Mock data for demonstration purposes
 const mockCases = {
@@ -119,35 +119,17 @@ function MyCasesDashboard() {
 
 
 export default function MyCasesPageWrapper() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { user, loading } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
-                router.push('/auth/sign-in');
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router]);
+        if (!loading && !user) {
+            router.push('/auth/sign-in');
+        }
+    }, [user, loading, router]);
 
     if (loading) {
-        return (
-            <div className="flex flex-col gap-4">
-                <Skeleton className="w-full h-12" />
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <Skeleton className="w-full h-96" />
-                    <Skeleton className="w-full h-96" />
-                    <Skeleton className="w-full h-96" />
-                    <Skeleton className="w-full h-96" />
-                </div>
-            </div>
-        );
+        return <FullScreenLoader />;
     }
 
     if (!user) {

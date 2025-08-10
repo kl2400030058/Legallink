@@ -26,57 +26,6 @@ export interface GuarantorProfile {
     passportPhotoUrl?: string;
 }
 
-/**
- * Listens for real-time updates to the user's profile document.
- * @param {function(UserProfile | null)} onUpdate - Callback function that receives the user profile.
- * @returns {function} An unsubscribe function to stop listening for updates.
- */
-export const onUserProfileUpdate = (onUpdate: (profile: UserProfile | null) => void): (() => void) => {
-    const unsubscribeAuth = auth.onAuthStateChanged(user => {
-        if (user) {
-            const userDocRef = doc(db, 'users', user.uid);
-            const unsubscribeSnapshot = onSnapshot(userDocRef, (docSnapshot) => {
-                if (docSnapshot.exists()) {
-                    const data = docSnapshot.data() as DocumentData;
-                    const profile: UserProfile = {
-                        uid: user.uid,
-                        name: data.name || user.displayName,
-                        email: data.email || user.email,
-                        photoURL: user.photoURL,
-                        role: data.role || 'user',
-                        phone: data.phone,
-                        dob: data.dob,
-                        address: data.address,
-                        secondAddress: data.secondAddress,
-                        barCouncilId: data.barCouncilId,
-                        guarantor: data.guarantor,
-                    };
-                    onUpdate(profile);
-                } else {
-                    const defaultProfile: UserProfile = {
-                         uid: user.uid,
-                         name: user.displayName,
-                         email: user.email,
-                         photoURL: user.photoURL,
-                         role: 'user',
-                    };
-                    setDoc(userDocRef, defaultProfile, { merge: true });
-                    onUpdate(defaultProfile);
-                }
-            }, (error) => {
-                console.error("Error listening to user profile:", error);
-                onUpdate(null);
-            });
-            // Return the snapshot listener's unsubscribe function
-            return () => unsubscribeSnapshot();
-        } else {
-            onUpdate(null);
-        }
-    });
-
-    return unsubscribeAuth;
-};
-
 export async function updateUserData(data: Partial<UserProfile>) {
     const user = auth.currentUser;
     if (!user) {

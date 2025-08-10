@@ -1,14 +1,13 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProfileSettings } from '@/components/profile-settings';
 import { PersonalizeSettings } from '@/components/personalize-settings';
+import { useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 function Settings() {
     return (
@@ -31,36 +30,22 @@ function Settings() {
 
 
 export default function SettingsPage() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { user, loading } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
-                router.push('/auth/sign-in');
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router]);
+        if (!loading && !user) {
+            router.push('/auth/sign-in');
+        }
+    }, [user, loading, router]);
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Skeleton className="w-full h-full" />
-            </div>
-        );
+        return <FullScreenLoader />;
     }
 
     if (!user) {
         return null;
     }
 
-    return (
-        <Settings />
-    );
+    return <Settings />;
 }

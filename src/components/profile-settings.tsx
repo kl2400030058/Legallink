@@ -13,14 +13,14 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { cn, getInitials } from '@/lib/utils';
-import { onUserProfileUpdate, updateUserData } from '@/services/user-service';
+import { updateUserData } from '@/services/user-service';
 import { CalendarIcon, Camera } from 'lucide-react';
 import { format } from 'date-fns';
-import { auth } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
 import { updateUserEmail, updateUserPassword, updateUserProfile, uploadProfilePicture } from '@/services/auth-service';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Textarea } from './ui/textarea';
+import { useAuth } from '@/hooks/use-auth';
 
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -44,13 +44,17 @@ const passwordFormSchema = z.object({
 
 
 export function ProfileSettings() {
+  const { user, profile, loading: authLoading } = useAuth();
   const { toast } = useToast();
-  const [isFetching, setIsFetching] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
   const [emailLoading, setEmailLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
-  const [user, setUser] = useState(auth.currentUser);
+  const [currentUser, setCurrentUser] = useState(user);
+
+  useEffect(() => {
+    setCurrentUser(user);
+  }, [user]);
 
   const profileForm = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -65,7 +69,7 @@ export function ProfileSettings() {
   const emailForm = useForm({
     resolver: zodResolver(emailFormSchema),
     defaultValues: {
-      email: user?.email ?? '',
+      email: '',
     },
   });
 
@@ -78,34 +82,30 @@ export function ProfileSettings() {
   });
 
   useEffect(() => {
-    const unsubscribe = onUserProfileUpdate((profile) => {
-        if (profile) {
-            profileForm.reset({
-                name: profile.name || '',
-                phone: profile.phone || '',
-                address: profile.address || '',
-                secondAddress: profile.secondAddress || '',
-                dob: profile.dob ? new Date(profile.dob) : undefined,
-            });
-            emailForm.reset({ email: profile.email || '' });
-            setUser(auth.currentUser);
-        }
-        setIsFetching(false);
-    });
+    if (profile) {
+      profileForm.reset({
+        name: profile.name || '',
+        phone: profile.phone || '',
+        address: profile.address || '',
+        secondAddress: profile.secondAddress || '',
+        dob: profile.dob ? new Date(profile.dob) : undefined,
+      });
+      emailForm.reset({ email: profile.email || '' });
+    }
+  }, [profile, profileForm, emailForm]);
 
-    return () => unsubscribe();
-  }, [profileForm, emailForm]);
 
   const onProfileSubmit = async (data: z.infer<typeof profileFormSchema>) => {
+    if (!currentUser) return;
     setProfileLoading(true);
     try {
       await updateUserData({
           ...data,
           dob: data.dob?.toISOString()
       });
-      if (auth.currentUser?.displayName !== data.name) {
+      if (currentUser?.displayName !== data.name) {
         await updateUserProfile({ displayName: data.name });
-        setUser({ ...auth.currentUser!, displayName: data.name });
+        setCurrentUser({ ...currentUser, displayName: data.name });
       }
       toast({ title: 'Success', description: 'Your profile has been updated.' });
     } catch (error: any) {
@@ -116,10 +116,11 @@ export function ProfileSettings() {
   };
   
   const onEmailSubmit = async (data: z.infer<typeof emailFormSchema>) => {
+    if (!currentUser) return;
     setEmailLoading(true);
     try {
       await updateUserEmail(data.email);
-      setUser({ ...user!, email: data.email });
+      setCurrentUser({ ...currentUser, email: data.email });
       toast({ title: 'Success', description: 'Your email has been updated.' });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
@@ -133,7 +134,7 @@ export function ProfileSettings() {
     try {
       await updateUserPassword(data.newPassword);
       toast({ title: 'Success', description: 'Your password has been updated.' });
-      passwordForm.reset();
+      passwordForm.reset({newPassword: '', confirmPassword: ''});
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
@@ -142,13 +143,14 @@ export function ProfileSettings() {
   };
   
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!currentUser) return;
     const file = event.target.files?.[0];
     if (!file) return;
 
     setAvatarLoading(true);
     try {
         const photoURL = await uploadProfilePicture(file);
-        setUser({ ...user!, photoURL });
+        setCurrentUser({ ...currentUser, photoURL });
         toast({ title: 'Success', description: 'Profile picture updated.'});
     } catch (error: any) {
         toast({ title: 'Error', description: error.message, variant: 'destructive'});
@@ -157,7 +159,7 @@ export function ProfileSettings() {
     }
   };
 
-  if (isFetching) {
+  if (authLoading) {
     return (
         <div className="space-y-6">
             <Card>
@@ -187,8 +189,8 @@ export function ProfileSettings() {
             <CardContent className='flex items-center gap-4'>
                 <div className='relative'>
                     <Avatar className="h-20 w-20">
-                        <AvatarImage src={user?.photoURL ?? ''} alt={user?.displayName ?? ''} />
-                        <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                        <AvatarImage src={currentUser?.photoURL ?? ''} alt={currentUser?.displayName ?? ''} />
+                        <AvatarFallback>{getInitials(currentUser?.displayName)}</AvatarFallback>
                     </Avatar>
                     <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 flex items-center justify-center h-6 w-6 bg-primary rounded-full cursor-pointer hover:bg-primary/90">
                         {avatarLoading ? 
@@ -201,8 +203,8 @@ export function ProfileSettings() {
                     <input id="avatar-upload" type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} disabled={avatarLoading} />
                 </div>
                  <div>
-                    <p className="text-lg font-semibold">{user?.displayName}</p>
-                    <p className="text-sm text-muted-foreground">{user?.email}</p>
+                    <p className="text-lg font-semibold">{currentUser?.displayName}</p>
+                    <p className="text-sm text-muted-foreground">{currentUser?.email}</p>
                 </div>
             </CardContent>
         </Card>

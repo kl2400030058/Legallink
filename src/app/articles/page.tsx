@@ -2,8 +2,6 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { NotebookText, Search } from 'lucide-react';
@@ -14,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { researchArticles } from '@/ai/flows/research-articles-flow';
 import type { ResearchArticlesOutput } from '@/ai/schemas/article-research-schemas';
 import { Badge } from '@/components/ui/badge';
+import { useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 // A simple debounce function
 function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
@@ -155,36 +155,22 @@ function ArticleResearch() {
 }
 
 export default function ArticlesPage() {
-    const [user, setUser] = useState<FirebaseUser | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { user, loading } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
-                router.push('/auth/sign-in');
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router]);
+        if (!loading && !user) {
+            router.push('/auth/sign-in');
+        }
+    }, [user, loading, router]);
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Skeleton className="w-full h-full" />
-            </div>
-        );
+        return <FullScreenLoader />;
     }
 
     if (!user) {
         return null;
     }
 
-    return (
-        <ArticleResearch />
-    );
+    return <ArticleResearch />;
 }

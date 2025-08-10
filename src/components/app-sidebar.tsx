@@ -12,8 +12,7 @@ import { UserSidebar } from './user-sidebar';
 import { LawyerSidebar } from './lawyer-sidebar';
 import Link from 'next/link';
 import { ServerSidebar } from './server-sidebar';
-import { useEffect, useState } from 'react';
-import { UserProfile, onUserProfileUpdate } from '@/services/user-service';
+import { useAuth } from '@/hooks/use-auth';
 
 interface AppSidebarProps {
     sidebarOpen: boolean;
@@ -21,16 +20,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
-  const [role, setRole] = useState<'user' | 'lawyer' | 'server'>('user');
-
-  useEffect(() => {
-    const unsubscribe = onUserProfileUpdate((profile) => {
-      if (profile) {
-        setRole(profile.role);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
+  const { user, role } = useAuth();
 
   const renderSidebarByRole = () => {
     switch (role) {
@@ -43,6 +33,8 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
         return <UserSidebar />;
     }
   }
+
+  if (!user) return null;
 
   return (
     <div
