@@ -29,14 +29,15 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --sidebar-background: 222.2 84% 4.9%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 215 20.2% 65.1%;
+    /* Light Theme Sidebar */
+    --sidebar-background: 220 30% 96%; /* Light Grayish Blue */
+    --sidebar-foreground: 222.2 84% 4.9%; /* Dark Blue-Black text */
+    --sidebar-primary: 210 40% 50%; /* Primary color for highlights */
+    --sidebar-primary-foreground: 210 40% 98%; /* Text on primary color */
+    --sidebar-accent: 210 40% 90%; /* Lighter blue for hover/active */
+    --sidebar-accent-foreground: 222.2 84% 4.9%; /* Dark text on accent */
+    --sidebar-border: 214.3 31.8% 85%; /* Slightly darker border */
+    --sidebar-ring: 210 40% 50%; /* Ring color */
   }
 
   .dark {
@@ -64,6 +65,7 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    /* Dark Theme Sidebar */
     --sidebar-background: 222.2 84% 4.9%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
