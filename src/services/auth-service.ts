@@ -22,7 +22,7 @@ const SignUpSchema = z.object({
   email: z.string().email(),
   phone: z.string(),
   password: z.string(),
-  role: z.enum(['user', 'lawyer']),
+  role: z.enum(['user', 'lawyer', 'server']),
   barCouncilId: z.string().optional(),
 });
 export type SignUpInput = z.infer<typeof SignUpSchema>;
@@ -74,10 +74,17 @@ export async function signInUser(input: SignInInput) {
         const userCredential = await signInWithEmailAndPassword(auth, input.email, input.password);
         const user = userCredential.user;
 
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        const userData = userDoc.data();
+
+        if (userData?.role !== input.role) {
+            await auth.signOut();
+            throw new Error(`This user is not registered as a '${input.role}'.`);
+        }
+
         if (input.role === 'lawyer') {
-            const userDocRef = doc(db, 'users', user.uid);
-            const userDoc = await getDoc(userDocRef);
-            if (!userDoc.exists() || userDoc.data()?.role !== 'lawyer' || userDoc.data()?.barCouncilId !== input.barCouncilId) {
+            if (!userDoc.exists() || userData?.barCouncilId !== input.barCouncilId) {
                 await auth.signOut();
                 throw new Error('Invalid Bar Council ID or user is not registered as a lawyer.');
             }
@@ -101,13 +108,8 @@ export async function signInWithGoogle(role: string) {
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
     
-    if(role === 'lawyer') {
-        // For Google Sign-In, we can't enforce Bar Council ID on login.
-        // We assume if they exist as a lawyer, it's okay.
-        // A more secure app might require them to link their professional ID after first Google Sign-In.
-        if (userDoc.exists() && userDoc.data()?.role !== 'lawyer') {
-            throw new Error('This Google account is not registered as a lawyer.');
-        }
+    if (userDoc.exists() && userDoc.data()?.role !== role) {
+        throw new Error(`This Google account is already registered as a ${userDoc.data()?.role}.`);
     }
 
     if (!userDoc.exists()) {

@@ -10,7 +10,7 @@ export interface UserProfile {
     dob?: string;
     address?: string;
     secondAddress?: string;
-    role: 'user' | 'lawyer';
+    role: 'user' | 'lawyer' | 'server';
     barCouncilId?: string;
     guarantor?: GuarantorProfile;
 }

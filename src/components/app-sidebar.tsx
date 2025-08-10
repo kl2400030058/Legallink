@@ -11,14 +11,28 @@ import { cn } from '@/lib/utils';
 import { UserSidebar } from './user-sidebar';
 import { LawyerSidebar } from './lawyer-sidebar';
 import Link from 'next/link';
+import { ServerSidebar } from './server-sidebar';
 
 interface AppSidebarProps {
     sidebarOpen: boolean;
     toggleSidebar: () => void;
-    role: 'user' | 'lawyer';
+    role: 'user' | 'lawyer' | 'server';
 }
 
 export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps) {
+
+  const renderSidebarByRole = () => {
+    switch (role) {
+      case 'lawyer':
+        return <LawyerSidebar />;
+      case 'server':
+        return <ServerSidebar />;
+      case 'user':
+      default:
+        return <UserSidebar />;
+    }
+  }
+
   return (
     <div
       className={cn(
@@ -51,7 +65,7 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
             </Link>
             </SidebarHeader>
             <div className={cn("transition-opacity duration-200", !sidebarOpen && "opacity-0")}>
-                {role === 'lawyer' ? <LawyerSidebar /> : <UserSidebar />}
+                {renderSidebarByRole()}
             </div>
         </div>
       </Sidebar>

@@ -78,12 +78,16 @@ export function SignInForm({ role }: { role: string }) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     try {
-      await signInUser({ ...values, role })
+      const user = await signInUser({ ...values, role })
       toast({
         title: "Success",
         description: "You have been signed in.",
       })
-      router.push("/")
+      if (role === 'server') {
+        router.push('/server/dashboard');
+      } else {
+        router.push("/")
+      }
     } catch (error: any) {
       toast({
         title: "Error",
@@ -104,7 +108,11 @@ export function SignInForm({ role }: { role: string }) {
           title: "Success",
           description: `Welcome back, ${user.displayName}!`,
         });
-        router.push("/");
+        if (role === 'server') {
+          router.push('/server/dashboard');
+        } else {
+          router.push("/")
+        }
       }
     } catch (error: any) {
       toast({
@@ -123,7 +131,7 @@ export function SignInForm({ role }: { role: string }) {
         variant="outline"
         className="w-full"
         onClick={handleGoogleSignIn}
-        disabled={isLoading || isGoogleLoading}
+        disabled={isLoading || isGoogleLoading || role === 'server'}
       >
         {isGoogleLoading ? (
             <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
