@@ -3,11 +3,11 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot, DocumentData } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
-import { getFirestore, initializeFirestore, enableIndexedDbPersistence, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
+import { getFirestore, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
 import { FullScreenLoader } from '@/components/full-screen-loader';
@@ -28,7 +28,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [firebaseReady, setFirebaseReady] = useState(false);
   
   const firebaseApp = useRef<FirebaseApp>();
   const authInstance = useRef<Auth>();
@@ -36,10 +35,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const storageInstance = useRef<FirebaseStorage>();
 
   useEffect(() => {
-    if (firebaseApp.current) {
-        setFirebaseReady(true);
-        return;
-    };
+    if (firebaseApp.current) return;
 
     const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
     const auth = getAuth(app);
@@ -61,36 +57,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     }
     
-    // Offline mode is disabled to prevent connection issues.
-    // try {
-    //   enableIndexedDbPersistence(db);
-    // } catch (error: any) {
-    //   if (error.code == 'failed-precondition') {
-    //       console.warn('Firestore persistence failed: multiple tabs open.');
-    //   } else if (error.code == 'unimplemented') {
-    //       console.warn('Firestore persistence not available in this environment.');
-    //   }
-    // }
-    setFirebaseReady(true);
-  }, []);
-  
-  useEffect(() => {
-    if (!firebaseReady) return;
-
-    const auth = authInstance.current!;
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       setUser(authUser);
       setLoading(false);
     });
+
     return () => unsubscribe();
-  }, [firebaseReady]);
+  }, []);
 
   useEffect(() => {
-    if (!firebaseReady || !user) {
+    if (!user) {
       setProfile(null);
       return;
     }
-    
+
     const db = dbInstance.current!;
     const userDocRef = doc(db, 'users', user.uid);
     const unsubscribeSnapshot = onSnapshot(userDocRef, (docSnapshot) => {
@@ -118,10 +98,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribeSnapshot();
-  }, [user, firebaseReady]);
+  }, [user]);
 
 
-  const value = {
+  const value: AuthContextType = {
     user,
     profile,
     role: profile?.role || null,
@@ -131,7 +111,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     storage: storageInstance.current!,
   };
 
-  return <AuthContext.Provider value={value}>{loading ? <FullScreenLoader/> : children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

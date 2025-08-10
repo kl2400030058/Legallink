@@ -82,11 +82,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-              <AppContent>
-                  {children}
-              </AppContent>
+            <AppContent>
+              {children}
+            </AppContent>
+            <Toaster />
           </AuthProvider>
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>
