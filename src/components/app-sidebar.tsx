@@ -50,8 +50,8 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
                       "flex flex-col items-center justify-center gap-1 text-xl transition-all duration-300 group-hover/header:scale-110"
                       )}>
                         <div className="relative">
-                            <Gavel className="h-8 w-8 text-amber-800 dark:text-amber-600 transition-all duration-300 group-hover/header:drop-shadow-[0_0_5px_hsl(var(--primary))]" />
-                            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-10 rounded-full bg-amber-900/50 dark:bg-amber-700/50 scale-x-0 group-hover/header:scale-x-100 transition-transform duration-300 ease-in-out" />
+                            <Gavel className="h-8 w-8 text-primary transition-all duration-300 group-hover/header:drop-shadow-[0_0_5px_hsl(var(--primary))]" />
+                            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-10 rounded-full bg-primary/50 scale-x-0 group-hover/header:scale-x-100 transition-transform duration-300 ease-in-out" />
                         </div>
                         <span className={cn(
                           "transition-opacity whitespace-nowrap underline underline-offset-4",
