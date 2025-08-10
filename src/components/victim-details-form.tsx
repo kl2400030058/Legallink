@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -32,9 +32,10 @@ const noticeTemplates = [
 
 interface LegalNoticeFormProps {
     onSubmit: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) => Promise<void>;
+    initialData?: Partial<GenerateLegalNoticeInput>;
 }
 
-export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) => {
+export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, initialData }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
     const [proofPhoto, setProofPhoto] = useState<File | null>(null);
@@ -44,7 +45,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
 
     const form = useForm<GenerateLegalNoticeInput>({
         resolver: zodResolver(GenerateLegalNoticeInputSchema),
-        defaultValues: {
+        defaultValues: initialData || {
             // Guarantor fields
             guarantorName: '',
             guarantorGender: undefined,
@@ -68,6 +69,12 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
             fileUrls: [],
         }
     });
+    
+    useEffect(() => {
+        if (initialData) {
+            form.reset(initialData);
+        }
+    }, [initialData, form]);
 
     const handleGuarantorPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files.length > 0) {
@@ -120,12 +127,16 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
 
     const handleFormSubmit = async (data: GenerateLegalNoticeInput) => {
         if (!guarantorPhoto) {
-            toast({
-                title: "Guarantor Photo Required",
-                description: "Please upload a passport-style photo of the guarantor.",
-                variant: "destructive",
-            });
-            return;
+             if (initialData?.guarantorName && data.guarantorName === initialData.guarantorName) {
+                 //This is a pre-filled form, allow submission with placeholder photo
+             } else {
+                toast({
+                    title: "Guarantor Photo Required",
+                    description: "Please upload a passport-style photo of the guarantor.",
+                    variant: "destructive",
+                });
+                return;
+             }
         }
 
         setIsLoading(true);
@@ -134,7 +145,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
             if (geo) {
                 finalData.proofPhotoGeo = `${geo.lat}, ${geo.long}`;
             }
-            await onSubmit(finalData, files, guarantorPhoto, proofPhoto || undefined);
+            await onSubmit(finalData, files, guarantorPhoto || undefined, proofPhoto || undefined);
         } catch (error: any) {
              toast({
                 title: "Error",
@@ -194,7 +205,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                          <FormField control={form.control} name="guarantorGender" render={({ field }) => (
                             <FormItem className="space-y-3"><FormLabel>Gender *</FormLabel>
                                 <FormControl>
-                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex space-x-4">
                                         <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="male" /></FormControl><FormLabel className="font-normal">Male</FormLabel></FormItem>
                                         <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="female" /></FormControl><FormLabel className="font-normal">Female</FormLabel></FormItem>
                                         <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="other" /></FormControl><FormLabel className="font-normal">Other</FormLabel></FormItem>
@@ -227,7 +238,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                     <FormField control={form.control} name="templateId" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Notice Template *</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a notice style..." />
@@ -265,7 +276,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                                         mode="single" 
                                         selected={field.value ? new Date(field.value) : undefined} 
                                         onSelect={(date) => field.onChange(date?.toISOString())} 
-                                        disabled={(date) => date < new Date()}
+                                        disabled={(date) => date < new Date("1900-01-01")}
                                         initialFocus />
                                 </PopoverContent>
                                 </Popover><FormMessage />
