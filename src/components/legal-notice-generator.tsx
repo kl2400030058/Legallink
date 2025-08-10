@@ -22,7 +22,7 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
   const legalNoticeRef = useRef<HTMLDivElement>(null);
 
   useImperativeHandle(ref, () => ({
-      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File) {
+      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) {
         setIsLoading(true);
         setLegalNotice("");
         setSuggestions("");
@@ -40,11 +40,19 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
               guarantorPhotoUrl = url;
                toast({ title: "Guarantor photo uploaded" });
           }
+          
+          let proofPhotoUrl: string | undefined;
+          if (proofPhoto) {
+              const [url] = await uploadFiles([proofPhoto], 'proof-photos');
+              proofPhotoUrl = url;
+              toast({ title: "Proof photo uploaded" });
+          }
 
           const result = await generateLegalNotice({
             ...data,
             fileUrls: uploadedFileUrls,
             guarantorPhotoUrl: guarantorPhotoUrl,
+            proofPhotoUrl: proofPhotoUrl,
           });
           setLegalNotice(result.legalNotice);
           setSuggestions(result.suggestions);

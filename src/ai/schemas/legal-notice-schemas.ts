@@ -10,6 +10,7 @@ export const GenerateLegalNoticeInputSchema = z.object({
   guarantorPhotoUrl: z.string().optional().describe('A URL to the uploaded passport-style photo of the guarantor.'),
 
   // Legal Notice Details
+  templateId: z.string().optional().describe("The ID of the notice template to use."),
   purposeOfNotice: z.string().min(1, 'Purpose of notice is required.'),
   recipientName: z.string().min(1, 'Recipient name is required.'),
   effectiveDate: z.string({ required_error: 'Effective date is required.' }),
@@ -26,6 +27,8 @@ export const GenerateLegalNoticeInputSchema = z.object({
   specialInstructions: z.string().optional(),
   additionalProvisions: z.string().optional(),
   fileUrls: z.array(z.string()).optional().describe('An optional list of URLs to supporting documents.'),
+  proofPhotoUrl: z.string().optional().describe('A URL to the uploaded proof photo.'),
+  proofPhotoGeo: z.string().optional().describe('The geolocation data (lat, long) for the proof photo.'),
 });
 
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;

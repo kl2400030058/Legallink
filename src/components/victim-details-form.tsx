@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from './ui/form';
 import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema } from '@/ai/schemas/legal-notice-schemas';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2 } from 'lucide-react';
+import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin } from 'lucide-react';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -20,15 +20,25 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
+const noticeTemplates = [
+    { id: 'standard-demand', name: 'Standard Demand Notice' },
+    { id: 'cease-and-desist', name: 'Cease and Desist' },
+    { id: 'eviction-notice', name: 'Eviction Notice' },
+    { id: 'consumer-complaint', name: 'Consumer Complaint' },
+    { id: 'employment-issue', name: 'Employment Issue' },
+]
 
 interface LegalNoticeFormProps {
-    onSubmit: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File) => Promise<void>;
+    onSubmit: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) => Promise<void>;
 }
 
 export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
+    const [proofPhoto, setProofPhoto] = useState<File | null>(null);
+    const [geo, setGeo] = useState<{lat: number, long: number} | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
@@ -40,6 +50,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
             guarantorGender: undefined,
             guarantorAadhaarNumber: '',
             // Notice fields
+            templateId: 'standard-demand',
             purposeOfNotice: '',
             recipientName: '',
             subjectMatter: '',
@@ -57,7 +68,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
             fileUrls: [],
         }
     });
-    
+
     const handleGuarantorPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files.length > 0) {
             setGuarantorPhoto(event.target.files[0]);
@@ -67,6 +78,32 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
     const removeGuarantorPhoto = () => {
         setGuarantorPhoto(null);
         const input = document.getElementById('guarantor-photo') as HTMLInputElement;
+        if(input) input.value = '';
+    }
+
+    const handleProofPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (event.target.files && event.target.files.length > 0) {
+            const file = event.target.files[0];
+            setProofPhoto(file);
+            // Get Geolocation
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        setGeo({ lat: position.coords.latitude, long: position.coords.longitude });
+                        toast({ title: 'Geolocation Captured', description: `Attached location to ${file.name}` });
+                    },
+                    (error) => {
+                        toast({ title: 'Geolocation Error', description: `Could not get location: ${error.message}. Photo will be attached without a geotag.`, variant: 'destructive' });
+                    }
+                );
+            }
+        }
+    };
+
+    const removeProofPhoto = () => {
+        setProofPhoto(null);
+        setGeo(null);
+        const input = document.getElementById('proof-photo') as HTMLInputElement;
         if(input) input.value = '';
     }
 
@@ -93,7 +130,11 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
 
         setIsLoading(true);
         try {
-            await onSubmit(data, files, guarantorPhoto);
+            const finalData = { ...data };
+            if (geo) {
+                finalData.proofPhotoGeo = `${geo.lat}, ${geo.long}`;
+            }
+            await onSubmit(finalData, files, guarantorPhoto, proofPhoto || undefined);
         } catch (error: any) {
              toast({
                 title: "Error",
@@ -182,6 +223,26 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                          <h3 className="text-xl font-semibold">Legal Notice Information</h3>
                          <p className="text-sm text-muted-foreground">Fill out the form below to generate a legal notice based on your issue.</p>
                     </div>
+
+                    <FormField control={form.control} name="templateId" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Notice Template *</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a notice style..." />
+                                    </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {noticeTemplates.map(template => (
+                                        <SelectItem key={template.id} value={template.id}>{template.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="purposeOfNotice" render={({ field }) => (
                             <FormItem><FormLabel>Purpose of Notice *</FormLabel><FormControl><Input placeholder="e.g. Breach of Contract" {...field} /></FormControl><FormMessage /></FormItem>
@@ -214,13 +275,27 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                             <FormItem><FormLabel>Subject Matter *</FormLabel><FormControl><Input placeholder="e.g. Failure to pay invoice #123" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <div className="md:col-span-2">
-                            <FormField control={form.control} name="legalBasis" render={({ field }) => (
-                                <FormItem><FormLabel>Legal Basis *</FormLabel><FormControl><Textarea placeholder="e.g. The agreement signed on 2024-01-01, clause 5." {...field} /></FormControl><FormMessage /></FormItem>
+                             <FormField control={form.control} name="legalBasis" render={({ field }) => (
+                                <FormItem>
+                                    <div className="flex justify-between items-center">
+                                        <FormLabel>Legal Basis *</FormLabel>
+                                        <Button type="button" variant="ghost" size="sm" disabled><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</Button>
+                                    </div>
+                                    <FormControl><Textarea placeholder="e.g. The agreement signed on 2024-01-01, clause 5." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
                             )} />
                         </div>
                         <div className="md:col-span-2">
                             <FormField control={form.control} name="requiredActions" render={({ field }) => (
-                                <FormItem><FormLabel>Required Actions *</FormLabel><FormControl><Textarea placeholder="e.g. Immediate payment of the outstanding amount of $5,000." {...field} /></FormControl><FormMessage /></FormItem>
+                               <FormItem>
+                                    <div className="flex justify-between items-center">
+                                        <FormLabel>Required Actions *</FormLabel>
+                                        <Button type="button" variant="ghost" size="sm" disabled><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</Button>
+                                    </div>
+                                    <FormControl><Textarea placeholder="e.g. Immediate payment of the outstanding amount of $5,000." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
                             )} />
                         </div>
                         <FormField control={form.control} name="responseDeadline" render={({ field }) => (
@@ -266,35 +341,50 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                         </AccordionItem>
                     </Accordion>
                         
-                    <div className="md:col-span-2">
-                        <Label htmlFor="evidence-docs">Supporting Documents</Label>
-                        <div className="mt-2 flex items-center justify-center w-full">
-                            <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
-                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <FileUp className="w-8 h-8 mb-4 text-muted-foreground" />
-                                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                    <div className="md:col-span-2 space-y-4">
+                        <div>
+                            <Label>Proof Photo (with Geotag)</Label>
+                            <Input id="proof-photo" type="file" accept="image/*" onChange={handleProofPhotoChange} className="mt-2" />
+                            {proofPhoto && (
+                                <div className="text-sm text-muted-foreground flex items-center justify-between p-2 mt-2 bg-muted rounded-md">
+                                    <span className='flex items-center gap-2'><Paperclip className="w-4 h-4"/>{proofPhoto.name}</span> 
+                                    <div className='flex items-center gap-2'>
+                                        {geo && <span className='flex items-center gap-1 text-green-600'><MapPin className="w-4 h-4" />Geotagged</span>}
+                                        <Button variant="ghost" size="icon" onClick={removeProofPhoto}><Trash2 className="w-4 h-4" /></Button>
+                                    </div>
                                 </div>
-                                <Input id="dropzone-file" type="file" multiple className="hidden" onChange={handleSupportingFilesChange} />
-                            </label>
+                            )}
                         </div>
-                        {files.length > 0 && (
-                            <div className="mt-4 space-y-2">
-                                <h4 className="text-sm font-medium">Attached files:</h4>
-                                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                    {files.map((file, index) => (
-                                    <li key={index} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
-                                        <div className='flex items-center gap-2'>
-                                            <Paperclip className='h-4 w-4' />
-                                            <span className="truncate">{file.name}</span>
-                                        </div>
-                                        <Button variant="ghost" size="icon" onClick={() => removeSupportingFile(index)}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </li>
-                                    ))}
-                                </ul>
+                        <div>
+                            <Label htmlFor="evidence-docs">Other Supporting Documents</Label>
+                            <div className="mt-2 flex items-center justify-center w-full">
+                                <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
+                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <FileUp className="w-8 h-8 mb-4 text-muted-foreground" />
+                                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                    </div>
+                                    <Input id="dropzone-file" type="file" multiple className="hidden" onChange={handleSupportingFilesChange} />
+                                </label>
                             </div>
-                        )}
+                            {files.length > 0 && (
+                                <div className="mt-4 space-y-2">
+                                    <h4 className="text-sm font-medium">Attached files:</h4>
+                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        {files.map((file, index) => (
+                                        <li key={index} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
+                                            <div className='flex items-center gap-2'>
+                                                <Paperclip className='h-4 w-4' />
+                                                <span className="truncate">{file.name}</span>
+                                            </div>
+                                            <Button variant="ghost" size="icon" onClick={() => removeSupportingFile(index)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                 </div>
