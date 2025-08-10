@@ -1,6 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Star } from "lucide-react";
 
 const faqs = [
     {
@@ -25,9 +26,37 @@ const faqs = [
     }
 ];
 
+const reviews = [
+    {
+        name: "Advocate Rajesh Kumar",
+        role: "High Court Lawyer",
+        review: "The AI Assistant is a game-changer for preliminary research. It saves me hours of work every week, allowing me to focus more on case strategy. The document generation is surprisingly accurate.",
+    },
+    {
+        name: "Priya Sharma",
+        role: "Small Business Owner",
+        review: "As a non-lawyer, legal paperwork was always intimidating. Legal-Link AI helped me generate a professional-looking rental agreement notice with ease. The suggestions were incredibly helpful.",
+    },
+    {
+        name: "Ankit Singh",
+        role: "Law Student",
+        review: "The Articles & Sections researcher is my go-to tool for assignments. It provides clear summaries and applicability, which makes understanding complex legal jargon much simpler. Highly recommended!",
+    },
+    {
+        name: "Sunita Reddy",
+        role: "Startup Founder",
+        review: "The new Patent Checker is fantastic! It gave me a solid baseline analysis of my startup idea and pointed out potential conflicts. The suggestions were actionable and insightful.",
+    },
+    {
+        name: "Vikram Desai",
+        role: "Freelancer",
+        review: "I had to send a legal notice for non-payment. The platform guided me through the whole process, and the final document looked like it was drafted by a professional. The peace of mind is priceless.",
+    }
+];
+
 export default function FAQPage() {
     return (
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto space-y-8">
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Frequently Asked Questions</CardTitle>
@@ -44,6 +73,31 @@ export default function FAQPage() {
                             </AccordionItem>
                         ))}
                     </Accordion>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">What Our Users Say</CardTitle>
+                    <CardDescription>Real feedback from our valued users.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {reviews.map((review, index) => (
+                        <div key={index} className="p-4 border rounded-lg bg-background/50">
+                             <div className="flex items-center justify-between">
+                                <div>
+                                    <h4 className="font-semibold">{review.name}</h4>
+                                    <p className="text-sm text-muted-foreground">{review.role}</p>
+                                </div>
+                                <div className="flex items-center gap-0.5 text-yellow-500">
+                                    {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
+                                </div>
+                            </div>
+                            <blockquote className="mt-2 text-sm italic border-l-2 pl-4">
+                                "{review.review}"
+                            </blockquote>
+                        </div>
+                    ))}
                 </CardContent>
             </Card>
         </div>

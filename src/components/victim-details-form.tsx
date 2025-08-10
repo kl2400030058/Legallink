@@ -38,6 +38,16 @@ interface LegalNoticeFormProps {
     initialData?: Partial<GenerateLegalNoticeInput>;
 }
 
+// Helper to read file as text
+const readFileAsText = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(file);
+    });
+};
+
 export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, initialData }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
@@ -180,6 +190,26 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
             setIsParsing(false);
         }
     };
+    
+     const handleParseFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        // Reset the input so the same file can be uploaded again
+        event.target.value = '';
+
+        toast({ title: 'Reading file...', description: `Parsing ${file.name}` });
+        setIsParsing(true);
+        try {
+            const text = await readFileAsText(file);
+            setCaseText(text);
+            await handleParseAndFill();
+        } catch (err) {
+            toast({ title: 'Error Reading File', description: 'Could not read text from the selected file.', variant: 'destructive' });
+        } finally {
+             setIsParsing(false);
+        }
+    };
 
     const handleFormSubmit = async (data: GenerateLegalNoticeInput) => {
         if (!guarantorPhoto) {
@@ -263,7 +293,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                 Fill out the guarantor and notice details below. All fields marked with * are required.
                 </CardDescription>
             </div>
-            <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
+             <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
                 <Button variant="outline" onClick={() => setIsParseDialogOpen(true)}>
                     <TestTubeDiagonal className="mr-2 h-4 w-4" />
                     Parse from Text
@@ -272,7 +302,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                     <DialogHeader>
                     <DialogTitle>Parse Case Details from Text</DialogTitle>
                     <DialogDescription>
-                        Paste the raw text of your case below, or use your voice to dictate the details. The AI will attempt to extract the information and fill out the form for you.
+                        Paste the raw text of your case below, upload a document, or use your voice to dictate the details. The AI will attempt to extract the information and fill out the form for you.
                     </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
@@ -282,6 +312,13 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                             value={caseText}
                             onChange={(e) => setCaseText(e.target.value)}
                         />
+                         <div className='flex items-center gap-2'>
+                            <Label htmlFor="parse-file-upload" className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer")}>
+                                <FileUp className="mr-2 h-4 w-4" /> Upload File
+                            </Label>
+                             <Input id="parse-file-upload" type="file" className="hidden" accept=".txt,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleParseFile} />
+                             <span className="text-xs text-muted-foreground">.txt, .doc, .docx</span>
+                        </div>
                     </div>
                     <DialogFooter>
                     <Button type="button" variant="outline" onClick={handleVoiceInput}>

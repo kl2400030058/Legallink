@@ -6,6 +6,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { googleAI } from '@genkit-ai/googleai';
 
 const EnhanceTextInputSchema = z.object({
   text: z.string().describe('The user-provided text to enhance.'),
@@ -28,6 +29,7 @@ const enhanceTextPrompt = ai.definePrompt({
     name: 'enhanceTextPrompt',
     input: { schema: EnhanceTextInputSchema },
     output: { schema: EnhanceTextOutputSchema },
+    model: googleAI.model('gemini-2.5-flash'),
     prompt: `You are a legal assistant. Your task is to enhance the user-provided text to make it more professional, detailed, and legally sound.
 
     Context of the text: {{{context}}}

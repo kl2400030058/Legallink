@@ -24,11 +24,18 @@ function TamperDetectionPage() {
         if (selectedFile) {
             setFile(selectedFile);
             setResult(null);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setFilePreview(reader.result as string);
-            };
-            reader.readAsDataURL(selectedFile);
+            
+            // Only generate a preview if the file is an image.
+            if (selectedFile.type.startsWith('image/')) {
+                 const reader = new FileReader();
+                reader.onloadend = () => {
+                    setFilePreview(reader.result as string);
+                };
+                reader.readAsDataURL(selectedFile);
+            } else {
+                // Clear preview for non-image files like PDFs.
+                setFilePreview(null);
+            }
         }
     };
 
@@ -74,11 +81,11 @@ function TamperDetectionPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><ShieldAlert /> Document Tampering Detection</CardTitle>
-                    <CardDescription>Upload a document (image or PDF) to check for signs of digital alteration or tampering.</CardDescription>
+                    <CardDescription>Upload a document (e.g., JPEG, PNG, PDF, ZIP) to check for signs of digital alteration or tampering.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex items-center space-x-4">
-                        <Input type="file" onChange={handleFileChange} accept="image/*,.pdf" className="flex-1" />
+                        <Input type="file" onChange={handleFileChange} accept="image/*,application/pdf,application/zip" className="flex-1" />
                         <Button onClick={handleAnalyze} disabled={!file || isLoading}>
                             {isLoading ? 'Analyzing...' : 'Analyze Document'}
                         </Button>

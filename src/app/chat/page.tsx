@@ -6,7 +6,7 @@ import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Send, User, Bot } from 'lucide-react';
+import { Send, User, Bot, Mic, MicOff } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -32,6 +32,9 @@ function ChatInterface() {
     const { toast } = useToast();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const user = auth.currentUser;
+    const [isListening, setIsListening] = useState(false);
+    const recognitionRef = useRef<any>(null);
+
 
     useEffect(() => {
         if (scrollAreaRef.current) {
@@ -79,6 +82,47 @@ function ChatInterface() {
         }
     };
     
+      const handleVoiceInput = () => {
+        if (isListening) {
+            recognitionRef.current?.stop();
+            setIsListening(false);
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            toast({ title: 'Voice Recognition Not Supported', description: 'Your browser does not support voice recognition.', variant: 'destructive' });
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+        recognitionRef.current = recognition;
+
+        recognition.onresult = (event) => {
+            const transcript = Array.from(event.results)
+                .map(result => result[0])
+                .map(result => result.transcript)
+                .join('');
+            setQuery(transcript);
+        };
+        
+        recognition.onerror = (event) => {
+            toast({ title: 'Voice Recognition Error', description: event.error, variant: 'destructive' });
+            setIsListening(false);
+        };
+
+        recognition.onend = () => {
+            setIsListening(false);
+        };
+
+        recognition.start();
+        setIsListening(true);
+    };
+
+
     return (
         <Card className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col">
             <CardHeader>
@@ -127,7 +171,7 @@ function ChatInterface() {
                 <div className="flex w-full items-center space-x-2">
                     <Input
                         id="message"
-                        placeholder="Type your message..."
+                        placeholder="Type your message or use the microphone..."
                         className="flex-1"
                         autoComplete="off"
                         value={query}
@@ -136,6 +180,10 @@ function ChatInterface() {
                             if (e.key === 'Enter') handleSendMessage();
                         }}
                     />
+                     <Button variant="outline" size="icon" onClick={handleVoiceInput}>
+                        {isListening ? <MicOff /> : <Mic />}
+                        <span className="sr-only">{isListening ? 'Stop listening' : 'Start listening'}</span>
+                    </Button>
                     <Button onClick={handleSendMessage} disabled={isLoading}>
                         <Send className="h-4 w-4" />
                         <span className="sr-only">Send</span>

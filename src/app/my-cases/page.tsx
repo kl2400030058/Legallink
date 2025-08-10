@@ -7,10 +7,11 @@ import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, Search } from 'lucide-react';
+import { PlusCircle, Search, FolderCheck, FolderClock, FolderUp, FolderX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 // Mock data for demonstration purposes
 const mockCases = {
@@ -38,7 +39,7 @@ const mockHistory = [
 
 function CaseCard({ caseItem }: { caseItem: {id: string, title: string, client: string, status?: string, outcome?: string} }) {
     return (
-        <Card className="mb-2 bg-card/50 hover:bg-accent cursor-pointer">
+        <Card className="mb-2 bg-card/50 hover:bg-accent cursor-pointer border-l-4 border-transparent hover:border-primary transition-all duration-200">
             <CardContent className="p-3">
                 <h4 className="font-semibold text-sm">{caseItem.title}</h4>
                 <p className="text-xs text-muted-foreground">Client: {caseItem.client}</p>
@@ -60,24 +61,37 @@ function MyCasesDashboard() {
                 <Button><PlusCircle className="mr-2 h-4 w-4"/> Add New Case</Button>
             </div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                {/* Kanban Columns */}
-                <Card className="bg-background/50">
-                    <CardHeader><CardTitle>In Queue ({mockCases.queue.length})</CardTitle></CardHeader>
-                    <CardContent>{mockCases.queue.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
-                </Card>
-                 <Card className="bg-background/50">
-                    <CardHeader><CardTitle>Ongoing ({mockCases.ongoing.length})</CardTitle></CardHeader>
-                    <CardContent>{mockCases.ongoing.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
-                </Card>
-                 <Card className="bg-background/50">
-                    <CardHeader><CardTitle>Won ({mockCases.won.length})</CardTitle></CardHeader>
-                    <CardContent>{mockCases.won.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
-                </Card>
-                 <Card className="bg-background/50">
-                    <CardHeader><CardTitle>Lost ({mockCases.lost.length})</CardTitle></CardHeader>
-                    <CardContent>{mockCases.lost.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
-                </Card>
+            <div className="w-full">
+                <ScrollArea>
+                    <div className="flex space-x-6 pb-4">
+                        {/* Kanban Columns */}
+                        <div className="flex-shrink-0 w-[300px]">
+                            <Card className="bg-background/50 h-full">
+                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderUp className="text-blue-500" /> In Queue ({mockCases.queue.length})</CardTitle></CardHeader>
+                                <CardContent className="h-full overflow-y-auto">{mockCases.queue.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
+                            </Card>
+                        </div>
+                        <div className="flex-shrink-0 w-[300px]">
+                             <Card className="bg-background/50 h-full">
+                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderClock className="text-yellow-500" /> Ongoing ({mockCases.ongoing.length})</CardTitle></CardHeader>
+                                <CardContent className="h-full overflow-y-auto">{mockCases.ongoing.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
+                            </Card>
+                        </div>
+                         <div className="flex-shrink-0 w-[300px]">
+                             <Card className="bg-background/50 h-full">
+                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderCheck className="text-green-500" /> Won ({mockCases.won.length})</CardTitle></CardHeader>
+                                <CardContent className="h-full overflow-y-auto">{mockCases.won.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
+                            </Card>
+                        </div>
+                         <div className="flex-shrink-0 w-[300px]">
+                             <Card className="bg-background/50 h-full">
+                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderX className="text-red-500" /> Lost ({mockCases.lost.length})</CardTitle></CardHeader>
+                                <CardContent className="h-full overflow-y-auto">{mockCases.lost.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
+                            </Card>
+                        </div>
+                    </div>
+                    <ScrollBar orientation="horizontal" />
+                </ScrollArea>
             </div>
 
             <Card>

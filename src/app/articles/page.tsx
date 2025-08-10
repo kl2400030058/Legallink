@@ -56,6 +56,11 @@ function ArticleResearch() {
     );
 
     useEffect(() => {
+        if (!query.trim()) {
+            setIsLoading(false);
+            setResults(null);
+            return;
+        }
         setIsLoading(true);
         debouncedSearch(query);
     }, [query, debouncedSearch]);
@@ -80,58 +85,70 @@ function ArticleResearch() {
                         <Skeleton className="h-48 w-full" />
                     </div>
                 )}
-                {!isLoading && results && (
+                {!isLoading && results && results.results.length > 0 && (
                      <div className="space-y-6">
-                        {results.results.length > 0 ? (
-                            results.results.map((item) => (
-                                <Card key={item.identifier} className="shadow-lg">
-                                    <CardHeader>
-                                        <div className="flex justify-between items-start">
-                                            <div>
-                                                <CardTitle>{item.title}</CardTitle>
-                                                <CardDescription>
-                                                    {item.type === 'ipc' ? `Indian Penal Code - Section ${item.identifier}` : `Constitution of India - Article ${item.identifier}`}
-                                                </CardDescription>
-                                            </div>
-                                            <Badge variant={item.type === 'ipc' ? 'destructive' : 'default'}>
-                                                {item.type.toUpperCase()}
-                                            </Badge>
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="prose prose-sm dark:prose-invert max-w-none space-y-4">
+                        {results.results.map((item) => (
+                            <Card key={item.identifier} className="shadow-lg">
+                                <CardHeader>
+                                    <div className="flex justify-between items-start">
                                         <div>
-                                            <h4 className="font-semibold">Summary:</h4>
-                                            <p>{item.summary}</p>
+                                            <CardTitle>{item.title}</CardTitle>
+                                            <CardDescription>
+                                                {item.type === 'ipc' ? `Indian Penal Code - Section ${item.identifier}` : `Constitution of India - Article ${item.identifier}`}
+                                            </CardDescription>
                                         </div>
-                                        <div>
-                                            <h4 className="font-semibold">Applicability:</h4>
-                                            <p>{item.applicability}</p>
-                                        </div>
-                                        <div>
-                                            <h4 className="font-semibold">Consequences & Punishment:</h4>
-                                            <p>{item.consequences}</p>
-                                        </div>
-                                    </CardContent>
+                                        <Badge variant={item.type === 'ipc' ? 'destructive' : 'default'}>
+                                            {item.type.toUpperCase()}
+                                        </Badge>
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="prose prose-sm dark:prose-invert max-w-none space-y-4">
+                                    <div>
+                                        <h4 className="font-semibold">Summary:</h4>
+                                        <p>{item.summary}</p>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold">Applicability:</h4>
+                                        <p>{item.applicability}</p>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold">Consequences & Punishment:</h4>
+                                        <p>{item.consequences}</p>
+                                    </div>
+                                </CardContent>
+                                {item.relatedCases && item.relatedCases.length > 0 && (
                                     <CardFooter>
                                         <div className="w-full">
                                             <h4 className="font-semibold text-sm mb-2">Related Cases:</h4>
                                             <div className="flex flex-wrap gap-2">
-                                                {item.relatedCases.length > 0 ? item.relatedCases.map(caseCitation => (
+                                                {item.relatedCases.map(caseCitation => (
                                                     <Badge key={caseCitation} variant="secondary">{caseCitation}</Badge>
-                                                )) : <p className="text-sm text-muted-foreground">No specific landmark cases found by AI.</p>}
+                                                ))}
                                             </div>
                                         </div>
                                     </CardFooter>
-                                </Card>
-                            ))
-                        ) : (
-                            <p className="text-muted-foreground text-center py-8">No results found for your query.</p>
-                        )}
+                                )}
+                            </Card>
+                        ))}
                      </div>
                 )}
-                 {!isLoading && !results && query && (
-                    <p className="text-muted-foreground text-center py-8">No results found for your query.</p>
+                 {!isLoading && query && (!results || results.results.length === 0) && (
+                    <Card className="text-center p-8">
+                        <CardTitle>No Results Found</CardTitle>
+                        <CardDescription>Your search for "{query}" did not return any results.</CardDescription>
+                    </Card>
                  )}
+                  {!isLoading && !query && (
+                    <Card className="text-center p-8">
+                        <NotebookText className="mx-auto h-12 w-12 text-muted-foreground" />
+                        <CardTitle className="mt-4">Start Your Research</CardTitle>
+                        <CardDescription>
+                            Enter a keyword, article number, or section title in the search bar above to begin.
+                            <br />
+                            Try searching for "Freedom of Speech" or "IPC 420".
+                        </CardDescription>
+                    </Card>
+                )}
             </div>
         </div>
     );
