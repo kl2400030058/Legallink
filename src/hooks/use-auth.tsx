@@ -37,23 +37,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [firebaseReady, setFirebaseReady] = useState(false);
   
-  const firebaseApp = useRef<FirebaseApp>();
-  const authInstance = useRef<Auth>();
-  const dbInstance = useRef<Firestore>();
-  const storageInstance = useRef<FirebaseStorage>();
+  const authInstance = useRef<Auth | null>(null);
+  const dbInstance = useRef<Firestore | null>(null);
+  const storageInstance = useRef<FirebaseStorage | null>(null);
 
   useEffect(() => {
-    if (firebaseApp.current) return;
+    if (firebaseReady) return;
 
     const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
-
-    firebaseApp.current = app;
-    authInstance.current = auth;
-    dbInstance.current = db;
-    storageInstance.current = storage;
 
     if (process.env.NODE_ENV === 'development') {
         if (!(globalThis as any)._firebaseEmulatorsConnected) {
@@ -63,7 +57,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             (globalThis as any)._firebaseEmulatorsConnected = true;
         }
     }
+    
+    authInstance.current = auth;
+    dbInstance.current = db;
+    storageInstance.current = storage;
     setFirebaseReady(true);
+
   }, []);
 
   useEffect(() => {
@@ -119,9 +118,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profile,
     role: profile?.role || null,
     loading,
-    auth: authInstance.current || null,
-    db: dbInstance.current || null,
-    storage: storageInstance.current || null,
+    auth: authInstance.current,
+    db: dbInstance.current,
+    storage: storageInstance.current,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
