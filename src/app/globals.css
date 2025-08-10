@@ -24,7 +24,6 @@
     --border: 214.3 31.8% 80%;
     --input: 214.3 31.8% 80%;
     --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -39,6 +38,7 @@
     --sidebar-accent-foreground: 224 71% 4%;
     --sidebar-border: 228 44% 88%;
     --sidebar-ring: 228 83% 60%;
+    --logo-color: 35 91% 55%;
   }
 
   .dark {
