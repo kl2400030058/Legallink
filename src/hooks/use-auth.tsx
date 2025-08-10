@@ -36,7 +36,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const storageInstance = useRef<FirebaseStorage>();
 
   useEffect(() => {
-    if (firebaseApp.current) return;
+    if (firebaseApp.current) {
+        setFirebaseReady(true);
+        return;
+    };
 
     const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
     const auth = getAuth(app);
@@ -58,15 +61,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     }
     
-    try {
-      enableIndexedDbPersistence(db);
-    } catch (error: any) {
-      if (error.code == 'failed-precondition') {
-          console.warn('Firestore persistence failed: multiple tabs open.');
-      } else if (error.code == 'unimplemented') {
-          console.warn('Firestore persistence not available in this environment.');
-      }
-    }
+    // Offline mode is disabled to prevent connection issues.
+    // try {
+    //   enableIndexedDbPersistence(db);
+    // } catch (error: any) {
+    //   if (error.code == 'failed-precondition') {
+    //       console.warn('Firestore persistence failed: multiple tabs open.');
+    //   } else if (error.code == 'unimplemented') {
+    //       console.warn('Firestore persistence not available in this environment.');
+    //   }
+    // }
     setFirebaseReady(true);
   }, []);
   

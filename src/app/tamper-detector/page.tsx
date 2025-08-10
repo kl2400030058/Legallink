@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldAlert, Upload, AlertTriangle, BadgeCheck, PieChart as PieChartIcon, BarChart3 } from 'lucide-react';
+import { ShieldAlert, Upload, AlertTriangle, BadgeCheck, PieChart as PieChartIcon, FileText } from 'lucide-react';
 import { detectTampering, DetectTamperingOutput } from '@/ai/flows/detect-tampering-flow';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -56,14 +56,13 @@ function TamperDetectorPage() {
                 const documentDataUri = reader.result as string;
                 const analysisResult = await detectTampering({ documentDataUri });
                 setResult(analysisResult);
-                setIsLoading(false);
             };
             reader.onerror = (error) => {
-                setIsLoading(false);
                 throw new Error("Failed to read the file.");
             }
         } catch (error: any) {
             toast({ title: 'Analysis Failed', description: error.message, variant: 'destructive' });
+        } finally {
             setIsLoading(false);
         }
     };
@@ -91,49 +90,61 @@ function TamperDetectorPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><ShieldAlert /> Document Tamper Detector</CardTitle>
-                    <CardDescription>Upload a document image (JPEG, PNG) to check for signs of digital alteration or tampering.</CardDescription>
+                    <CardDescription>Upload a document (Image, PDF, DOCX) to check for signs of digital alteration or tampering.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex items-center space-x-4">
-                        <Input type="file" onChange={handleFileChange} accept="image/jpeg,image/png,image/webp" className="flex-1" />
+                        <Input type="file" onChange={handleFileChange} accept="image/jpeg,image/png,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="flex-1" />
                         <Button onClick={handleAnalyze} disabled={!file || isLoading}>
                             {isLoading ? 'Analyzing...' : 'Analyze Document'}
                         </Button>
                     </div>
-                    {(filePreview || (result && filePreview)) && (
-                        <div className="relative w-full border rounded-md overflow-hidden">
-                            <Image 
-                                ref={imageRef}
-                                src={filePreview!} 
-                                alt="File Preview" 
-                                width={0}
-                                height={0}
-                                sizes="100vw"
-                                style={{ width: '100%', height: 'auto' }}
-                                onLoad={(e) => {
-                                    const img = e.target as HTMLImageElement;
-                                    setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
-                                }}
-                            />
-                             {result?.isTampered && result.findings.map((finding, index) => {
-                                if (!finding.region || !imageRef.current) return null;
-                                const scaleX = imageRef.current.clientWidth / imageSize.width;
-                                const scaleY = imageRef.current.clientHeight / imageSize.height;
-
-                                return (
-                                    <div
-                                        key={index}
-                                        className="absolute border-2 border-red-500 bg-red-500/20"
-                                        style={{
-                                            left: `${finding.region.x * scaleX}px`,
-                                            top: `${finding.region.y * scaleY}px`,
-                                            width: `${finding.region.width * scaleX}px`,
-                                            height: `${finding.region.height * scaleY}px`,
+                    {file && (
+                        <div className="relative w-full p-4 border rounded-md overflow-hidden bg-muted">
+                           {file.type.startsWith('image/') && filePreview ? (
+                                <div className='relative'>
+                                    <Image 
+                                        ref={imageRef}
+                                        src={filePreview} 
+                                        alt="File Preview" 
+                                        width={0}
+                                        height={0}
+                                        sizes="100vw"
+                                        style={{ width: '100%', height: 'auto' }}
+                                        onLoad={(e) => {
+                                            const img = e.target as HTMLImageElement;
+                                            setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
                                         }}
-                                        title={`${finding.category}: ${finding.finding}`}
                                     />
-                                );
-                             })}
+                                    {result?.isTampered && result.findings.map((finding, index) => {
+                                        if (!finding.region || !imageRef.current) return null;
+                                        const scaleX = imageRef.current.clientWidth / imageSize.width;
+                                        const scaleY = imageRef.current.clientHeight / imageSize.height;
+
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="absolute border-2 border-red-500 bg-red-500/20"
+                                                style={{
+                                                    left: `${finding.region.x * scaleX}px`,
+                                                    top: `${finding.region.y * scaleY}px`,
+                                                    width: `${finding.region.width * scaleX}px`,
+                                                    height: `${finding.region.height * scaleY}px`,
+                                                }}
+                                                title={`${finding.category}: ${finding.finding}`}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className='flex items-center gap-4 text-muted-foreground'>
+                                    <FileText className="h-10 w-10"/>
+                                    <div>
+                                        <p className='font-bold'>{file.name}</p>
+                                        <p className='text-sm'>Preview not available for this file type.</p>
+                                    </div>
+                                </div>
+                           )}
                         </div>
                     )}
                 </CardContent>

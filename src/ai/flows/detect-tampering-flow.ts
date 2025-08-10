@@ -8,7 +8,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
 const DetectTamperingInputSchema = z.object({
-  documentDataUri: z.string().describe("A document (image or PDF) as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
+  documentDataUri: z.string().describe("A document (image, PDF, or DOCX) as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type DetectTamperingInput = z.infer<typeof DetectTamperingInputSchema>;
 
@@ -21,7 +21,7 @@ const TamperingFindingSchema = z.object({
         y: z.number().describe("The y-coordinate (from top) of the top-left corner of the region in pixels."),
         width: z.number().describe("The width of the region in pixels."),
         height: z.number().describe("The height of the region in pixels."),
-    }).optional().describe("The specific region of the document where tampering was detected. The coordinates are based on the original image dimensions."),
+    }).optional().describe("The specific region of the document where tampering was detected. The coordinates are based on the original image dimensions. This is only applicable for image files."),
 });
 
 const TamperingAnalysisChartDataSchema = z.object({
@@ -48,11 +48,11 @@ const detectTamperingPrompt = ai.definePrompt({
     input: { schema: DetectTamperingInputSchema },
     output: { schema: DetectTamperingOutputSchema },
     model: 'googleai/gemini-2.5-pro',
-    prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Your goal is to provide a clear and helpful analysis for a user. Analyze the provided document image with extreme scrutiny to detect any signs of tampering.
+    prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Your goal is to provide a clear and helpful analysis for a user. Analyze the provided document (which could be an image, PDF, or Word document) with extreme scrutiny to detect any signs of tampering.
 
 Your analysis must be thorough. Look for the following signs of manipulation and categorize your findings accordingly:
 - **Font & Text**: Look for subtle differences in font type, size, weight, kerning, or baseline alignment. Check for text that looks "off" compared to the rest of the document.
-- **Digital Artifacts**: Examine the document at a pixel level. Look for signs of digital editing, such as compression artifacts (JPEG ghosting), pixelation, blurring, or cloning artifacts around text, signatures, or important fields.
+- **Digital Artifacts**: If the document is an image, examine it at a pixel level. Look for signs of digital editing, such as compression artifacts (JPEG ghosting), pixelation, blurring, or cloning artifacts around text, signatures, or important fields. For other file types, check metadata for unusual modifications.
 - **Structural Anomalies**: Check for misaligned text, lines, or columns. Look for unusual spacing between letters, words, or paragraphs that could indicate insertion or deletion of text.
 - **Ink & Signature**: If it appears to be a scanned physical document, look for differences in ink color, saturation, or pressure. Analyze signatures for signs of tracing, such as hesitation marks or unnatural strokes.
 - **Overwriting & Alterations**: Identify any areas where text or numbers might have been written over, erased, or otherwise altered.
@@ -62,7 +62,7 @@ Based on your comprehensive forensic analysis, provide a structured JSON respons
 - Set 'isTampered' to true if you find credible evidence of tampering.
 - Provide an 'overallConfidence' level for your assessment (Low, Medium, High, Very High).
 - Write a 'summary' of your professional conclusion in a way that is easy for a non-expert to understand.
-- Detail each specific observation in the 'findings' array.
+- Detail each specific observation in the 'findings' array. For images, provide the 'region' coordinates if possible. For other document types, 'region' can be omitted.
 - Create a summary for 'analysisChartData' by counting the number of findings in each category. Provide a visually distinct hex color for each category.
 
 Document to analyze:
