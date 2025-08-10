@@ -6,32 +6,22 @@ import { getFirestore, Firestore, FieldValue } from 'firebase-admin/firestore';
 import * as fs from 'fs';
 import * as path from 'path';
 
-let db: Firestore | null = null;
-let firebaseAdminInitialized = false;
+let db: Firestore;
 
-if (!firebaseAdminInitialized) {
-    try {
-        let app: App;
-        if (getApps().length === 0) {
-            const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
-            if (fs.existsSync(serviceAccountPath)) {
-                const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
-                app = initializeApp({
-                    credential: cert(serviceAccount),
-                });
-                db = getFirestore(app);
-            } else {
-                console.warn("Service account key not found. Server-side Firebase features will be limited to local JSON fallbacks.");
-            }
-        } else {
-            app = getApps()[0];
-            db = getFirestore(app);
-        }
-    } catch (error) {
-        console.error("Failed to initialize Firebase Admin SDK:", error);
-    }
-    firebaseAdminInitialized = true;
+if (!getApps().length) {
+  const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
+  if (fs.existsSync(serviceAccountPath)) {
+    const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+    initializeApp({
+      credential: cert(serviceAccount),
+    });
+  } else {
+    // In App Hosting, default credentials will be used.
+    initializeApp();
+  }
 }
+
+db = getFirestore();
 
 
 interface CaseData {
