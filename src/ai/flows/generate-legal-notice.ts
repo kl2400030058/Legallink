@@ -35,12 +35,119 @@ export async function generateLegalNotice(input: GenerateLegalNoticeInput): Prom
   return generateLegalNoticeFlow(input);
 }
 
+const noticeTemplates = {
+    'standard-demand': `
+**LEGAL NOTICE**
+
+**Date:** {{formatDate effectiveDate}}
+**To,**
+{{recipientName}}
+
+**Subject: NOTICE FOR {{upperCase purposeOfNotice}}**
+
+Dear {{recipientName}},
+
+Under instruction and on behalf of my client, **{{guarantorName}}**, I hereby serve you with the following legal notice:
+
+1.  **Subject Matter**: This notice pertains to: {{subjectMatter}}.
+2.  **Legal Basis**: The legal foundation for this notice is: {{legalBasis}}.
+3.  **Required Actions**: You are hereby required to take the following actions: {{requiredActions}}.
+4.  **Deadline for Response**: A response to this notice is required within **{{responseDeadline}}** from the date of receipt.
+5.  **Consequences of Non-Compliance**: Failure to comply with the requirements of this notice will compel my client to initiate legal proceedings against you, for which you shall be liable for all costs and consequences. {{consequencesOfNonResponse}}
+
+This notice is dispatched via {{deliveryRequirements}}.
+
+Sincerely,
+A Legal Professional
+(On behalf of {{guarantorName}})
+`,
+    'final-warning': `
+**FINAL LEGAL NOTICE - URGENT**
+
+**Date:** {{formatDate effectiveDate}}
+
+**To:**
+{{recipientName}}
+
+**Reference Case/Matter Number:** {{caseNumber}}
+
+**Subject: FINAL NOTICE REGARDING: {{upperCase subjectMatter}}**
+
+This is a final and absolute notice. You have failed to comply with previous communications regarding the matter of **{{subjectMatter}}**.
+
+The legal basis for our claim is **{{legalBasis}}**, supported by **{{specificStatutes}}**.
+
+You are required, for the last time, to immediately undertake the following actions:
+-   **{{requiredActions}}**
+
+Your deadline for full and complete compliance is **{{responseDeadline}}**.
+
+**FAILURE TO ACT WILL RESULT IN IMMEDIATE LEGAL ACTION.** We will seek full recovery and all associated legal costs under the jurisdiction of **{{jurisdiction}}**. {{consequencesOfNonResponse}}.
+
+This is your final opportunity to resolve this matter amicably.
+
+Issued By:
+Counsel for {{guarantorName}}
+`,
+    'data-driven-notice': `
+**DETAILED LEGAL NOTICE**
+
+**Date of Issuance:** {{formatDate effectiveDate}}
+**Notice Period:** {{noticePeriod}}
+**Delivery Method:** {{deliveryRequirements}}
+
+**Recipient:**
+{{recipientName}}
+
+**Subject: LEGAL NOTICE: {{purposeOfNotice}}**
+
+Sir/Madam,
+
+On behalf of my client, **{{guarantorName}}** (Aadhaar No. ending in {{lastFourDigits guarantorAadhaarNumber}}), this notice details the following legal matter:
+
+-   **Matter Overview**: {{subjectMatter}}
+-   **Legal Framework**: This notice is based on {{legalBasis}} and the following statutes: {{specificStatutes}}.
+-   **Evidentiary Support**: This claim is supported by the following attached documents:
+    {{#if fileUrls}}
+    {{#each fileUrls}}
+    - A document available at the following secure URL.
+    {{/each}}
+    {{else}}
+    - No documents were attached.
+    {{/if}}
+    {{#if proofPhotoUrl}}
+    - Photographic evidence with verified geolocation data ({{proofPhotoGeo}}) is available.
+    {{/if}}
+-   **Required Actions**: You must perform the following: {{requiredActions}}.
+-   **Compliance Deadline**: The deadline for these actions is **{{responseDeadline}}**.
+-   **Consequences**: Failure to comply will lead to legal action as per {{consequencesOfNonResponse}}.
+
+**Special Instructions:**
+{{#if specialInstructions}}
+{{specialInstructions}}
+{{else}}
+None.
+{{/if}}
+
+**Additional Provisions:**
+{{#if additionalProvisions}}
+{{additionalProvisions}}
+{{else}}
+None.
+{{/if}}
+
+Sincerely,
+Legal Counsel for {{guarantorName}}
+`
+};
+
+
 const generateLegalNoticePrompt = ai.definePrompt({
   name: 'generateLegalNoticePrompt',
   input: {schema: GenerateLegalNoticeInputSchema},
   output: {schema: GenerateLegalNoticeOutputSchema},
   prompt: `You are a legal assistant. Based on the user's provided details, do the following:
-1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document. Use the style and tone appropriate for the selected template: {{{templateId}}}.
+1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document. Use the style and tone appropriate for the selected template.
 2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and any relevant case laws. This will help the user in discussions with their lawyer.
 
 When you use the effectiveDate, please format it as a readable date (e.g., "August 8, 2025").
@@ -52,9 +159,12 @@ Indian Penal Code: ${JSON.stringify(ipcData)}
 Constitution of India: ${JSON.stringify(constitutionData)}
 Case Law: ${JSON.stringify(caseLawData)}
 
+Here is the template for the notice:
+---
+{{{template}}}
+---
+
 Here are the details for the legal notice:
-- Notice Template: {{{templateId}}}
-- Purpose of Notice: {{{purposeOfNotice}}}
 - Recipient Name: {{{recipientName}}}
 - Effective Date: {{{effectiveDate}}}
 - Subject Matter: {{{subjectMatter}}}
@@ -69,6 +179,8 @@ Here are the details for the legal notice:
 - Delivery Requirements: {{{deliveryRequirements}}}
 - Special Instructions: {{{specialInstructions}}}
 - Additional Provisions: {{{additionalProvisions}}}
+- Guarantor Name: {{{guarantorName}}}
+- Guarantor Aadhaar Number: {{{guarantorAadhaarNumber}}}
 
 {{#if fileUrls}}
 Supporting Documents:
@@ -91,7 +203,13 @@ const generateLegalNoticeFlow = ai.defineFlow(
     outputSchema: GenerateLegalNoticeOutputSchema,
   },
   async input => {
-    const {output} = await generateLegalNoticePrompt(input);
+    const template = noticeTemplates[input.templateId as keyof typeof noticeTemplates] || noticeTemplates['standard-demand'];
+
+    const promptData = {
+        ...input,
+        template: template,
+    };
+    const {output} = await generateLegalNoticePrompt(promptData);
     return output!;
   }
 );

@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A flow for converting text to speech.
+ * @fileOverview A flow for converting text to speech, with support for multiple speakers.
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
@@ -8,7 +9,7 @@ import wav from 'wav';
 import { googleAI } from '@genkit-ai/googleai';
 
 const TextToSpeechInputSchema = z.object({
-  text: z.string().describe('The text to convert to speech.'),
+  text: z.string().describe('The text to convert to speech. Use speaker tags like Speaker1: and Speaker2: for multi-speaker audio.'),
 });
 export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
 
@@ -21,6 +22,12 @@ export async function textToSpeech(input: TextToSpeechInput): Promise<TextToSpee
   return textToSpeechFlow(input);
 }
 
+// Detect if the text contains speaker tags.
+const hasMultipleSpeakers = (text: string) => {
+    return /Speaker\d+:/.test(text);
+};
+
+
 const textToSpeechFlow = ai.defineFlow(
   {
     name: 'textToSpeechFlow',
@@ -28,15 +35,41 @@ const textToSpeechFlow = ai.defineFlow(
     outputSchema: TextToSpeechOutputSchema,
   },
   async ({ text }) => {
+    
+    let speechConfig: any;
+    if (hasMultipleSpeakers(text)) {
+        speechConfig = {
+             multiSpeakerVoiceConfig: {
+                speakerVoiceConfigs: [
+                  {
+                    speaker: 'Speaker1',
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: 'Algenib' },
+                    },
+                  },
+                  {
+                    speaker: 'Speaker2',
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: 'Achernar' },
+                    },
+                  },
+                ],
+              },
+        }
+    } else {
+        speechConfig = {
+            voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            },
+        }
+    }
+
+
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
-          },
-        },
+        speechConfig: speechConfig,
       },
       prompt: text,
     });

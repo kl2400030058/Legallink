@@ -4,15 +4,15 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from './ui/form';
-import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema } from '@/ai/schemas/legal-notice-schemas';
+import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema, ParseNoticeInput, ParseNoticeInputSchema, ParseNoticeOutput } from '@/ai/schemas/legal-notice-schemas';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin } from 'lucide-react';
+import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin, TestTubeDiagonal } from 'lucide-react';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -22,14 +22,14 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { enhanceText } from '@/ai/flows/enhance-text-flow';
+import { parseNoticeText } from '@/ai/flows/parse-notice-text-flow';
 import type { EnhanceTextInput } from '@/ai/flows/enhance-text-flow';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from './ui/dialog';
 
 const noticeTemplates = [
     { id: 'standard-demand', name: 'Standard Demand Notice' },
-    { id: 'cease-and-desist', name: 'Cease and Desist' },
-    { id: 'eviction-notice', name: 'Eviction Notice' },
-    { id: 'consumer-complaint', name: 'Consumer Complaint' },
-    { id: 'employment-issue', name: 'Employment Issue' },
+    { id: 'final-warning', name: 'Final Warning Notice' },
+    { id: 'data-driven-notice', name: 'Data-Driven Detailed Notice' },
 ]
 
 interface LegalNoticeFormProps {
@@ -44,6 +44,9 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
     const [geo, setGeo] = useState<{lat: number, long: number} | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isEnhancing, setIsEnhancing] = useState<string | null>(null);
+    const [isParsing, setIsParsing] = useState(false);
+    const [isParseDialogOpen, setIsParseDialogOpen] = useState(false);
+    const [caseText, setCaseText] = useState("");
     const { toast } = useToast();
 
     const form = useForm<GenerateLegalNoticeInput>({
@@ -147,6 +150,32 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
         }
     };
 
+    const handleParseAndFill = async () => {
+        if (!caseText.trim()) {
+            toast({title: 'Please enter some text to parse.', variant: 'destructive'});
+            return;
+        }
+        setIsParsing(true);
+        try {
+            const result = await parseNoticeText({text: caseText});
+            // Reset the form with the new data from the AI
+            form.reset({
+                ...form.getValues(), // Keep existing values like guarantor details
+                ...result,
+                 // Handle date conversion
+                effectiveDate: result.effectiveDate ? new Date(result.effectiveDate).toISOString() : new Date().toISOString(),
+            });
+
+            toast({title: 'Form Auto-Filled', description: 'The form has been populated with the parsed data.'});
+            setIsParseDialogOpen(false);
+            setCaseText("");
+        } catch (error: any) {
+            toast({title: 'Error Parsing Text', description: error.message, variant: 'destructive'});
+        } finally {
+            setIsParsing(false);
+        }
+    };
+
     const handleFormSubmit = async (data: GenerateLegalNoticeInput) => {
         if (!guarantorPhoto) {
              if (initialData?.guarantorName && data.guarantorName === initialData.guarantorName) {
@@ -182,10 +211,46 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
   return (
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Legal Notice Details</CardTitle>
-        <CardDescription>
-          Fill out the guarantor and notice details below. All fields marked with * are required.
-        </CardDescription>
+         <div className='flex justify-between items-start'>
+            <div>
+                <CardTitle className="text-2xl font-bold">Legal Notice Details</CardTitle>
+                <CardDescription>
+                Fill out the guarantor and notice details below. All fields marked with * are required.
+                </CardDescription>
+            </div>
+            <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
+                <Button variant="outline" onClick={() => setIsParseDialogOpen(true)}>
+                    <TestTubeDiagonal className="mr-2 h-4 w-4" />
+                    Parse from Text
+                </Button>
+                <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                    <DialogTitle>Parse Case Details from Text</DialogTitle>
+                    <DialogDescription>
+                        Paste the raw text of your case below, and the AI will attempt to extract the details and fill out the form for you.
+                    </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <Textarea 
+                            placeholder="Paste your case details here..." 
+                            className="h-64"
+                            value={caseText}
+                            onChange={(e) => setCaseText(e.target.value)}
+                        />
+                    </div>
+                    <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="secondary">
+                            Cancel
+                        </Button>
+                    </DialogClose>
+                    <Button onClick={handleParseAndFill} disabled={isParsing}>
+                        {isParsing ? 'Parsing...' : 'Parse and Fill Form'}
+                    </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+         </div>
       </CardHeader>
       <CardContent>
         <Form {...form}>

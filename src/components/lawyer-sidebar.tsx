@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -63,6 +63,16 @@ export function LawyerSidebar() {
                 <NotebookText />
                 <span>
                     Articles & Sections
+                </span>
+                </SidebarMenuButton>
+            </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+            <Link href="/tamper-detection" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/tamper-detection'}>
+                <ShieldAlert />
+                <span>
+                    Tamper Detection
                 </span>
                 </SidebarMenuButton>
             </Link>

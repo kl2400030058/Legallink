@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -13,8 +13,25 @@ import * as z from 'zod';
 import { ThemeToggle } from './theme-toggle';
 
 const personalizeFormSchema = z.object({
-    aiFeedbackPreference: z.string().optional(),
+    fontSize: z.string().optional(),
+    language: z.string().optional(),
 });
+
+const fontSizes = [
+    { value: 'text-xs', label: 'X-Small' },
+    { value: 'text-sm', label: 'Small' },
+    { value: 'text-base', label: 'Normal' },
+    { value: 'text-lg', label: 'Large' },
+    { value: 'text-xl', label: 'X-Large' },
+];
+
+const languages = [
+    { value: 'en', label: 'English' },
+    { value: 'hi', label: 'Hindi (हिन्दी)' },
+    { value: 'es', label: 'Spanish (Español)' },
+    { value: 'fr', label: 'French (Français)' },
+];
+
 
 export function PersonalizeSettings() {
     const { toast } = useToast();
@@ -26,7 +43,8 @@ export function PersonalizeSettings() {
     const form = useForm<z.infer<typeof personalizeFormSchema>>({
         resolver: zodResolver(personalizeFormSchema),
         defaultValues: {
-            aiFeedbackPreference: '',
+            fontSize: 'text-base',
+            language: 'en'
         }
     });
 
@@ -34,10 +52,10 @@ export function PersonalizeSettings() {
         setIsLoading(true);
         // Simulate saving the preference
         console.log("Saving personalization settings:", data);
-        setTimeout(() => {
-            toast({ title: 'Success', description: 'Your personalization settings have been saved.' });
-            setIsLoading(false);
-        }, 1000);
+        document.documentElement.style.fontSize = data.fontSize;
+        if(data.fontSize) document.body.className = data.fontSize;
+        toast({ title: 'Success', description: 'Your personalization settings have been saved.' });
+        setIsLoading(false);
     };
 
     return (
@@ -47,32 +65,53 @@ export function PersonalizeSettings() {
                     <CardTitle>Appearance</CardTitle>
                     <CardDescription>Customize the look and feel of the application.</CardDescription>
                 </CardHeader>
-                <CardContent className='flex items-center gap-4'>
-                    <label className="text-sm font-medium">Theme</label>
-                    <ThemeToggle />
-                </CardContent>
-            </Card>
-            
-            <Card>
-                <CardHeader>
-                    <CardTitle>AI Behavior</CardTitle>
-                    <CardDescription>Customize how the AI assistant responds to you. (Coming soon!)</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Form {...form}>
+                <CardContent className="space-y-6">
+                    <div className='flex items-center gap-4'>
+                        <label className="text-sm font-medium">Theme</label>
+                        <ThemeToggle />
+                    </div>
+                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                            <FormField
+                             <FormField
                                 control={form.control}
-                                name="aiFeedbackPreference"
+                                name="fontSize"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>AI Feedback Preference</FormLabel>
-                                        <FormControl>
-                                            <Textarea 
-                                                placeholder="e.g., 'Always provide very formal and professional responses.' or 'Explain legal terms like I'm a beginner.'" 
-                                                {...field}
-                                            />
-                                        </FormControl>
+                                        <FormLabel>Font Size</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger className="w-[180px]">
+                                                    <SelectValue placeholder="Select font size" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {fontSizes.map(fs => (
+                                                    <SelectItem key={fs.value} value={fs.value}>{fs.label}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="language"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Language</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger className="w-[180px]">
+                                                    <SelectValue placeholder="Select language" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {languages.map(lang => (
+                                                    <SelectItem key={lang.value} value={lang.value}>{lang.label}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -84,6 +123,7 @@ export function PersonalizeSettings() {
                     </Form>
                 </CardContent>
             </Card>
+            
         </div>
     )
 }

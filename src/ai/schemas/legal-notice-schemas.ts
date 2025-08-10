@@ -18,7 +18,7 @@ export const GenerateLegalNoticeInputSchema = z.object({
   legalBasis: z.string().min(1, 'Legal basis is required.'),
   requiredActions: z.string().min(1, 'Required actions is required.'),
   responseDeadline: z.string().min(1, 'Response deadline is required.'),
-  consequencesOfNonResponse: z.string().min(1, 'Consequences of non-response are required.'),
+  consequencesOfNonResponse: z.string().min(1, 'Consequences of non-response is required.'),
   caseNumber: z.string().optional(),
   specificStatutes: z.string().optional(),
   jurisdiction: z.string().optional(),
@@ -32,3 +32,21 @@ export const GenerateLegalNoticeInputSchema = z.object({
 });
 
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;
+
+export const ParseNoticeInputSchema = z.object({
+    text: z.string().describe('The raw text of a legal case or situation to be parsed.'),
+});
+export type ParseNoticeInput = z.infer<typeof ParseNoticeInputSchema>;
+
+export const ParseNoticeOutputSchema = z.object({
+    recipientName: z.string().optional(),
+    effectiveDate: z.string().optional().describe('The effective date in YYYY-MM-DD format.'),
+    subjectMatter: z.string().optional(),
+    legalBasis: z.string().optional(),
+    requiredActions: z.string().optional(),
+    responseDeadline: z.string().optional(),
+    consequencesOfNonResponse: z.string().optional(),
+    jurisdiction: z.string().optional(),
+    noticePeriod: z.string().optional(),
+});
+export type ParseNoticeOutput = z.infer<typeof ParseNoticeOutputSchema>;
