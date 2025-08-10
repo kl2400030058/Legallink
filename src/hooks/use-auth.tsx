@@ -27,7 +27,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // This listener will only be attached once on the client side
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+      setLoading(true);
       if (authUser) {
         setUser(authUser);
         const userDocRef = doc(db, 'users', authUser.uid);
@@ -48,8 +50,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               guarantor: data.guarantor,
             };
             setProfile(userProfile);
+          } else {
+            // Handle case where user exists in auth but not in firestore
+            setProfile(null);
           }
           setLoading(false);
+        }, (error) => {
+            console.error("Error fetching user profile:", error);
+            setLoading(false);
         });
         return () => unsubscribeSnapshot();
       } else {
