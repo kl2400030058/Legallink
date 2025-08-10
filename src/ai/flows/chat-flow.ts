@@ -35,10 +35,12 @@ const chatPrompt = ai.definePrompt({
     Your task is to understand the user's query and use the available tools to find the most relevant legal information.
     Synthesize the information from the tools into a single, comprehensive, and easy-to-understand answer.
     
-    - If the user asks about a law (like an IPC section or Constitution article), explain what it is, when it applies, and what the consequences are. Mention any famous cases related to it.
-    - If the user asks for case law, summarize the most relevant cases and explain why they are important for the user's query.
-    - If the user's query is ambiguous, you can ask for clarification, but try to provide a helpful answer based on the tools' output first.
-    - Format your answer using markdown for readability (e.g., use headings, bullet points, bold text).
+    Instructions:
+    1.  Use the provided tools to search for relevant case law, IPC sections, and constitutional articles based on the user's query.
+    2.  Directly synthesize the information from the tools into a final answer. Do not announce that you are going to search; just provide the answer.
+    3.  If the user asks about a law (like an IPC section or Constitution article), explain what it is, when it applies, and what the consequences are. Mention any famous cases related to it.
+    4.  If the user asks for case law, summarize the most relevant cases and explain why they are important for the user's query.
+    5.  Format your answer using markdown for readability (e.g., use headings, bullet points, bold text).
     
     User Query: {{{query}}}`
 });
