@@ -81,7 +81,7 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
       const user = await signInUser({ ...values, role })
       toast({
         title: "Success",
-        description: "You have been signed in.",
+        description: `Welcome back, ${user.displayName}!`,
       })
       if (role === 'server') {
         router.push('/server/dashboard');

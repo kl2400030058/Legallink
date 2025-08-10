@@ -8,7 +8,7 @@ import { Send, User, Bot, Mic, MicOff } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import { chat, ChatOutput } from '@/ai/flows/chat-flow';
+import { chat } from '@/ai/flows/chat-flow';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getInitials } from '@/lib/utils';
