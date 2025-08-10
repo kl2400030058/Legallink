@@ -33,6 +33,8 @@ const prefilledData: GenerateLegalNoticeInput = {
   specialInstructions: '',
   additionalProvisions: '',
   fileUrls: [],
+  // We don't have these files, so they are not included
+  // guarantorPhotoUrl, proofPhotoUrl
 };
 
 
@@ -42,7 +44,6 @@ export default function Home() {
   const router = useRouter();
 
   const generatorRef = useRef<{ handleGenerate: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) => void }>(null);
-  const formRef = useRef<{ submit: () => void }>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -69,7 +70,9 @@ export default function Home() {
 
 
   const handleFormSubmit = async (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) => {
-    generatorRef.current?.handleGenerate(data, files, guarantorPhoto, proofPhoto);
+    if (generatorRef.current) {
+      await generatorRef.current.handleGenerate(data, files, guarantorPhoto, proofPhoto);
+    }
   };
   
   if (loading) {
