@@ -128,7 +128,6 @@ export function ChatWidget() {
             x: e.clientX - position.x,
             y: e.clientY - position.y,
         };
-        // Add a class to body to prevent text selection during drag
         document.body.style.userSelect = 'none';
     };
 
@@ -141,7 +140,6 @@ export function ChatWidget() {
 
     const onMouseUp = () => {
         setIsDragging(false);
-        // Remove the style to allow text selection again
         document.body.style.userSelect = '';
     };
 

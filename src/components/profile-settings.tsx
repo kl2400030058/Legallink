@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { cn, getInitials } from '@/lib/utils';
-import { getUserDataWithRetry, updateUserData } from '@/services/user-service';
+import { onUserProfileUpdate, updateUserData } from '@/services/user-service';
 import { CalendarIcon, Camera } from 'lucide-react';
 import { format } from 'date-fns';
 import { auth } from '@/lib/firebase';
@@ -78,28 +78,20 @@ export function ProfileSettings() {
   });
 
   useEffect(() => {
-    const fetchUserData = async () => {
-      setIsFetching(true);
-      try {
-        const userData = await getUserDataWithRetry();
-        if (userData) {
-          profileForm.reset({
-            ...userData,
-            dob: userData.dob ? new Date(userData.dob) : undefined,
-          });
+    const unsubscribe = onUserProfileUpdate((profile) => {
+        if (profile) {
+            profileForm.reset({
+                ...profile,
+                dob: profile.dob ? new Date(profile.dob) : undefined,
+            });
+            emailForm.reset({ email: profile.email || '' });
+            setUser(auth.currentUser);
         }
-        // Sync email form as well
-        if (auth.currentUser) {
-            emailForm.reset({ email: auth.currentUser.email || '' });
-        }
-      } catch (error: any) {
-        toast({ title: 'Error', description: 'Could not fetch user data.', variant: 'destructive' });
-      } finally {
         setIsFetching(false);
-      }
-    };
-    fetchUserData();
-  }, [profileForm, emailForm, toast]);
+    });
+
+    return () => unsubscribe();
+  }, [profileForm, emailForm]);
 
   const onProfileSubmit = async (data: z.infer<typeof profileFormSchema>) => {
     setProfileLoading(true);

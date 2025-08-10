@@ -13,9 +13,7 @@ import { LawyerSidebar } from './lawyer-sidebar';
 import Link from 'next/link';
 import { ServerSidebar } from './server-sidebar';
 import { useEffect, useState } from 'react';
-import { UserProfile, getUserDataWithRetry } from '@/services/user-service';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { UserProfile, onUserProfileUpdate } from '@/services/user-service';
 
 interface AppSidebarProps {
     sidebarOpen: boolean;
@@ -26,12 +24,9 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
   const [role, setRole] = useState<'user' | 'lawyer' | 'server'>('user');
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if(user) {
-        const profile = await getUserDataWithRetry();
-        if (profile) {
-          setRole(profile.role);
-        }
+    const unsubscribe = onUserProfileUpdate((profile) => {
+      if (profile) {
+        setRole(profile.role);
       }
     });
     return () => unsubscribe();

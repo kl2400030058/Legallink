@@ -56,16 +56,3 @@ export const findRelevantConstitutionArticles = ai.defineTool(
     return simpleSearch(constitutionData, query, ['title', 'description', 'article']);
   }
 );
-
-
-export const findGlossaryTerm = ai.defineTool(
-  {
-      name: 'findGlossaryTerm',
-      description: 'Finds the definition of a legal term from the glossary.',
-      inputSchema: z.object({ term: z.string() }),
-      outputSchema: z.any(),
-  },
-  async ({ term }) => {
-      return simpleSearch(glossaryData, term, ['term', 'definition']);
-  }
-);

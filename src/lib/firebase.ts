@@ -3,6 +3,8 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getFirestore, enableIndexedDbPersistence, connectFirestoreEmulator } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
+
 
 // Your web app's Firebase configuration
 // IMPORTANT: This object is populated automatically by the AI.
@@ -18,37 +20,21 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-let app: FirebaseApp;
-if (!getApps().length) {
-  if (firebaseConfig.apiKey === 'YOUR_API_KEY' || firebaseConfig.apiKey === 'API_KEY') {
-    console.error("Firebase config is not set. Please get your firebase config from the Firebase console.");
-  }
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApp();
-}
+const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 
 // Connect to emulators in development
 if (process.env.NODE_ENV === 'development') {
     // Check if emulators are already connected to prevent errors on hot reloads
-    // @ts-ignore - _isInitialized is not in the type definition but is a reliable way to check
     if (!auth.emulatorConfig) {
-        try {
-            connectAuthEmulator(auth, "http://localhost:9099");
-        } catch (e) {
-            console.warn("Auth Emulator connection failed. It might be already connected.", e);
-        }
+        connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
     }
-     // @ts-ignore
-    if (!db._isInitialized) {
-        try {
-            connectFirestoreEmulator(db, 'localhost', 8080);
-        } catch (e) {
-            console.warn("Firestore Emulator connection failed. It might be already connected.", e);
-        }
+    // @ts-ignore
+    if (!db.toJSON().settings.host) {
+         connectFirestoreEmulator(db, 'localhost', 8080);
     }
 }
 

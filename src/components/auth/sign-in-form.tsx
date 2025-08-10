@@ -54,7 +54,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
   }
 
-export function SignInForm({ role }: { role: string }) {
+export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const { toast } = useToast()
