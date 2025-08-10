@@ -14,6 +14,7 @@ export type DetectTamperingInput = z.infer<typeof DetectTamperingInputSchema>;
 
 const TamperingFindingSchema = z.object({
     finding: z.string().describe("A friendly, clear description of a specific sign of potential tampering."),
+    category: z.enum(['Font & Text', 'Digital Artifacts', 'Structural Anomalies', 'Ink & Signature', 'Overwriting & Alterations', 'Other']).describe("The category of the tampering finding."),
     confidence: z.enum(['Low', 'Medium', 'High']).describe("The confidence level of this finding."),
     region: z.object({
         x: z.number().describe("The x-coordinate (from left) of the top-left corner of the region in pixels."),
@@ -23,11 +24,18 @@ const TamperingFindingSchema = z.object({
     }).optional().describe("The specific region of the document where tampering was detected. The coordinates are based on the original image dimensions."),
 });
 
+const TamperingAnalysisChartDataSchema = z.object({
+    category: z.string(),
+    count: z.number(),
+    fill: z.string().describe("A hex color code for the chart slice, e.g., '#8884d8'."),
+});
+
 const DetectTamperingOutputSchema = z.object({
     isTampered: z.boolean().describe('Whether the document is likely to have been tampered with.'),
     overallConfidence: z.enum(['Low', 'Medium', 'High', 'Very High']).describe("The overall confidence in the tampering assessment."),
     summary: z.string().describe('A clear, user-friendly summary of the findings.'),
     findings: z.array(TamperingFindingSchema).describe("A list of specific findings related to potential tampering."),
+    analysisChartData: z.array(TamperingAnalysisChartDataSchema).describe("Data structured for a pie chart to visualize the distribution of finding categories."),
 });
 export type DetectTamperingOutput = z.infer<typeof DetectTamperingOutputSchema>;
 
@@ -42,18 +50,20 @@ const detectTamperingPrompt = ai.definePrompt({
     model: 'googleai/gemini-2.5-pro',
     prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Your goal is to provide a clear and helpful analysis for a user. Analyze the provided document image with extreme scrutiny to detect any signs of tampering.
 
-Your analysis must be thorough. Look for the following signs of manipulation:
-- **Font & Text Inconsistencies**: Look for subtle differences in font type, size, weight, kerning, or baseline alignment. Check for text that looks "off" compared to the rest of the document.
+Your analysis must be thorough. Look for the following signs of manipulation and categorize your findings accordingly:
+- **Font & Text**: Look for subtle differences in font type, size, weight, kerning, or baseline alignment. Check for text that looks "off" compared to the rest of the document.
 - **Digital Artifacts**: Examine the document at a pixel level. Look for signs of digital editing, such as compression artifacts (JPEG ghosting), pixelation, blurring, or cloning artifacts around text, signatures, or important fields.
 - **Structural Anomalies**: Check for misaligned text, lines, or columns. Look for unusual spacing between letters, words, or paragraphs that could indicate insertion or deletion of text.
-- **Ink & Signature Analysis**: If it appears to be a scanned physical document, look for differences in ink color, saturation, or pressure. Analyze signatures for signs of tracing, such as hesitation marks or unnatural strokes.
+- **Ink & Signature**: If it appears to be a scanned physical document, look for differences in ink color, saturation, or pressure. Analyze signatures for signs of tracing, such as hesitation marks or unnatural strokes.
 - **Overwriting & Alterations**: Identify any areas where text or numbers might have been written over, erased, or otherwise altered.
+- **Other**: For any findings that do not fit into the above categories.
 
 Based on your comprehensive forensic analysis, provide a structured JSON response.
 - Set 'isTampered' to true if you find credible evidence of tampering.
 - Provide an 'overallConfidence' level for your assessment (Low, Medium, High, Very High).
 - Write a 'summary' of your professional conclusion in a way that is easy for a non-expert to understand.
-- Detail each specific observation in the 'findings' array. For each finding, include a description, your confidence level, and if possible, the specific pixel region of the document where the tampering was detected.
+- Detail each specific observation in the 'findings' array.
+- Create a summary for 'analysisChartData' by counting the number of findings in each category. Provide a visually distinct hex color for each category.
 
 Document to analyze:
 {{media url=documentDataUri}}

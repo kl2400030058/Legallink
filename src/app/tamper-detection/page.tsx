@@ -1,16 +1,17 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldAlert, Upload, AlertTriangle, BadgeCheck } from 'lucide-react';
+import { ShieldAlert, Upload, AlertTriangle, BadgeCheck, PieChart as PieChartIcon, BarChart3 } from 'lucide-react';
 import { detectTampering, DetectTamperingOutput } from '@/ai/flows/detect-tampering-flow';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent, PieChart, Pie, Cell } from '@/components/ui/chart';
 
 function TamperDetectionPage() {
     const [file, setFile] = useState<File | null>(null);
@@ -18,6 +19,8 @@ function TamperDetectionPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [result, setResult] = useState<DetectTamperingOutput | null>(null);
     const { toast } = useToast();
+    const imageRef = useRef<HTMLImageElement>(null);
+    const [imageSize, setImageSize] = useState({width: 0, height: 0});
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = event.target.files?.[0];
@@ -25,7 +28,6 @@ function TamperDetectionPage() {
             setFile(selectedFile);
             setResult(null);
             
-            // Only generate a preview if the file is an image.
             if (selectedFile.type.startsWith('image/')) {
                  const reader = new FileReader();
                 reader.onloadend = () => {
@@ -33,7 +35,6 @@ function TamperDetectionPage() {
                 };
                 reader.readAsDataURL(selectedFile);
             } else {
-                // Clear preview for non-image files like PDFs.
                 setFilePreview(null);
             }
         }
@@ -76,23 +77,62 @@ function TamperDetectionPage() {
         }
     }
 
+    const chartConfig = result?.analysisChartData.reduce((acc, item) => {
+        acc[item.category as keyof typeof acc] = {
+            label: item.category,
+            color: item.fill,
+        };
+        return acc;
+    }, {} as ChartConfig);
+
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><ShieldAlert /> Document Tampering Detection</CardTitle>
-                    <CardDescription>Upload a document (e.g., JPEG, PNG, PDF, ZIP) to check for signs of digital alteration or tampering.</CardDescription>
+                    <CardDescription>Upload a document image (JPEG, PNG) to check for signs of digital alteration or tampering.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex items-center space-x-4">
-                        <Input type="file" onChange={handleFileChange} accept="image/*,application/pdf,application/zip" className="flex-1" />
+                        <Input type="file" onChange={handleFileChange} accept="image/jpeg,image/png,image/webp" className="flex-1" />
                         <Button onClick={handleAnalyze} disabled={!file || isLoading}>
                             {isLoading ? 'Analyzing...' : 'Analyze Document'}
                         </Button>
                     </div>
-                     {filePreview && !result && (
-                        <div className="relative w-full h-96 border rounded-md overflow-hidden">
-                           <Image src={filePreview} alt="File Preview" layout="fill" objectFit="contain" />
+                    {(filePreview || (result && filePreview)) && (
+                        <div className="relative w-full border rounded-md overflow-hidden">
+                            <Image 
+                                ref={imageRef}
+                                src={filePreview!} 
+                                alt="File Preview" 
+                                width={0}
+                                height={0}
+                                sizes="100vw"
+                                style={{ width: '100%', height: 'auto' }}
+                                onLoad={(e) => {
+                                    const img = e.target as HTMLImageElement;
+                                    setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
+                                }}
+                            />
+                             {result?.isTampered && result.findings.map((finding, index) => {
+                                if (!finding.region || !imageRef.current) return null;
+                                const scaleX = imageRef.current.clientWidth / imageSize.width;
+                                const scaleY = imageRef.current.clientHeight / imageSize.height;
+
+                                return (
+                                    <div
+                                        key={index}
+                                        className="absolute border-2 border-red-500 bg-red-500/20"
+                                        style={{
+                                            left: `${finding.region.x * scaleX}px`,
+                                            top: `${finding.region.y * scaleY}px`,
+                                            width: `${finding.region.width * scaleX}px`,
+                                            height: `${finding.region.height * scaleY}px`,
+                                        }}
+                                        title={`${finding.category}: ${finding.finding}`}
+                                    />
+                                );
+                             })}
                         </div>
                     )}
                 </CardContent>
@@ -128,7 +168,7 @@ function TamperDetectionPage() {
                             </Badge>
                         </div>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-6">
                          <div className="flex items-center gap-2 mb-4">
                             <span className="font-semibold">Overall Confidence:</span>
                              <div className="flex items-center gap-1">
@@ -137,17 +177,42 @@ function TamperDetectionPage() {
                             </div>
                         </div>
 
-                        <h4 className="font-semibold mb-2">Detailed Findings:</h4>
-                        <div className="space-y-2">
-                            {result.findings.length > 0 ? (
-                                result.findings.map((finding, index) => (
-                                    <div key={index} className="p-3 bg-muted rounded-md text-sm">
-                                        <p>{finding.finding}</p>
-                                        <p className="text-xs text-muted-foreground mt-1">Confidence: {finding.confidence}</p>
-                                    </div>
-                                ))
-                            ) : (
-                                <p className="text-sm text-muted-foreground">No specific issues were flagged by the AI.</p>
+                        <div className="grid md:grid-cols-2 gap-6">
+                             <div>
+                                <h4 className="font-semibold mb-2">Detailed Findings:</h4>
+                                <div className="space-y-2">
+                                    {result.findings.length > 0 ? (
+                                        result.findings.map((finding, index) => (
+                                            <div key={index} className="p-3 bg-muted rounded-md text-sm">
+                                                <p className='font-semibold'>{finding.category}</p>
+                                                <p>{finding.finding}</p>
+                                                <p className="text-xs text-muted-foreground mt-1">Confidence: {finding.confidence}</p>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">No specific issues were flagged by the AI.</p>
+                                    )}
+                                </div>
+                             </div>
+                              {result.analysisChartData && result.analysisChartData.length > 0 && chartConfig && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2 text-lg"><PieChartIcon /> Findings Breakdown</CardTitle>
+                                        <CardDescription>Distribution of tampering finding categories.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <ChartContainer config={chartConfig} className='h-[250px] w-full'>
+                                            <PieChart>
+                                                <ChartTooltip content={<ChartTooltipContent nameKey="count" hideLabel />} />
+                                                <Pie data={result.analysisChartData} dataKey="count" nameKey="category" innerRadius={60}>
+                                                    {result.analysisChartData.map((entry) => (
+                                                        <Cell key={entry.category} fill={entry.fill} />
+                                                    ))}
+                                                </Pie>
+                                            </PieChart>
+                                        </ChartContainer>
+                                    </CardContent>
+                                </Card>
                             )}
                         </div>
                     </CardContent>

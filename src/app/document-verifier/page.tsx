@@ -2,15 +2,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Lightbulb, AlertTriangle, BadgeCheck, Wand2, FileCheck2, Upload, Trash2, Paperclip } from 'lucide-react';
+import { Lightbulb, AlertTriangle, BadgeCheck, Wand2, FileCheck2, Upload, Trash2, Paperclip, BarChart3, TrendingUp, NotebookPen } from 'lucide-react';
 import { verifyDocument, DocumentVerifierOutput, DocumentVerifierInput } from '@/ai/flows/document-verifier-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import { BarChart, ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { Bar } from 'recharts';
 
 function DocumentVerifierPage() {
     const [ideaDescription, setIdeaDescription] = useState('');
@@ -81,12 +83,19 @@ function DocumentVerifierPage() {
         }
     }
 
+    const chartConfig = {
+        score: {
+          label: "Score",
+          color: "hsl(var(--chart-1))",
+        },
+      } satisfies ChartConfig
+
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><FileCheck2 /> Document Verifier</CardTitle>
-                    <CardDescription>Enter a description of your idea, or upload a document (Word, PDF, PPT, ZIP) to check for its uniqueness and patentability.</CardDescription>
+                    <CardDescription>Enter a description of your idea, or upload a document (Word, PDF, TXT) to check for its uniqueness and patentability against existing patents.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Textarea 
@@ -102,7 +111,7 @@ function DocumentVerifierPage() {
                             id="document-upload"
                             type="file" 
                             onChange={handleFileChange} 
-                            accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,application/pdf,.ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,.zip,application/zip"
+                            accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,application/pdf,.txt,text/plain"
                             className="flex-1" />
                          {file && (
                             <div className="text-sm text-muted-foreground flex items-center justify-between p-2 bg-muted rounded-md"><span className='flex items-center gap-1'><Paperclip className="w-4 h-4"/>{file.name}</span> <Button variant="ghost" size="icon" onClick={removeFile}><Trash2 className="w-4 h-4" /></Button></div>
@@ -147,7 +156,7 @@ function DocumentVerifierPage() {
                             </Badge>
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-6">
                          <div className="flex items-center gap-2 mb-4">
                             <span className="font-semibold">Overall Confidence:</span>
                              <div className="flex items-center gap-1">
@@ -157,12 +166,32 @@ function DocumentVerifierPage() {
                         </div>
 
                         <div>
-                            <h4 className="font-semibold mb-2">Summary of Analysis:</h4>
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><NotebookPen /> Summary of Analysis:</h4>
                             <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{result.summary}</p>
                         </div>
                         
+                         {result.patentabilityAnalysis && result.patentabilityAnalysis.length > 0 && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className='flex items-center gap-2 text-lg'><BarChart3 /> Patentability Score</CardTitle>
+                                    <CardDescription>A breakdown of key patentability criteria.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <ChartContainer config={chartConfig} className='h-[250px] w-full'>
+                                        <BarChart accessibilityLayer data={result.patentabilityAnalysis}>
+                                             <ChartTooltip
+                                                cursor={false}
+                                                content={<ChartTooltipContent hideLabel />}
+                                                />
+                                            <Bar dataKey="score" fill="var(--color-score)" radius={8} />
+                                        </BarChart>
+                                    </ChartContainer>
+                                </CardContent>
+                            </Card>
+                        )}
+                        
                         <div>
-                            <h4 className="font-semibold mb-2">AI Suggestions & Keynotes:</h4>
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb /> AI Suggestions & Keynotes:</h4>
                             <ul className="space-y-2 list-disc list-inside">
                                 {result.suggestions.length > 0 ? (
                                     result.suggestions.map((suggestion, index) => (
