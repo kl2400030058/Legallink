@@ -39,7 +39,7 @@ export default function AboutPage() {
                         alt="Team working on legal tech"
                         layout="fill"
                         objectFit="cover"
-                        data-ai-hint="team legal"
+                        data-ai-hint="legal tech"
                     />
                 </div>
             </div>
