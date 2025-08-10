@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Send, User, Bot, X, Gavel, Mic, MicOff } from 'lucide-react';
+import { Send, User, Bot, X, Gavel, Mic, MicOff, Move } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,11 @@ export function ChatWidget() {
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
 
+    // For dragging functionality
+    const [position, setPosition] = useState({ x: 16, y: 16 });
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStartPos = useRef({ x: 0, y: 0 });
+    const widgetRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (isOpen && scrollAreaRef.current) {
@@ -117,6 +122,43 @@ export function ChatWidget() {
         setIsListening(true);
     };
 
+    const onMouseDown = (e: React.MouseEvent) => {
+        setIsDragging(true);
+        dragStartPos.current = {
+            x: e.clientX - position.x,
+            y: e.clientY - position.y,
+        };
+        // Add a class to body to prevent text selection during drag
+        document.body.style.userSelect = 'none';
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+        if (!isDragging || !widgetRef.current) return;
+        const newX = e.clientX - dragStartPos.current.x;
+        const newY = e.clientY - dragStartPos.current.y;
+        setPosition({ x: newX, y: newY });
+    };
+
+    const onMouseUp = () => {
+        setIsDragging(false);
+        // Remove the style to allow text selection again
+        document.body.style.userSelect = '';
+    };
+
+    useEffect(() => {
+        if (isDragging) {
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+        } else {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+        }
+
+        return () => {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+        };
+    }, [isDragging]);
 
     return (
         <>
@@ -132,15 +174,27 @@ export function ChatWidget() {
                     <Gavel className="h-8 w-8 text-primary-foreground transition-transform duration-300 group-hover:scale-110" />
                 </Button>
             </div>
-            <div className={cn(
-                "fixed bottom-4 right-4 z-50 transition-all duration-300 ease-in-out",
-                isOpen ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"
+            <div
+                ref={widgetRef}
+                style={{
+                    bottom: `${position.y}px`,
+                    right: `${position.x}px`,
+                }}
+                className={cn(
+                    "fixed z-50 transition-all duration-300 ease-in-out",
+                    isOpen ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"
             )}>
                 <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl">
-                    <CardHeader className="flex flex-row items-center justify-between border-b">
-                        <div className="space-y-1">
-                            <CardTitle className="text-xl">AI Assistant</CardTitle>
-                            <CardDescription>Your legal research partner.</CardDescription>
+                    <CardHeader 
+                        onMouseDown={onMouseDown}
+                        className="flex flex-row items-center justify-between border-b cursor-grab active:cursor-grabbing"
+                    >
+                        <div className="flex items-center gap-2">
+                             <Move className="h-4 w-4 text-muted-foreground" />
+                             <div className="space-y-1">
+                                <CardTitle className="text-xl">AI Assistant</CardTitle>
+                                <CardDescription>Your legal research partner.</CardDescription>
+                            </div>
                         </div>
                          <Button variant="ghost" size="icon" className='h-8 w-8' onClick={() => setIsOpen(false)}>
                             <X className="h-5 w-5" />

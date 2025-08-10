@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { cn, getInitials } from '@/lib/utils';
-import { getUserData, updateUserData } from '@/services/user-service';
+import { getUserDataWithRetry, updateUserData } from '@/services/user-service';
 import { CalendarIcon, Camera } from 'lucide-react';
 import { format } from 'date-fns';
 import { auth } from '@/lib/firebase';
@@ -81,7 +81,7 @@ export function ProfileSettings() {
     const fetchUserData = async () => {
       setIsFetching(true);
       try {
-        const userData = await getUserData();
+        const userData = await getUserDataWithRetry();
         if (userData) {
           profileForm.reset({
             ...userData,
@@ -226,8 +226,7 @@ export function ProfileSettings() {
                         <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={profileForm.control} name="dob" render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                            <FormLabel>Date of birth</FormLabel>
+                        <FormItem className="flex flex-col"><FormLabel>Date of birth</FormLabel>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <FormControl>
@@ -286,7 +285,7 @@ export function ProfileSettings() {
         <CardHeader>
           <CardTitle>Change Password</CardTitle>
           <CardDescription>Update your account password. Choose a strong one!</CardDescription>
-        </CardHeader>
+        </Header>
         <CardContent>
           <Form {...passwordForm}>
             <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">

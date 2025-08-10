@@ -11,10 +11,11 @@ import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { getUserData } from '@/services/user-service';
+import { getUserDataWithRetry } from '@/services/user-service';
 import type { UserProfile } from '@/services/user-service';
 import { ChatWidget } from '@/components/chat-widget';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NetworkStatus } from '@/components/network-status';
 
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
-          const profile = await getUserData();
+          const profile = await getUserDataWithRetry();
           setUserProfile(profile);
         } catch (error) {
           console.error("Failed to fetch user data:", error);
@@ -74,6 +75,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-0")}>
         <AppHeader />
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
+          <NetworkStatus />
           {children}
         </main>
         <ChatWidget />
