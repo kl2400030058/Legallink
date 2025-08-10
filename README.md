@@ -11,6 +11,16 @@ Legal-Link AI is an intelligent, user-friendly platform designed to demystify le
 -   **Dual-Role Interface**: The application offers a tailored experience for both regular **Users** and verified **Lawyers**, with specialized dashboards and features for each role.
 -   **PDF Export**: Easily download generated legal notices as professionally formatted PDF documents for printing and sharing.
 
+## Future Vision
+
+Here are some of the exciting features planned for the future of Legal-Link AI:
+
+-   **🛠️ Integration with Indian Judiciary APIs**: For real-time case status tracking and updates.
+-   **📱 Mobile App (Android & iOS)**: With full functionality and an offline mode for access anywhere.
+-   **📊 Analytics Dashboard for Lawyers**: To track case progress, success rates, and other key metrics.
+-   **🗣️ AI Voice Legal Assistant**: A voice-first interface to serve users in rural areas and bridge literacy gaps.
+-   **🔗 Blockchain Legal Ledger**: For creating a tamper-proof, verifiable record of all legal documents and transactions.
+
 ## Technology Stack
 
 -   **Frontend**: Built with [Next.js](https://nextjs.org/) and [React](https://react.dev/) for a fast, modern, and server-rendered user experience.
