@@ -72,17 +72,17 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
       <button
         onClick={toggleSidebar}
         className={cn(
-          "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-transparent border-2 border-l-0 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+          "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-transparent border-2 border-l-0 border-primary text-primary rounded-r-lg transition-all duration-300 ease-in-out",
           "hover:drop-shadow-glow focus:drop-shadow-glow",
-          "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+          "focus:outline-none",
           "top-1/2 -translate-y-1/2",
            sidebarOpen ? "left-64" : "left-0"
         )}
       >
           {sidebarOpen ? (
-            <ChevronLeft className="h-6 w-6 text-primary stroke-[3] transition-all duration-300 group-hover/button:drop-shadow-glow" />
+            <ChevronLeft className="h-6 w-6 stroke-[3] transition-all duration-300 group-hover/button:drop-shadow-glow" />
           ) : (
-            <ChevronRight className="h-6 w-6 text-primary stroke-[3] transition-all duration-300 group-hover/button:drop-shadow-glow" />
+            <ChevronRight className="h-6 w-6 stroke-[3] transition-all duration-300 group-hover/button:drop-shadow-glow" />
           )}
       </button>
     </div>
