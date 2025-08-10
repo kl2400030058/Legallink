@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Send, User, Bot, MessageSquare, X } from 'lucide-react';
+import { Send, User, Bot, MessageSquare, X, Gavel } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -82,10 +82,10 @@ export function ChatWidget() {
             )}>
                  <Button
                     size="lg"
-                    className="rounded-full shadow-lg h-16 w-16"
+                    className="rounded-full shadow-lg h-16 w-16 group"
                     onClick={() => setIsOpen(true)}
                 >
-                    <MessageSquare className="h-8 w-8" />
+                    <Gavel className="h-8 w-8 text-primary-foreground transition-transform duration-300 group-hover:scale-110" />
                 </Button>
             </div>
             <div className={cn(
