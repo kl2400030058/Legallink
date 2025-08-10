@@ -16,7 +16,7 @@ const firebaseConfig = {
     "messagingSenderId": "438802646115"
 };
 
-// Initialize Firebase for SSR
+// Initialize Firebase for SSR and client side
 const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 const auth: Auth = getAuth(app);
@@ -26,16 +26,18 @@ const storage: FirebaseStorage = getStorage(app);
 // Initialize Firestore with settings only on the client
 if (typeof window !== 'undefined') {
   try {
+    // We are initializing on the client, so we can enable persistence.
     initializeFirestore(app, {
       experimentalForceLongPolling: true,
-      useFetchStreams: false,
     });
     enableIndexedDbPersistence(db);
   } catch (error: any) {
     if (error.code === 'failed-precondition') {
+      // This means persistence is already enabled in another tab.
       console.warn('Firestore persistence failed: multiple tabs open.');
-    } else if (error.code === 'unimplemented') {
-      console.warn('Firestore persistence not available in this browser.');
+    } else if (error.code !== 'already-exists') {
+        // We can ignore 'already-exists' as it means Firestore is already initialized.
+        console.error('Firestore initialization error:', error);
     }
   }
 
@@ -46,6 +48,7 @@ if (typeof window !== 'undefined') {
       connectFirestoreEmulator(db, 'localhost', 8080);
       connectStorageEmulator(storage, "localhost", 9199);
       (globalThis as any)._firebaseEmulatorsConnected = true;
+      console.log('Connected to Firebase Emulators');
     }
   }
 }

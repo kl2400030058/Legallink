@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export function AppHeader() {
         '/chat': 'AI Assistant',
         '/my-cases': 'My Cases Dashboard',
         '/server/dashboard': 'Server Dashboard',
-        '/tamper-detection': 'Tamper Detector',
+        '/tamper-detector': 'Tamper Detector',
         '/document-verifier': 'Document Verifier',
         '/contact-us': 'Contact Us',
         '/faq': 'Frequently Asked Questions',

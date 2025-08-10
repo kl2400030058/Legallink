@@ -27,7 +27,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // This listener will only be attached once on the client side
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       setLoading(true);
       if (authUser) {
@@ -52,6 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             setProfile(userProfile);
           } else {
             // Handle case where user exists in auth but not in firestore
+            // This might happen if the user was created but the firestore doc creation failed
             setProfile(null);
           }
           setLoading(false);
