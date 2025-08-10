@@ -28,6 +28,7 @@ export function AppHeader() {
 
 
   const handleSignOut = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       toast({

@@ -97,13 +97,13 @@ export function ProfileSettings() {
 
 
   const onProfileSubmit = async (data: z.infer<typeof profileFormSchema>) => {
-    if (!currentUser) return;
+    if (!currentUser || !auth || !db) return;
     setProfileLoading(true);
     try {
-      await updateUserData(auth, db, {
+      await updateUserData(db, {
           ...data,
           dob: data.dob?.toISOString()
-      });
+      }, currentUser.uid);
       if (currentUser?.displayName !== data.name) {
         await updateUserProfile(auth, { displayName: data.name });
         // Manually update local state as auth state listener might be slow
@@ -118,7 +118,7 @@ export function ProfileSettings() {
   };
   
   const onEmailSubmit = async (data: z.infer<typeof emailFormSchema>) => {
-    if (!currentUser) return;
+    if (!currentUser || !auth || !db) return;
     setEmailLoading(true);
     try {
       await updateUserEmail(auth, db, data.email);
@@ -133,6 +133,7 @@ export function ProfileSettings() {
   };
 
   const onPasswordSubmit = async (data: z.infer<typeof passwordFormSchema>) => {
+    if (!auth) return;
     setPasswordLoading(true);
     try {
       await updateUserPassword(auth, data.newPassword);
@@ -146,7 +147,7 @@ export function ProfileSettings() {
   };
   
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!currentUser) return;
+    if (!currentUser || !auth || !storage) return;
     const file = event.target.files?.[0];
     if (!file) return;
 

@@ -10,24 +10,32 @@ import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
-import { FullScreenLoader } from '@/components/full-screen-loader';
 
 interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   role: 'user' | 'lawyer' | 'server' | null;
   loading: boolean;
-  auth: Auth;
-  db: Firestore;
-  storage: FirebaseStorage;
+  auth: Auth | null;
+  db: Firestore | null;
+  storage: FirebaseStorage | null;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType>({
+    user: null,
+    profile: null,
+    role: null,
+    loading: true,
+    auth: null,
+    db: null,
+    storage: null,
+});
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [firebaseReady, setFirebaseReady] = useState(false);
   
   const firebaseApp = useRef<FirebaseApp>();
   const authInstance = useRef<Auth>();
@@ -56,17 +64,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             console.log('Connected to Firebase Emulators');
         }
     }
-    
+    setFirebaseReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!firebaseReady) return;
+
+    const auth = authInstance.current!;
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       setUser(authUser);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firebaseReady]);
 
   useEffect(() => {
-    if (!user) {
+    if (!firebaseReady || !user) {
       setProfile(null);
       return;
     }
@@ -98,7 +112,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribeSnapshot();
-  }, [user]);
+  }, [user, firebaseReady]);
 
 
   const value: AuthContextType = {
@@ -106,9 +120,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profile,
     role: profile?.role || null,
     loading,
-    auth: authInstance.current!,
-    db: dbInstance.current!,
-    storage: storageInstance.current!,
+    auth: authInstance.current || null,
+    db: dbInstance.current || null,
+    storage: storageInstance.current || null,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

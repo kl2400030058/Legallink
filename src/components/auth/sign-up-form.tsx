@@ -62,7 +62,12 @@ export function SignUpForm() {
   const selectedRole = form.watch("role");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true)
+    setIsLoading(true);
+    if (!auth || !db) {
+        toast({title: 'Error', description: 'Firebase not initialized.', variant: 'destructive'});
+        setIsLoading(false);
+        return;
+    }
     try {
       await createUser(auth, db, values)
       toast({

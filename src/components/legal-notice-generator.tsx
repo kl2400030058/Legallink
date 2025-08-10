@@ -28,6 +28,12 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
         setLegalNotice("");
         setSuggestions("");
 
+        if (!auth || !storage) {
+          toast({title: 'Error', description: 'Firebase not initialized.', variant: 'destructive'});
+          setIsLoading(false);
+          return;
+        }
+
         try {
           let uploadedFileUrls: string[] = [];
           if (files.length > 0) {

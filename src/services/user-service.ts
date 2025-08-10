@@ -27,12 +27,8 @@ export interface GuarantorProfile {
     passportPhotoUrl?: string;
 }
 
-export async function updateUserData(auth: Auth, db: Firestore, data: Partial<UserProfile>) {
-    const user = auth.currentUser;
-    if (!user) {
-        throw new Error('No user is signed in.');
-    }
-    const userDocRef = doc(db, 'users', user.uid);
+export async function updateUserData(db: Firestore, data: Partial<UserProfile>, uid: string) {
+    const userDocRef = doc(db, 'users', uid);
     await setDoc(userDocRef, data, { merge: true });
 }
 
@@ -53,6 +49,6 @@ export async function saveGuarantorData(auth: Auth, db: Firestore, storage: Fire
         passportPhotoUrl: passportPhotoUrl
     };
 
-    await updateUserData(auth, db, { guarantor: guarantorData });
+    await updateUserData(db, { guarantor: guarantorData }, user.uid);
     return guarantorData;
 }

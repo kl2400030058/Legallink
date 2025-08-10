@@ -79,6 +79,11 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
+    if (!auth || !db) {
+        toast({title: 'Error', description: 'Firebase not initialized.', variant: 'destructive'});
+        setIsLoading(false);
+        return;
+    }
     try {
       const user = await signInUser(auth, db, { ...values, role })
       toast({
@@ -103,6 +108,11 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
+    if (!auth || !db) {
+        toast({title: 'Error', description: 'Firebase not initialized.', variant: 'destructive'});
+        setIsGoogleLoading(false);
+        return;
+    }
     try {
       const user = await signInWithGoogle(auth, db, role);
       if (user) {
