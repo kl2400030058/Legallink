@@ -84,3 +84,12 @@
     overflow-x: hidden;
   }
 }
+
+@layer components {
+    .rdp-dropdown_year {
+        @apply absolute inset-0 w-full appearance-none opacity-0;
+    }
+    .rdp-dropdown_month {
+        @apply absolute inset-0 w-full appearance-none opacity-0;
+    }
+}
