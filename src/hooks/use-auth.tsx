@@ -3,10 +3,8 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData } from 'firebase/firestore';
+import { doc, onSnapshot, DocumentData, getDoc } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
-
-// Firebase imports
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
 import { getFirestore, initializeFirestore, enableIndexedDbPersistence, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
@@ -35,77 +33,81 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const dbInstance = useRef<Firestore>();
   const storageInstance = useRef<FirebaseStorage>();
 
-  useEffect(() => {
-    if (!firebaseApp.current) {
-      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const storage = getStorage(app);
+  if (!firebaseApp.current) {
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
 
-      firebaseApp.current = app;
-      authInstance.current = auth;
-      dbInstance.current = db;
-      storageInstance.current = storage;
+    firebaseApp.current = app;
+    authInstance.current = auth;
+    dbInstance.current = db;
+    storageInstance.current = storage;
 
-      if (process.env.NODE_ENV === 'development') {
-          if (!(globalThis as any)._firebaseEmulatorsConnected) {
-              connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-              connectFirestoreEmulator(db, 'localhost', 8080);
-              connectStorageEmulator(storage, "localhost", 9199);
-              (globalThis as any)._firebaseEmulatorsConnected = true;
-              console.log('Connected to Firebase Emulators');
-          }
-      }
-      try {
-        enableIndexedDbPersistence(db);
-      } catch (error: any) {
-        if (error.code == 'failed-precondition') {
-            console.warn('Firestore persistence failed: multiple tabs open.');
-        } else if (error.code == 'unimplemented') {
-            console.warn('Firestore persistence not available in this environment.');
+    if (process.env.NODE_ENV === 'development') {
+        if (!(globalThis as any)._firebaseEmulatorsConnected) {
+            connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+            connectFirestoreEmulator(db, 'localhost', 8080);
+            connectStorageEmulator(storage, "localhost", 9199);
+            (globalThis as any)._firebaseEmulatorsConnected = true;
+            console.log('Connected to Firebase Emulators');
         }
+    }
+    try {
+      enableIndexedDbPersistence(db);
+    } catch (error: any) {
+      if (error.code == 'failed-precondition') {
+          console.warn('Firestore persistence failed: multiple tabs open.');
+      } else if (error.code == 'unimplemented') {
+          console.warn('Firestore persistence not available in this environment.');
       }
     }
-    
-    const unsubscribe = onAuthStateChanged(authInstance.current!, (authUser) => {
-      if (authUser) {
-        setUser(authUser);
-        const userDocRef = doc(dbInstance.current!, 'users', authUser.uid);
-        const unsubscribeSnapshot = onSnapshot(userDocRef, (docSnapshot) => {
-          if (docSnapshot.exists()) {
-            const data = docSnapshot.data() as DocumentData;
-            const userProfile: UserProfile = {
-              uid: authUser.uid,
-              name: data.name || authUser.displayName,
-              email: data.email || authUser.email,
-              photoURL: authUser.photoURL,
-              role: data.role || 'user',
-              phone: data.phone,
-              dob: data.dob,
-              address: data.address,
-              secondAddress: data.secondAddress,
-              barCouncilId: data.barCouncilId,
-              guarantor: data.guarantor,
-            };
-            setProfile(userProfile);
-          } else {
-            setProfile(null);
-          }
-          setLoading(false);
-        }, (error) => {
-            console.error("Error fetching user profile:", error);
-            setLoading(false);
-        });
-        return () => unsubscribeSnapshot();
-      } else {
-        setUser(null);
-        setProfile(null);
-        setLoading(false);
-      }
+  }
+  
+  useEffect(() => {
+    const auth = authInstance.current!;
+    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+      setUser(authUser);
+      setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setProfile(null);
+      return;
+    }
+    
+    const db = dbInstance.current!;
+    const userDocRef = doc(db, 'users', user.uid);
+    const unsubscribeSnapshot = onSnapshot(userDocRef, (docSnapshot) => {
+      if (docSnapshot.exists()) {
+        const data = docSnapshot.data() as DocumentData;
+        const userProfile: UserProfile = {
+          uid: user.uid,
+          name: data.name || user.displayName,
+          email: data.email || user.email,
+          photoURL: user.photoURL,
+          role: data.role || 'user',
+          phone: data.phone,
+          dob: data.dob,
+          address: data.address,
+          secondAddress: data.secondAddress,
+          barCouncilId: data.barCouncilId,
+          guarantor: data.guarantor,
+        };
+        setProfile(userProfile);
+      } else {
+        setProfile(null);
+      }
+    }, (error) => {
+        console.error("Error fetching user profile:", error);
+    });
+
+    return () => unsubscribeSnapshot();
+  }, [user]);
+
 
   const value = {
     user,
@@ -117,7 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     storage: storageInstance.current!,
   };
 
-  return <AuthContext.Provider value={value}>{!loading && children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{!loading ? children : <FullScreenLoader/>}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
@@ -127,3 +129,6 @@ export const useAuth = () => {
   }
   return context;
 };
+
+// This needs to be exported from a client component for the pages that need it.
+import { FullScreenLoader } from '@/components/full-screen-loader';
