@@ -54,7 +54,7 @@ export function AppHeader() {
         '/chat': 'AI Assistant',
         '/my-cases': 'My Cases Dashboard',
         '/server/dashboard': 'Server Dashboard',
-        '/tamper-detector': 'Tamper Detector',
+        '/tamper-detector': 'Document Tamper Detector',
         '/document-verifier': 'Document Verifier',
         '/contact-us': 'Contact Us',
         '/faq': 'Frequently Asked Questions',

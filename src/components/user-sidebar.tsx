@@ -59,8 +59,8 @@ export function UserSidebar() {
                 </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-            <Link href="/tamper-detection" className="w-full">
-                <SidebarMenuButton isActive={pathname === '/tamper-detection'}>
+            <Link href="/tamper-detector" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/tamper-detector'}>
                 <ShieldAlert />
                 <span>
                     Tamper Detector

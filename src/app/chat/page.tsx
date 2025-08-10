@@ -59,15 +59,15 @@ function ChatInterface() {
             let botContent = "Sorry, I couldn't process that. Please try again.";
 
             if (response && response.answer) {
-                 try {
-                    // THE FIX: Parse the JSON string from the AI's answer
+                // The response is a string that might be a JSON object string.
+                // We try to parse it. If it fails, we assume it's a plain text answer.
+                try {
                     const aiData = JSON.parse(response.answer);
-                    // Then, format it into a readable string for display
                     if (aiData.answer) {
                         botContent = aiData.answer;
                     }
                 } catch(e) {
-                    // If it's not a JSON string, just use it directly
+                    // If parsing fails, it's a plain string.
                     botContent = response.answer;
                 }
             }

@@ -17,7 +17,12 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase for SSR and client side
-const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+let app: FirebaseApp;
+if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+} else {
+    app = getApp();
+}
 
 const auth: Auth = getAuth(app);
 const db: Firestore = getFirestore(app);
