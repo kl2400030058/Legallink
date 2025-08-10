@@ -7,11 +7,9 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import caseLawData from '@/../case_law.json';
 import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
 import glossaryData from '@/../glossary.json';
-import discussionsData from '@/../discussions.json';
 
 
 // Helper function for simple text search
@@ -23,6 +21,9 @@ const simpleSearch = (data: any[], query: string, fields: string[]) => {
       if (typeof value === 'string') {
         return value.toLowerCase().includes(lowerCaseQuery);
       }
+       if (typeof value === 'number') {
+        return value.toString().toLowerCase().includes(lowerCaseQuery);
+      }
       if (Array.isArray(value)) {
         return value.some(v => typeof v === 'string' && v.toLowerCase().includes(lowerCaseQuery));
       }
@@ -30,19 +31,6 @@ const simpleSearch = (data: any[], query: string, fields: string[]) => {
     });
   });
 };
-
-export const findRelevantCaseLaw = ai.defineTool(
-  {
-    name: 'findRelevantCaseLaw',
-    description: 'Searches for relevant case law from a JSON database based on a query. Use this to find case details, summaries, outcomes, and citations.',
-    inputSchema: z.object({ query: z.string() }),
-    outputSchema: z.any(),
-  },
-  async ({ query }) => {
-    const results = simpleSearch(caseLawData, query, ['case_name', 'summary', 'outcome', 'relevant_sections', 'tags', 'parties', 'full_text']);
-    return results;
-  }
-);
 
 export const findRelevantIpcSections = ai.defineTool(
   {
@@ -78,18 +66,5 @@ export const findGlossaryTerm = ai.defineTool(
   },
   async ({ term }) => {
       return simpleSearch(glossaryData, term, ['term', 'definition']);
-  }
-);
-
-
-export const findCaseDiscussions = ai.defineTool(
-  {
-      name: 'findCaseDiscussions',
-      description: "Finds discussion threads and comments related to a specific case ID.",
-      inputSchema: z.object({ case_id: z.string() }),
-      outputSchema: z.any(),
-  },
-  async ({ case_id }) => {
-      return discussionsData.filter(d => d.case_id === case_id);
   }
 );

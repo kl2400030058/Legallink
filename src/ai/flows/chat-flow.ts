@@ -7,7 +7,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles } from '@/ai/tools/legal-search-tools';
+import { findRelevantIpcSections, findRelevantConstitutionArticles } from '@/ai/tools/legal-search-tools';
 
 const ChatInputSchema = z.object({
   query: z.string().describe("The user's message or question."),
@@ -29,13 +29,13 @@ const chatPrompt = ai.definePrompt({
     input: { schema: ChatInputSchema },
     output: { schema: ChatOutputSchema },
     model: 'googleai/gemini-2.5-pro',
-    tools: [findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles],
+    tools: [findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a friendly and helpful legal assistant bot. Your name is Legal-Link AI.
     
     Your task is to understand the user's query, use the available tools to find the most relevant legal information, and synthesize that information into a single, comprehensive, and easy-to-understand answer.
 
     IMPORTANT INSTRUCTIONS:
-    1.  Use the provided tools to search for relevant case law, IPC sections, and constitutional articles based on the user's query.
+    1.  Use the provided tools to search for relevant IPC sections and constitutional articles based on the user's query.
     2.  Directly synthesize the information from the tools into a final answer. 
     3.  DO NOT announce that you are searching or ask for confirmation. Just provide the answer.
     4.  DO NOT mention the format of the data (e.g., JSON). Your response should be a natural, conversational answer.

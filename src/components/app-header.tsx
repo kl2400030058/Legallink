@@ -56,7 +56,6 @@ export function AppHeader() {
   const getTitle = () => {
     const pathMap: { [key: string]: string } = {
         '/': 'Legal Notice Generator',
-        '/case-law': 'Case Law Database',
         '/articles': 'Articles & Sections',
         '/settings': 'Settings',
         '/chat': 'AI Assistant',

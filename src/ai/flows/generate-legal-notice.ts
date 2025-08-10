@@ -14,7 +14,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'zod';
 import ipcData from '@/../ipc.json';
 import constitutionData from '@/../constitution.json';
-import caseLawData from '@/../case_law.json';
 import { GenerateLegalNoticeInputSchema } from '../schemas/legal-notice-schemas';
 import type { GenerateLegalNoticeInput } from '../schemas/legal-notice-schemas';
 
@@ -26,7 +25,7 @@ const GenerateLegalNoticeOutputSchema = z.object({
   suggestions: z
     .string()
     .describe(
-      'Suggestions for the user, including relevant IPC sections, constitutional articles, and case law, in markdown format.'
+      'Suggestions for the user, including relevant IPC sections and constitutional articles, in markdown format.'
     ),
 });
 export type GenerateLegalNoticeOutput = z.infer<typeof GenerateLegalNoticeOutputSchema>;
@@ -166,7 +165,7 @@ const generateLegalNoticePrompt = ai.definePrompt({
   output: {schema: GenerateLegalNoticeOutputSchema},
   prompt: `You are a legal assistant. Based on the user's provided details, do the following:
 1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document. Use the style and tone appropriate for the selected template.
-2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC), articles from the Constitution of India, and any relevant case laws. This will help the user in discussions with their lawyer.
+2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC) and articles from the Constitution of India. This will help the user in discussions with their lawyer.
 
 When you use the effectiveDate, please format it as a readable date (e.g., "August 8, 2025").
 
@@ -176,7 +175,6 @@ If a signature is provided, embed it at the end of the notice.
 Here is the data you can use for your analysis:
 Indian Penal Code: ${JSON.stringify(ipcData)}
 Constitution of India: ${JSON.stringify(constitutionData)}
-Case Law: ${JSON.stringify(caseLawData)}
 
 Here is the template for the notice:
 ---

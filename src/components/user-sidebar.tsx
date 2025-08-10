@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, MessageSquare, LifeBuoy, Info } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, MessageSquare, LifeBuoy, Info, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -39,21 +39,21 @@ export function UserSidebar() {
             </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-            <Link href="/case-law" className="w-full">
-                <SidebarMenuButton isActive={pathname === '/case-law'}>
-                <Scale />
-                <span>
-                    Case Law Database
-                </span>
-                </SidebarMenuButton>
-            </Link>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
             <Link href="/articles" className="w-full">
                 <SidebarMenuButton isActive={pathname === '/articles'}>
                 <NotebookText />
                 <span>
                     Articles & Sections
+                </span>
+                </SidebarMenuButton>
+            </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+            <Link href="/tamper-detection" className="w-full">
+                <SidebarMenuButton isActive={pathname === '/tamper-detection'}>
+                <ShieldAlert />
+                <span>
+                    Tamper Detection
                 </span>
                 </SidebarMenuButton>
             </Link>

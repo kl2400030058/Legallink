@@ -9,25 +9,34 @@ import { AppHeader } from '@/components/app-header';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserData } from '@/services/user-service';
 import type { UserProfile } from '@/services/user-service';
 import { ChatWidget } from '@/components/chat-widget';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
   const pathname = usePathname();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        const profile = await getUserData();
-        setUserProfile(profile);
+        try {
+          const profile = await getUserData();
+          setUserProfile(profile);
+        } catch (error) {
+          console.error("Failed to fetch user data:", error);
+          setUserProfile({ name: user.displayName || 'User', role: 'user' });
+        }
       } else {
         setUserProfile(null);
       }
+      setLoading(false);
     });
     return () => unsubscribe();
   }, []);
@@ -38,8 +47,20 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   
   const authRoutes = ['/auth/sign-in', '/auth/sign-up'];
   if (authRoutes.includes(pathname)) {
+    return <main>{children}</main>;
+  }
+
+  if (loading) {
     return (
-        <main>{children}</main>
+      <div className="flex min-h-screen">
+        <Skeleton className="w-64 h-screen" />
+        <div className="flex-1 flex flex-col">
+          <Skeleton className="h-16 border-b" />
+          <div className="flex-1 p-6">
+            <Skeleton className="h-full w-full" />
+          </div>
+        </div>
+      </div>
     );
   }
 

@@ -12,7 +12,7 @@ import {
     ResearchArticlesOutput,
     ResearchArticlesOutputSchema
 } from "@/ai/schemas/article-research-schemas";
-import { findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles } from '@/ai/tools/legal-search-tools';
+import { findRelevantIpcSections, findRelevantConstitutionArticles } from '@/ai/tools/legal-search-tools';
 
 
 export async function researchArticles(input: ResearchArticlesInput): Promise<ResearchArticlesOutput> {
@@ -25,7 +25,7 @@ const researchArticlesPrompt = ai.definePrompt({
     input: { schema: ResearchArticlesInputSchema },
     output: { schema: ResearchArticlesOutputSchema },
     model: 'googleai/gemini-2.5-pro',
-    tools: [findRelevantCaseLaw, findRelevantIpcSections, findRelevantConstitutionArticles],
+    tools: [findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a legal research expert. Your task is to provide a detailed analysis of the legal article or section mentioned in the user's query.
 
 User Query: {{{query}}}
@@ -37,7 +37,7 @@ Instructions:
     a. A 'summary' of the law.
     b. An 'applicability' explanation, detailing how and when the law is used.
     c. A 'consequences' description, outlining the punishments, fines, or legal outcomes.
-4.  Use the 'findRelevantCaseLaw' tool to find landmark cases related to this specific article or section. Populate the 'relatedCases' field with the citations of these cases.
+4.  If there are related landmark cases, mention them.
 5.  Return the results as a JSON object matching the defined output schema. If no relevant laws are found, return an empty list inside the 'results' field.
 6.  Focus only on the most relevant article or section from the query. If the query is "Section 302", only analyze IPC Section 302.
 `,

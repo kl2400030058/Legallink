@@ -49,16 +49,6 @@ export function LawyerSidebar() {
             </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-            <Link href="/case-law" className="w-full">
-                <SidebarMenuButton isActive={pathname === '/case-law'}>
-                <Scale />
-                <span>
-                    Case Law Database
-                </span>
-                </SidebarMenuButton>
-            </Link>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
             <Link href="/articles" className="w-full">
                 <SidebarMenuButton isActive={pathname === '/articles'}>
                 <NotebookText />
