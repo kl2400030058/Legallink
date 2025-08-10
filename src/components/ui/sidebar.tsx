@@ -35,6 +35,7 @@ const Sidebar = React.forwardRef<
           "bg-sidebar text-sidebar-foreground flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out z-40 overflow-y-auto overflow-x-hidden",
           "h-screen sticky top-0",
           "w-full",
+          "border-r border-sidebar-border",
           className
         )}
         {...props}
