@@ -22,6 +22,7 @@ export function NetworkStatus() {
         toast({
             title: "You're back online!",
             description: "Your connection has been restored.",
+            variant: "default"
         });
     };
     const handleOffline = () => setIsOnline(false);
@@ -44,7 +45,7 @@ export function NetworkStatus() {
   return (
     <div
       className={cn(
-        'fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-md p-3 transition-all duration-500 ease-in-out',
+        'fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md p-3 transition-all duration-500 ease-in-out',
         isOnline ? '-translate-y-24 opacity-0' : 'translate-y-0 opacity-100'
       )}
     >
