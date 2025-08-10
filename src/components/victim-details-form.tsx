@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from './ui/form';
 import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema } from '@/ai/schemas/legal-notice-schemas';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
