@@ -151,8 +151,8 @@ function CaseLawSearch() {
                                                             <Image
                                                                 src={caseItem.image_url}
                                                                 alt={`Image for ${caseItem.case_name}`}
-                                                                layout="fill"
-                                                                objectFit="cover"
+                                                                fill
+                                                                style={{objectFit: "cover"}}
                                                                 className="transition-transform duration-300 hover:scale-105"
                                                                 data-ai-hint="landmark court"
                                                             />
