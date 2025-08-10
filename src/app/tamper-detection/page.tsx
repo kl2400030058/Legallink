@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent, PieChart, Pie, Cell } from '@/components/ui/chart';
 
-function TamperDetectionPage() {
+function TamperDetectorPage() {
     const [file, setFile] = useState<File | null>(null);
     const [filePreview, setFilePreview] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -89,7 +89,7 @@ function TamperDetectionPage() {
         <div className="max-w-4xl mx-auto space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><ShieldAlert /> Document Tampering Detection</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><ShieldAlert /> Document Tamper Detector</CardTitle>
                     <CardDescription>Upload a document image (JPEG, PNG) to check for signs of digital alteration or tampering.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -223,4 +223,4 @@ function TamperDetectionPage() {
     );
 }
 
-export default TamperDetectionPage;
+export default TamperDetectorPage;
