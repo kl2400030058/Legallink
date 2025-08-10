@@ -56,6 +56,7 @@ export function AppHeader() {
         '/server/dashboard': 'Server Dashboard',
         '/tamper-detector': 'Document Tamper Detector',
         '/document-verifier': 'Document Verifier',
+        '/case-strategy': 'Case Strategy Prototyper',
         '/contact-us': 'Contact Us',
         '/faq': 'Frequently Asked Questions',
         '/terms-and-conditions': 'Terms & Conditions',

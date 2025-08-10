@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info, FileCheck2, Building } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info, FileCheck2, Building, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -57,6 +57,16 @@ export function LawyerSidebar() {
                 </span>
                 </SidebarMenuButton>
             </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <Link href="/case-strategy" className="w-full">
+                    <SidebarMenuButton isActive={pathname === '/case-strategy'}>
+                    <GraduationCap />
+                    <span>
+                        Case Strategy Prototyper
+                    </span>
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <Link href="/document-verifier" className="w-full">
