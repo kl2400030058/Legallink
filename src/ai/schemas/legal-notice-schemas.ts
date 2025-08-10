@@ -29,6 +29,7 @@ export const GenerateLegalNoticeInputSchema = z.object({
   fileUrls: z.array(z.string()).optional().describe('An optional list of URLs to supporting documents.'),
   proofPhotoUrl: z.string().optional().describe('A URL to the uploaded proof photo.'),
   proofPhotoGeo: z.string().optional().describe('The geolocation data (lat, long) for the proof photo.'),
+  signatureDataUrl: z.string().optional().describe("A data URL of the user's signature image."),
 });
 
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;

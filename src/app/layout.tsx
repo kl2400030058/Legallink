@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { getUserData } from '@/services/user-service';
 import type { UserProfile } from '@/services/user-service';
+import { ChatWidget } from '@/components/chat-widget';
 
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -54,6 +55,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="flex-grow overflow-y-auto p-4 md:p-6">
           {children}
         </main>
+        <ChatWidget />
       </div>
     </div>
   );
@@ -72,6 +74,14 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+         <link
+          href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+         <link
+          href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400&display=swap"
           rel="stylesheet"
         />
       </head>

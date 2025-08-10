@@ -57,9 +57,15 @@ Under instruction and on behalf of my client, **{{guarantorName}}**, I hereby se
 
 This notice is dispatched via {{deliveryRequirements}}.
 
+{{#if signatureDataUrl}}
+<br>
+<img src="{{signatureDataUrl}}" alt="Signature" style="width: 150px; height: auto;" />
+**{{guarantorName}}**
+{{else}}
 Sincerely,
 A Legal Professional
 (On behalf of {{guarantorName}})
+{{/if}}
 `,
     'final-warning': `
 **FINAL LEGAL NOTICE - URGENT**
@@ -86,8 +92,14 @@ Your deadline for full and complete compliance is **{{responseDeadline}}**.
 
 This is your final opportunity to resolve this matter amicably.
 
+{{#if signatureDataUrl}}
+<br>
+<img src="{{signatureDataUrl}}" alt="Signature" style="width: 150px; height: auto;" />
+**Counsel for {{guarantorName}}**
+{{else}}
 Issued By:
 Counsel for {{guarantorName}}
+{{/if}}
 `,
     'data-driven-notice': `
 **DETAILED LEGAL NOTICE**
@@ -136,8 +148,14 @@ None.
 None.
 {{/if}}
 
+{{#if signatureDataUrl}}
+<br>
+<img src="{{signatureDataUrl}}" alt="Signature" style="width: 150px; height: auto;" />
+**Legal Counsel for {{guarantorName}}**
+{{else}}
 Sincerely,
 Legal Counsel for {{guarantorName}}
+{{/if}}
 `
 };
 
@@ -153,6 +171,7 @@ const generateLegalNoticePrompt = ai.definePrompt({
 When you use the effectiveDate, please format it as a readable date (e.g., "August 8, 2025").
 
 If the user provides supporting documents, analyze them to get more context about the case. If a proof photo is provided, explicitly mention in the notice that there is geotagged photographic evidence.
+If a signature is provided, embed it at the end of the notice.
 
 Here is the data you can use for your analysis:
 Indian Penal Code: ${JSON.stringify(ipcData)}
@@ -181,6 +200,7 @@ Here are the details for the legal notice:
 - Additional Provisions: {{{additionalProvisions}}}
 - Guarantor Name: {{{guarantorName}}}
 - Guarantor Aadhaar Number: {{{guarantorAadhaarNumber}}}
+- Signature Data: {{{signatureDataUrl}}}
 
 {{#if fileUrls}}
 Supporting Documents:

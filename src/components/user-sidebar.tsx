@@ -7,16 +7,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, MessageSquare } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, MessageSquare, LifeBuoy, Info } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 
 export function UserSidebar() {
   const pathname = usePathname();
 
   return (
-    <SidebarContent>
-        <SidebarMenu>
+    <SidebarContent className='flex flex-col'>
+        <SidebarMenu className='flex-1'>
             <SidebarMenuItem>
             <Link href="/" className="w-full">
                 <SidebarMenuButton isActive={pathname === '/'}>
@@ -32,7 +33,7 @@ export function UserSidebar() {
                 <SidebarMenuButton isActive={pathname === '/chat'}>
                 <MessageSquare />
                 <span>
-                    Chat
+                    AI Assistant
                 </span>
                 </SidebarMenuButton>
             </Link>
@@ -57,6 +58,41 @@ export function UserSidebar() {
                 </SidebarMenuButton>
             </Link>
             </SidebarMenuItem>
+        </SidebarMenu>
+        <SidebarMenu>
+             <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
+                <AccordionItem value="item-1" className='border-none'>
+                    <AccordionTrigger className='hover:no-underline text-muted-foreground/80 hover:text-foreground text-sm px-2'>
+                        <div className='flex items-center gap-2'>
+                            <Info className='h-5 w-5' /> Help & Legal
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent className='pt-1'>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <Link href="/contact-us" className='w-full'>
+                                    <SidebarMenuButton isActive={pathname === '/contact-us'} size={'sm'}>Contact Us</SidebarMenuButton>
+                                </Link>
+                            </SidebarMenuItem>
+                             <SidebarMenuItem>
+                                <Link href="/faq" className='w-full'>
+                                    <SidebarMenuButton isActive={pathname === '/faq'} size={'sm'}>FAQs</SidebarMenuButton>
+                                </Link>
+                            </SidebarMenuItem>
+                             <SidebarMenuItem>
+                                <Link href="/terms-and-conditions" className='w-full'>
+                                    <SidebarMenuButton isActive={pathname === '/terms-and-conditions'} size={'sm'}>Terms & Conditions</SidebarMenuButton>
+                                </Link>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <Link href="/trademarks" className='w-full'>
+                                    <SidebarMenuButton isActive={pathname === '/trademarks'} size={'sm'}>Trademarks</SidebarMenuButton>
+                                </Link>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
             <SidebarMenuItem>
             <Link href="/settings" className="w-full">
                 <SidebarMenuButton isActive={pathname === '/settings'}>

@@ -82,7 +82,7 @@ function ChatInterface() {
     return (
         <Card className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col">
             <CardHeader>
-                <CardTitle>Chat with Legal-Link AI</CardTitle>
+                <CardTitle className='font-headline'>AI Assistant</CardTitle>
                 <CardDescription>Ask any legal question, and our AI will assist you.</CardDescription>
             </CardHeader>
             <CardContent className="flex-1 overflow-hidden">
@@ -95,7 +95,7 @@ function ChatInterface() {
                                         <AvatarFallback><Bot /></AvatarFallback>
                                     </Avatar>
                                 )}
-                                <div className={`rounded-lg p-3 max-w-lg bg-muted`}>
+                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
                                      <ReactMarkdown className="prose dark:prose-invert prose-p:my-0 prose-headings:my-0 max-w-none">{message.content}</ReactMarkdown>
                                 </div>
                                  {message.role === 'user' && (

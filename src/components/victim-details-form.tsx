@@ -4,15 +4,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from './ui/form';
-import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema, ParseNoticeInput, ParseNoticeInputSchema, ParseNoticeOutput } from '@/ai/schemas/legal-notice-schemas';
+import { GenerateLegalNoticeInput, GenerateLegalNoticeInputSchema } from '@/ai/schemas/legal-notice-schemas';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin, TestTubeDiagonal, Mic, MicOff } from 'lucide-react';
+import { CalendarIcon, FileUp, Paperclip, ShieldCheck, Trash2, Wand2, MapPin, TestTubeDiagonal, Mic, MicOff, Signature } from 'lucide-react';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -25,6 +25,7 @@ import { enhanceText } from '@/ai/flows/enhance-text-flow';
 import { parseNoticeText } from '@/ai/flows/parse-notice-text-flow';
 import type { EnhanceTextInput } from '@/ai/flows/enhance-text-flow';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from './ui/dialog';
+import { SignaturePad } from './signature-pad';
 
 const noticeTemplates = [
     { id: 'standard-demand', name: 'Standard Demand Notice' },
@@ -33,7 +34,7 @@ const noticeTemplates = [
 ]
 
 interface LegalNoticeFormProps {
-    onSubmit: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File) => Promise<void>;
+    onSubmit: (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string) => Promise<void>;
     initialData?: Partial<GenerateLegalNoticeInput>;
 }
 
@@ -41,11 +42,13 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
     const [proofPhoto, setProofPhoto] = useState<File | null>(null);
+    const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
     const [geo, setGeo] = useState<{lat: number, long: number} | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isEnhancing, setIsEnhancing] = useState<string | null>(null);
     const [isParsing, setIsParsing] = useState(false);
     const [isParseDialogOpen, setIsParseDialogOpen] = useState(false);
+    const [isSignatureDialogOpen, setIsSignatureDialogOpen] = useState(false);
     const [caseText, setCaseText] = useState("");
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
@@ -198,7 +201,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
             if (geo) {
                 finalData.proofPhotoGeo = `${geo.lat}, ${geo.long}`;
             }
-            await onSubmit(finalData, files, guarantorPhoto || undefined, proofPhoto || undefined);
+            await onSubmit(finalData, files, guarantorPhoto || undefined, proofPhoto || undefined, signatureDataUrl || undefined);
         } catch (error: any) {
              toast({
                 title: "Error",
@@ -255,7 +258,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
       <CardHeader>
          <div className='flex justify-between items-start'>
             <div>
-                <CardTitle className="text-2xl font-bold">Legal Notice Details</CardTitle>
+                <CardTitle className="text-2xl font-bold font-headline">Legal Notice Details</CardTitle>
                 <CardDescription>
                 Fill out the guarantor and notice details below. All fields marked with * are required.
                 </CardDescription>
@@ -304,7 +307,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                 {/* Guarantor Section */}
                 <div className="space-y-6">
                     <div className="space-y-2">
-                         <h3 className="text-xl font-semibold flex items-center gap-2"><ShieldCheck /> Guarantor Details</h3>
+                         <h3 className="text-xl font-semibold flex items-center gap-2 font-headline"><ShieldCheck /> Guarantor Details</h3>
                          <p className="text-sm text-muted-foreground">Provide guarantor details for accountability.</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -364,7 +367,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                 {/* Legal Notice Section */}
                 <div className="space-y-6">
                      <div className="space-y-2">
-                         <h3 className="text-xl font-semibold">Legal Notice Information</h3>
+                         <h3 className="text-xl font-semibold font-headline">Legal Notice Information</h3>
                          <p className="text-sm text-muted-foreground">Fill out the form below to generate a legal notice based on your issue.</p>
                     </div>
 
@@ -489,21 +492,49 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                         </AccordionItem>
                     </Accordion>
                         
-                    <div className="md:col-span-2 space-y-4">
-                        <div>
-                            <Label>Proof Photo (with Geotag)</Label>
-                            <Input id="proof-photo" type="file" accept="image/*" onChange={handleProofPhotoChange} className="mt-2" />
-                            {proofPhoto && (
-                                <div className="text-sm text-muted-foreground flex items-center justify-between p-2 mt-2 bg-muted rounded-md">
-                                    <span className='flex items-center gap-2'><Paperclip className="w-4 h-4"/>{proofPhoto.name}</span> 
-                                    <div className='flex items-center gap-2'>
-                                        {geo && <span className='flex items-center gap-1 text-green-600'><MapPin className="w-4 h-4" />Geotagged</span>}
-                                        <Button variant="ghost" size="icon" onClick={removeProofPhoto}><Trash2 className="w-4 h-4" /></Button>
+                    <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                        <div className='space-y-4'>
+                            <div>
+                                <Label>Proof Photo (with Geotag)</Label>
+                                <Input id="proof-photo" type="file" accept="image/*" onChange={handleProofPhotoChange} className="mt-2" />
+                                {proofPhoto && (
+                                    <div className="text-sm text-muted-foreground flex items-center justify-between p-2 mt-2 bg-muted rounded-md">
+                                        <span className='flex items-center gap-2'><Paperclip className="w-4 h-4"/>{proofPhoto.name}</span> 
+                                        <div className='flex items-center gap-2'>
+                                            {geo && <span className='flex items-center gap-1 text-green-600'><MapPin className="w-4 h-4" />Geotagged</span>}
+                                            <Button variant="ghost" size="icon" onClick={removeProofPhoto}><Trash2 className="w-4 h-4" /></Button>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
+                            <div>
+                                <Label>Signature</Label>
+                                {signatureDataUrl ? (
+                                    <div className="mt-2 p-2 border rounded-md bg-muted flex justify-between items-center">
+                                        <span className='text-sm text-green-600'>Signature saved!</span>
+                                        <Button variant="outline" size="sm" onClick={() => setSignatureDataUrl(null)}>Remove</Button>
+                                    </div>
+                                ) : (
+                                     <Button type="button" variant="outline" className="w-full mt-2" onClick={() => setIsSignatureDialogOpen(true)}>
+                                        <Signature className="mr-2 h-4 w-4" />
+                                        Add Signature
+                                    </Button>
+                                )}
+                               <Dialog open={isSignatureDialogOpen} onOpenChange={setIsSignatureDialogOpen}>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Draw Your Signature</DialogTitle>
+                                        </DialogHeader>
+                                        <SignaturePad onSave={(data) => {
+                                            setSignatureDataUrl(data);
+                                            setIsSignatureDialogOpen(false);
+                                            toast({title: "Signature Saved", description: "Your signature will be added to the document."});
+                                        }} />
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
                         </div>
-                        <div>
+                         <div>
                             <Label htmlFor="evidence-docs">Other Supporting Documents</Label>
                             <div className="mt-2 flex items-center justify-center w-full">
                                 <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
@@ -517,7 +548,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                             {files.length > 0 && (
                                 <div className="mt-4 space-y-2">
                                     <h4 className="text-sm font-medium">Attached files:</h4>
-                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    <ul className="grid grid-cols-1 gap-2">
                                         {files.map((file, index) => (
                                         <li key={index} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
                                             <div className='flex items-center gap-2'>

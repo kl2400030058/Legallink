@@ -54,26 +54,27 @@ export function AppHeader() {
 
   const pathname = usePathname();
   const getTitle = () => {
-    switch (pathname) {
-      case '/':
-        return 'Legal Notice Generator';
-      case '/case-law':
-        return 'Case Law Database';
-      case '/articles':
-        return 'Articles & Sections';
-      case '/settings':
-        return 'Settings';
-      case '/chat':
-        return 'AI Legal Chat';
-      default:
-        return 'Legal-Link AI';
-    }
-  }
+    const pathMap: { [key: string]: string } = {
+        '/': 'Legal Notice Generator',
+        '/case-law': 'Case Law Database',
+        '/articles': 'Articles & Sections',
+        '/settings': 'Settings',
+        '/chat': 'AI Assistant',
+        '/my-cases': 'My Cases Dashboard',
+        '/server/dashboard': 'Server Dashboard',
+        '/tamper-detection': 'Tamper Detection',
+        '/contact-us': 'Contact Us',
+        '/faq': 'Frequently Asked Questions',
+        '/terms-and-conditions': 'Terms & Conditions',
+        '/trademarks': 'Trademarks',
+    };
+    return pathMap[pathname] || 'Legal-Link AI';
+}
 
   return (
     <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-2 relative">
-        <h1 className="text-2xl font-bold">{getTitle()}</h1>
+        <h1 className="text-2xl font-bold font-headline">{getTitle()}</h1>
       </div>
       <div className='flex items-center gap-2'>
         <ThemeToggle />
