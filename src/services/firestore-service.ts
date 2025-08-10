@@ -9,19 +9,24 @@ import * as path from 'path';
 let db: Firestore;
 
 if (!getApps().length) {
-  const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
-  if (fs.existsSync(serviceAccountPath)) {
-    const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
-    initializeApp({
-      credential: cert(serviceAccount),
-    });
-  } else {
-    // In App Hosting, default credentials will be used.
-    initializeApp();
+  try {
+    const serviceAccountPath = path.join(process.cwd(), 'serviceAccountKey.json');
+    if (fs.existsSync(serviceAccountPath)) {
+      const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+      initializeApp({
+        credential: cert(serviceAccount),
+      });
+    } else {
+      // In App Hosting, default credentials will be used.
+      initializeApp();
+    }
+     db = getFirestore();
+  } catch (e) {
+    console.error("Firebase Admin SDK initialization failed", e);
   }
+} else {
+    db = getFirestore();
 }
-
-db = getFirestore();
 
 
 interface CaseData {
@@ -38,23 +43,24 @@ interface CaseData {
 }
 
 export async function getCaseById(caseId: string): Promise<CaseData | null> {
-  if (db) {
+    if (!db) {
+        console.warn("Firestore is not available. Cannot get case by ID.");
+        return null;
+    }
+    
     try {
         const docRef = db.collection('case_law').doc(caseId);
         const snap = await docRef.get();
         
         if (snap.exists) {
             return snap.data() as CaseData;
+        } else {
+            return null;
         }
     } catch (error) {
-        console.warn("Could not connect to Firestore to get case by ID. Falling back to local JSON.", error);
+        console.error("Error fetching case from Firestore.", error);
+        return null;
     }
-  }
-
-  // Fallback to local JSON if not found in Firestore or if Firestore fails
-  const caseLawData = await import('@/../case_law.json');
-  const caseItem = caseLawData.default.find(c => c.case_id === caseId);
-  return caseItem || null;
 }
 
 
