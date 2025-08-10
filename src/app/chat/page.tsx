@@ -96,7 +96,7 @@ function ChatInterface() {
                                     </Avatar>
                                 )}
                                 <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                                    <ReactMarkdown className="prose dark:prose-invert prose-p:my-0 prose-headings:my-0 max-w-none">{message.content}</ReactMarkdown>
+                                     <ReactMarkdown className="prose dark:prose-invert prose-p:my-0 prose-headings:my-0 max-w-none">{message.content}</ReactMarkdown>
                                 </div>
                                  {message.role === 'user' && (
                                      <Avatar className="h-8 w-8">
