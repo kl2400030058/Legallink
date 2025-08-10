@@ -1,9 +1,9 @@
 
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getAuth, connectAuthEmulator } from "firebase/auth";
-import { getFirestore, enableIndexedDbPersistence, connectFirestoreEmulator } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
+import { getFirestore, enableIndexedDbPersistence, connectFirestoreEmulator, Firestore } from "firebase/firestore";
+import { getStorage, FirebaseStorage } from "firebase/storage";
 
 
 // Your web app's Firebase configuration
@@ -19,36 +19,39 @@ const firebaseConfig = {
   "messagingSenderId": "438802646115"
 };
 
-// Initialize Firebase
-const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+// Initialize Firebase for Singleton Pattern
+let app: FirebaseApp;
+let auth: Auth;
+let db: Firestore;
+let storage: FirebaseStorage;
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    storage = getStorage(app);
 
-// Connect to emulators in development
-if (process.env.NODE_ENV === 'development') {
-    // Check if emulators are already connected to prevent errors on hot reloads
-    if (!auth.emulatorConfig) {
+    if (process.env.NODE_ENV === 'development') {
+        // Connect to emulators
         connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+        connectFirestoreEmulator(db, 'localhost', 8080);
     }
-    // @ts-ignore
-    if (!db.toJSON().settings.host) {
-         connectFirestoreEmulator(db, 'localhost', 8080);
+
+    // Enable offline persistence
+    try {
+        enableIndexedDbPersistence(db);
+    } catch (err: any) {
+        if (err.code == 'failed-precondition') {
+            console.warn('Firestore persistence failed: multiple tabs open.');
+        } else if (err.code == 'unimplemented') {
+            console.warn('Firestore persistence not available in this browser.');
+        }
     }
+} else {
+    app = getApp();
+    auth = getAuth(app);
+    db = getFirestore(app);
+    storage = getStorage(app);
 }
 
-
-// Enable offline persistence
-try {
-    enableIndexedDbPersistence(db);
-} catch (err: any) {
-    if (err.code == 'failed-precondition') {
-        // Multiple tabs open, persistence can only be enabled in one tab at a time.
-        console.warn('Firestore persistence failed: multiple tabs open.');
-    } else if (err.code == 'unimplemented') {
-        // The current browser does not support all of the
-        // features required to enable persistence
-        console.warn('Firestore persistence not available in this browser.');
-    }
-}
+export { app, auth, db, storage };

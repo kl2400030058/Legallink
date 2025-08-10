@@ -81,7 +81,10 @@ export function ProfileSettings() {
     const unsubscribe = onUserProfileUpdate((profile) => {
         if (profile) {
             profileForm.reset({
-                ...profile,
+                name: profile.name || '',
+                phone: profile.phone || '',
+                address: profile.address || '',
+                secondAddress: profile.secondAddress || '',
                 dob: profile.dob ? new Date(profile.dob) : undefined,
             });
             emailForm.reset({ email: profile.email || '' });
