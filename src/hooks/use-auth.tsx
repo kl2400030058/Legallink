@@ -61,7 +61,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             connectFirestoreEmulator(db, 'localhost', 8080);
             connectStorageEmulator(storage, "localhost", 9199);
             (globalThis as any)._firebaseEmulatorsConnected = true;
-            console.log('Connected to Firebase Emulators');
         }
     }
     setFirebaseReady(true);
