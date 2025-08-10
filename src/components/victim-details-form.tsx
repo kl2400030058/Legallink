@@ -21,6 +21,8 @@ import { Separator } from './ui/separator';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { enhanceText } from '@/ai/flows/enhance-text-flow';
+import type { EnhanceTextInput } from '@/ai/flows/enhance-text-flow';
 
 const noticeTemplates = [
     { id: 'standard-demand', name: 'Standard Demand Notice' },
@@ -41,6 +43,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
     const [proofPhoto, setProofPhoto] = useState<File | null>(null);
     const [geo, setGeo] = useState<{lat: number, long: number} | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isEnhancing, setIsEnhancing] = useState<string | null>(null);
     const { toast } = useToast();
 
     const form = useForm<GenerateLegalNoticeInput>({
@@ -123,6 +126,25 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
 
     const removeSupportingFile = (index: number) => {
         setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+    };
+    
+    const handleEnhance = async (fieldName: keyof GenerateLegalNoticeInput, context: EnhanceTextInput['context']) => {
+        const currentValue = form.getValues(fieldName);
+        if (typeof currentValue !== 'string' || !currentValue.trim()) {
+            toast({ title: 'Cannot enhance empty text', description: 'Please write some text before enhancing.', variant: 'destructive' });
+            return;
+        }
+
+        setIsEnhancing(fieldName);
+        try {
+            const result = await enhanceText({ text: currentValue, context });
+            form.setValue(fieldName, result.enhancedText);
+            toast({ title: 'Text Enhanced', description: `The ${fieldName.replace(/([A-Z])/g, ' $1')} has been improved by AI.` });
+        } catch (error: any) {
+            toast({ title: 'Error Enhancing Text', description: error.message, variant: 'destructive' });
+        } finally {
+            setIsEnhancing(null);
+        }
     };
 
     const handleFormSubmit = async (data: GenerateLegalNoticeInput) => {
@@ -290,7 +312,9 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                                 <FormItem>
                                     <div className="flex justify-between items-center">
                                         <FormLabel>Legal Basis *</FormLabel>
-                                        <Button type="button" variant="ghost" size="sm" disabled><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</Button>
+                                        <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('legalBasis', 'legalBasis')} disabled={!!isEnhancing}>
+                                            {isEnhancing === 'legalBasis' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
+                                        </Button>
                                     </div>
                                     <FormControl><Textarea placeholder="e.g. The agreement signed on 2024-01-01, clause 5." {...field} /></FormControl>
                                     <FormMessage />
@@ -302,7 +326,9 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                                <FormItem>
                                     <div className="flex justify-between items-center">
                                         <FormLabel>Required Actions *</FormLabel>
-                                        <Button type="button" variant="ghost" size="sm" disabled><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</Button>
+                                        <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('requiredActions', 'requiredActions')} disabled={!!isEnhancing}>
+                                            {isEnhancing === 'requiredActions' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
+                                        </Button>
                                     </div>
                                     <FormControl><Textarea placeholder="e.g. Immediate payment of the outstanding amount of $5,000." {...field} /></FormControl>
                                     <FormMessage />
