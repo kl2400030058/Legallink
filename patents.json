@@ -1,0 +1,38 @@
+
+[
+    {
+        "id": "US20040123456A1",
+        "title": "Method for social networking",
+        "abstract": "A method for connecting users in an online social network. The method comprises: storing a plurality of user profiles in a database, wherein each user profile comprises a unique user identifier and one or more user-declared interests; receiving a search query from a first user; identifying a set of second users whose user profiles match the search query; and displaying the set of second users to the first user.",
+        "status": "Granted",
+        "filing_date": "2004-06-29"
+    },
+    {
+        "id": "US20100123789A1",
+        "title": "System for targeted advertising",
+        "abstract": "A system for delivering targeted advertisements to users of an online service. The system comprises: a server configured to store a plurality of user profiles and a plurality of advertisements; and a client device configured to display advertisements to a user. The server is further configured to: select an advertisement from the plurality of advertisements based on the user's profile; and transmit the selected advertisement to the client device for display to the user.",
+        "status": "Granted",
+        "filing_date": "2010-05-20"
+    },
+    {
+        "id": "US20220345678A1",
+        "title": "Drone delivery system",
+        "abstract": "A system for delivering packages using unmanned aerial vehicles (UAVs). The system comprises: a fleet of UAVs; a central control station configured to manage the fleet of UAVs; and a plurality of delivery stations. The central control station is further configured to: receive a delivery request; assign a UAV to the delivery request; and dispatch the UAV to the delivery station to pick up the package and deliver it to the destination.",
+        "status": "Pending",
+        "filing_date": "2022-10-27"
+    },
+    {
+        "id": "US20230987654A1",
+        "title": "AI-powered personalized learning platform",
+        "abstract": "A platform that uses artificial intelligence to create personalized learning plans for students. The platform comprises: a content library containing a plurality of educational resources; and a recommendation engine configured to recommend educational resources to students based on their individual learning needs. The platform is further configured to: track student progress; and adapt the learning plan based on student performance.",
+        "status": "Pending",
+        "filing_date": "2023-08-15"
+    },
+    {
+        "id": "US20080005784A1",
+        "title": "System and method for content filtering",
+        "abstract": "A system and method for filtering content on a network. A content filter receives a request for content from a user and determines whether the content is appropriate for the user based on a set of filtering rules. If the content is determined to be inappropriate, the content filter blocks the request and returns an error message to the user.",
+        "status": "Granted",
+        "filing_date": "2008-01-03"
+    }
+]

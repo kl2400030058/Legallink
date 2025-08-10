@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info } from 'lucide-react';
+import { Gavel, Scale, NotebookText, Settings, Briefcase, MessageSquare, ShieldAlert, LifeBuoy, Info, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -57,6 +57,16 @@ export function LawyerSidebar() {
                 </span>
                 </SidebarMenuButton>
             </Link>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <Link href="/patent-checker" className="w-full">
+                    <SidebarMenuButton isActive={pathname === '/patent-checker'}>
+                    <Lightbulb />
+                    <span>
+                        Patent Checker
+                    </span>
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
             <Link href="/tamper-detection" className="w-full">

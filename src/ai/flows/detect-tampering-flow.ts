@@ -39,22 +39,21 @@ const detectTamperingPrompt = ai.definePrompt({
     name: 'detectTamperingPrompt',
     input: { schema: DetectTamperingInputSchema },
     output: { schema: DetectTamperingOutputSchema },
-    prompt: `You are a forensic document analysis expert. Analyze the provided document image to detect any signs of tampering.
+    model: 'googleai/gemini-2.5-pro',
+    prompt: `You are a highly-skilled forensic document analysis expert with years of experience in detecting sophisticated forgeries and digital alterations. Analyze the provided document image with extreme scrutiny to detect any signs of tampering.
 
-Look for the following:
-- Inconsistent fonts or font sizes.
-- Misaligned text or lines.
-- Unusual spacing between letters or words.
-- Signs of digital editing, such as pixelation, blurring, or cloning artifacts around text or signatures.
-- Changes in document metadata if available.
-- Overwriting or alterations.
-- Differences in ink color or pressure.
+Your analysis must be thorough. Look for the following signs of manipulation:
+- **Font & Text Inconsistencies**: Look for subtle differences in font type, size, weight, kerning, or baseline alignment. Check for text that looks "off" compared to the rest of the document.
+- **Digital Artifacts**: Examine the document at a pixel level. Look for signs of digital editing, such as compression artifacts (JPEG ghosting), pixelation, blurring, or cloning artifacts around text, signatures, or important fields.
+- **Structural Anomalies**: Check for misaligned text, lines, or columns. Look for unusual spacing between letters, words, or paragraphs that could indicate insertion or deletion of text.
+- **Ink & Signature Analysis**: If it appears to be a scanned physical document, look for differences in ink color, saturation, or pressure. Analyze signatures for signs of tracing, such as hesitation marks or unnatural strokes.
+- **Overwriting & Alterations**: Identify any areas where text or numbers might have been written over, erased, or otherwise altered.
 
-Based on your analysis, provide a structured response in JSON format.
+Based on your comprehensive forensic analysis, provide a structured JSON response.
 - Set 'isTampered' to true if you find credible evidence of tampering.
-- Provide an 'overallConfidence' level for your assessment.
-- Write a 'summary' of your conclusions.
-- Detail each specific observation in the 'findings' array, including a description, confidence level, and the region if possible.
+- Provide an 'overallConfidence' level for your assessment (Low, Medium, High, Very High).
+- Write a 'summary' of your professional conclusion.
+- Detail each specific observation in the 'findings' array. For each finding, include a description, your confidence level, and the specific region of the document where the tampering was detected if possible.
 
 Document to analyze:
 {{media url=documentDataUri}}
