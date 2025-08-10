@@ -39,7 +39,7 @@ const mockHistory = [
 
 function CaseCard({ caseItem }: { caseItem: {id: string, title: string, client: string, status?: string, outcome?: string} }) {
     return (
-        <Card className="mb-2 bg-card/50 hover:bg-accent cursor-pointer border-l-4 border-transparent hover:border-primary transition-all duration-200">
+        <Card className="mb-2 bg-card/50 hover:bg-accent hover:text-accent-foreground cursor-pointer border-l-4 border-transparent hover:border-primary transition-all duration-200">
             <CardContent className="p-3">
                 <h4 className="font-semibold text-sm">{caseItem.title}</h4>
                 <p className="text-xs text-muted-foreground">Client: {caseItem.client}</p>
@@ -67,7 +67,7 @@ function MyCasesDashboard() {
                         {/* Kanban Columns */}
                         <div className="flex-shrink-0 w-[300px]">
                             <Card className="bg-background/50 h-full">
-                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderUp className="text-blue-500" /> In Queue ({mockCases.queue.length})</CardTitle></CardHeader>
+                                <CardHeader><CardTitle className="flex items-center gap-2"><FolderUp className="text-primary" /> In Queue ({mockCases.queue.length})</CardTitle></CardHeader>
                                 <CardContent className="h-full overflow-y-auto">{mockCases.queue.map(c => <CaseCard key={c.id} caseItem={c} />)}</CardContent>
                             </Card>
                         </div>
@@ -102,7 +102,7 @@ function MyCasesDashboard() {
                 <CardContent>
                     <ul className="space-y-2">
                         {mockHistory.map((item, index) => (
-                            <li key={index} className="flex justify-between items-center p-2 rounded-md hover:bg-accent">
+                            <li key={index} className="flex justify-between items-center p-2 rounded-md hover:bg-accent hover:text-accent-foreground">
                                 <div>
                                     <Badge variant={item.type === 'case' ? 'secondary' : 'outline'} className="mr-2">{item.type}</Badge>
                                     <span className="font-medium">{item.title}</span>

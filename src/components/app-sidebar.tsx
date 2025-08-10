@@ -61,7 +61,7 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
                       "flex flex-col items-center justify-center gap-1 text-xl transition-all duration-300 group-hover/header:scale-110"
                       )}>
                         <div className="relative">
-                            <Gavel className="h-8 w-8 text-[hsl(var(--logo-color))] transition-all duration-300 group-hover/header:drop-shadow-glow" />
+                            <Gavel className="h-8 w-8 text-primary transition-all duration-300 group-hover/header:drop-shadow-glow" />
                             <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-10 rounded-full bg-primary/50 scale-x-0 group-hover/header:scale-x-100 transition-transform duration-300 ease-in-out" />
                         </div>
                         <span className={cn(

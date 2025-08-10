@@ -538,7 +538,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                                     <div className="text-sm text-muted-foreground flex items-center justify-between p-2 mt-2 bg-muted rounded-md">
                                         <span className='flex items-center gap-2'><Paperclip className="w-4 h-4"/>{proofPhoto.name}</span> 
                                         <div className='flex items-center gap-2'>
-                                            {geo && <span className='flex items-center gap-1 text-green-600'><MapPin className="w-4 h-4" />Geotagged</span>}
+                                            {geo && <span className='flex items-center gap-1 text-accent-foreground bg-accent px-2 py-1 rounded-full'><MapPin className="w-4 h-4" />Geotagged</span>}
                                             <Button variant="ghost" size="icon" onClick={removeProofPhoto}><Trash2 className="w-4 h-4" /></Button>
                                         </div>
                                     </div>
@@ -574,7 +574,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                          <div>
                             <Label htmlFor="evidence-docs">Other Supporting Documents</Label>
                             <div className="mt-2 flex items-center justify-center w-full">
-                                <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
+                                <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent hover:text-accent-foreground">
                                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                         <FileUp className="w-8 h-8 mb-4 text-muted-foreground" />
                                         <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>

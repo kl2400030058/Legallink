@@ -9,13 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Palette } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { ThemeToggle } from './theme-toggle';
 
 const themes = [
-    { name: 'default', label: 'Default Orange', color: 'hsl(35 91% 55%)' },
+    { name: 'default', label: 'Default Blue', color: 'hsl(210 90% 50%)' },
     { name: 'rose', label: 'Rose Pink', color: 'hsl(346.8 77.2% 49.8%)' },
     { name: 'green', label: 'Emerald Green', color: 'hsl(142.1 76.2% 36.3%)' },
     { name: 'violet', label: 'Deep Violet', color: 'hsl(262.1 83.3% 57.8%)' },
@@ -70,6 +70,7 @@ const languages = [
 export function PersonalizeSettings() {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
+    const { theme, setTheme } = useTheme();
     
     // In a real application, you would fetch and save these preferences.
     // For now, we'll just simulate the behavior.
@@ -92,7 +93,9 @@ export function PersonalizeSettings() {
 
         // Apply theme
         document.body.classList.remove(...themes.map(t => `theme-${t.name}`));
-        document.body.classList.add(`theme-${savedTheme}`);
+        if (savedTheme !== 'default') {
+            document.body.classList.add(`theme-${savedTheme}`);
+        }
 
     }, [form]);
 
@@ -110,7 +113,9 @@ export function PersonalizeSettings() {
         }
         if(data.colorTheme) {
             document.body.classList.remove(...themes.map(t => `theme-${t.name}`));
-            document.body.classList.add(`theme-${data.colorTheme}`);
+            if (data.colorTheme !== 'default') {
+                 document.body.classList.add(`theme-${data.colorTheme}`);
+            }
             localStorage.setItem('color-theme', data.colorTheme);
         }
 
@@ -129,8 +134,31 @@ export function PersonalizeSettings() {
                      <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                             <div className='flex items-center gap-4'>
-                                <label className="text-sm font-medium">Appearance</label>
-                                <ThemeToggle />
+                                <FormLabel>Appearance</FormLabel>
+                                 <RadioGroup
+                                    onValueChange={(value) => setTheme(value)}
+                                    value={theme}
+                                    className="flex items-center space-x-2"
+                                >
+                                    <FormItem className="flex items-center space-x-2 space-y-0">
+                                        <FormControl>
+                                            <RadioGroupItem value="light" id="light" />
+                                        </FormControl>
+                                        <Label htmlFor="light" className="font-normal">Light</Label>
+                                    </FormItem>
+                                    <FormItem className="flex items-center space-x-2 space-y-0">
+                                        <FormControl>
+                                            <RadioGroupItem value="dark" id="dark" />
+                                        </FormControl>
+                                        <Label htmlFor="dark" className="font-normal">Dark</Label>
+                                    </FormItem>
+                                     <FormItem className="flex items-center space-x-2 space-y-0">
+                                        <FormControl>
+                                            <RadioGroupItem value="system" id="system" />
+                                        </FormControl>
+                                        <Label htmlFor="system" className="font-normal">System</Label>
+                                    </FormItem>
+                                </RadioGroup>
                             </div>
 
                              <FormField
