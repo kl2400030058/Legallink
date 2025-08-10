@@ -19,7 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInitials } from '@/lib/utils';
-import { ThemeToggle } from './theme-toggle';
+import { ThemeToggle } from '../components/theme-toggle';
 
 export function AppHeader() {
   const { toast } = useToast();
