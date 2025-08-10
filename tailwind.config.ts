@@ -12,8 +12,8 @@ export default {
     extend: {
       dropShadow: {
         glow: [
-          '0 0 5px hsl(var(--primary) / 0.5)',
-          '0 0 10px hsl(var(--primary) / 0.3)',
+          '0 0 3px hsl(var(--primary) / 0.8)',
+          '0 0 8px hsl(var(--primary) / 0.5)',
         ],
       },
       fontFamily: {
