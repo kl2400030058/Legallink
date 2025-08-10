@@ -1,6 +1,4 @@
 
-'use client';
-
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
@@ -16,7 +14,7 @@ export const firebaseConfig = {
     "messagingSenderId": "438802646115"
 };
 
-// This will be initialized in the AuthProvider
+// These will be initialized and managed by the AuthProvider.
 let app: FirebaseApp;
 let auth: Auth;
 let db: Firestore;

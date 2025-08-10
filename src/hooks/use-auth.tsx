@@ -23,70 +23,51 @@ interface AuthContextType {
   storage: FirebaseStorage;
 }
 
-// We are initializing with placeholder instances. The real instances will be provided by the provider.
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  profile: null,
-  role: null,
-  loading: true,
-  auth: {} as Auth,
-  db: {} as Firestore,
-  storage: {} as FirebaseStorage,
-});
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   
-  // Use useRef to store Firebase instances to ensure they are created only once
-  const firebaseApp = useRef<FirebaseApp | null>(null);
-  const authInstance = useRef<Auth | null>(null);
-  const dbInstance = useRef<Firestore | null>(null);
-  const storageInstance = useRef<FirebaseStorage | null>(null);
-
-  if (!firebaseApp.current) {
-    const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-    
-    firebaseApp.current = app;
-    authInstance.current = auth;
-    dbInstance.current = db;
-    storageInstance.current = storage;
-
-    // Initialize Firestore with settings only on the client
-    if (typeof window !== 'undefined') {
-        try {
-            // These settings must be applied before any other Firestore operations.
-            initializeFirestore(app, { experimentalForceLongPolling: true });
-            enableIndexedDbPersistence(db);
-        } catch (error: any) {
-            if (error.code === 'failed-precondition') {
-                console.warn('Firestore persistence failed: multiple tabs open.');
-            } else if (error.code !== 'already-exists') {
-                console.error('Firestore initialization error:', error);
-            }
-        }
-        
-        // Connect to emulators in development, ensuring it happens only once.
-        if (process.env.NODE_ENV === 'development' && !(globalThis as any)._firebaseEmulatorsConnected) {
-            connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-            connectFirestoreEmulator(db, 'localhost', 8080);
-            connectStorageEmulator(storage, "localhost", 9199);
-            (globalThis as any)._firebaseEmulatorsConnected = true;
-            console.log('Connected to Firebase Emulators');
-        }
-    }
-  }
-
+  const firebaseApp = useRef<FirebaseApp>();
+  const authInstance = useRef<Auth>();
+  const dbInstance = useRef<Firestore>();
+  const storageInstance = useRef<FirebaseStorage>();
 
   useEffect(() => {
-    if (!authInstance.current || !dbInstance.current) return;
+    if (!firebaseApp.current) {
+      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const storage = getStorage(app);
+
+      firebaseApp.current = app;
+      authInstance.current = auth;
+      dbInstance.current = db;
+      storageInstance.current = storage;
+
+      if (process.env.NODE_ENV === 'development') {
+          if (!(globalThis as any)._firebaseEmulatorsConnected) {
+              connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+              connectFirestoreEmulator(db, 'localhost', 8080);
+              connectStorageEmulator(storage, "localhost", 9199);
+              (globalThis as any)._firebaseEmulatorsConnected = true;
+              console.log('Connected to Firebase Emulators');
+          }
+      }
+      try {
+        enableIndexedDbPersistence(db);
+      } catch (error: any) {
+        if (error.code == 'failed-precondition') {
+            console.warn('Firestore persistence failed: multiple tabs open.');
+        } else if (error.code == 'unimplemented') {
+            console.warn('Firestore persistence not available in this environment.');
+        }
+      }
+    }
     
-    const unsubscribe = onAuthStateChanged(authInstance.current, (authUser) => {
-      setLoading(true);
+    const unsubscribe = onAuthStateChanged(authInstance.current!, (authUser) => {
       if (authUser) {
         setUser(authUser);
         const userDocRef = doc(dbInstance.current!, 'users', authUser.uid);
