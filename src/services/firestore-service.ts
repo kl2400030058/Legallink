@@ -64,6 +64,6 @@ export async function updateCaseAnalysis(caseId: string, analysis: string) {
             ai_analyzedAt: FieldValue.serverTimestamp(),
         });
     } catch (error) {
-        console.warn(`Could not update case ${caseId} in Firestore. It may not exist yet. Error: ${error}`)
+        console.warn(`Could not update case ${caseId} in Firestore. It may not exist yet or client is offline. Error: ${error}`)
     }
 }
