@@ -11,11 +11,13 @@ import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { ChatWidget } from '@/components/chat-widget';
 import { NetworkStatus } from '@/components/network-status';
-import { AuthProvider } from '@/hooks/use-auth';
+import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
-function AppLayout({ children }: { children: React.ReactNode }) {
+function AppContent({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const pathname = usePathname();
+  const { loading, user } = useAuth();
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -26,19 +28,23 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     return <main>{children}</main>;
   }
 
+  if (loading) {
+    return <FullScreenLoader />;
+  }
+
   return (
     <div className='min-h-screen bg-background flex'>
-      <AppSidebar 
+      {user && <AppSidebar 
         sidebarOpen={sidebarOpen} 
         toggleSidebar={toggleSidebar}
-      />
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", sidebarOpen ? "ml-64" : "ml-0")}>
-        <AppHeader />
+      />}
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", (user && sidebarOpen) ? "ml-64" : "ml-0")}>
+        {user && <AppHeader />}
         <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
           <NetworkStatus />
           {children}
         </main>
-        <ChatWidget />
+        {user && <ChatWidget />}
       </div>
     </div>
   );
@@ -76,9 +82,9 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
             >
-                <AppLayout>
+                <AppContent>
                     {children}
-                </AppLayout>
+                </AppContent>
             <Toaster />
             </ThemeProvider>
         </AuthProvider>

@@ -1,9 +1,4 @@
 
-import type { FirebaseApp } from 'firebase/app';
-import type { Auth } from 'firebase/auth';
-import type { Firestore } from 'firebase/firestore';
-import type { FirebaseStorage } from 'firebase/storage';
-
 export const firebaseConfig = {
     "projectId": "legallink-ai",
     "appId": "1:438802646115:web:49ca4af3e924fd63d36456",
@@ -13,11 +8,3 @@ export const firebaseConfig = {
     "measurementId": "",
     "messagingSenderId": "438802646115"
 };
-
-// These will be initialized and managed by the AuthProvider.
-let app: FirebaseApp;
-let auth: Auth;
-let db: Firestore;
-let storage: FirebaseStorage;
-
-export { app, auth, db, storage };

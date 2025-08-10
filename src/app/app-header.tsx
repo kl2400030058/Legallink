@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
@@ -25,7 +24,7 @@ import { useAuth } from '@/hooks/use-auth';
 export function AppHeader() {
   const { toast } = useToast();
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading, auth } = useAuth();
 
 
   const handleSignOut = async () => {
