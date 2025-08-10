@@ -16,7 +16,7 @@ const prefilledData: GenerateLegalNoticeInput = {
   guarantorDob: new Date('2002-04-04').toISOString(),
   guarantorGender: 'male',
   guarantorAadhaarNumber: '223143823490',
-  templateId: 'eviction-notice',
+  templateId: 'standard-demand',
   purposeOfNotice: 'Eviction for Non-Payment of Rent and Breach of Tenant Conduct',
   recipientName: 'Farmaan',
   effectiveDate: new Date().toISOString(),
@@ -57,17 +57,6 @@ export default function Home() {
     return () => unsubscribe();
   }, [router]);
   
-  // New effect to auto-trigger the form submission once the page is loaded
-  useEffect(() => {
-    if (!loading && user && generatorRef.current) {
-        // We simulate a submission with the pre-filled data.
-        // We pass empty files array as no files were provided in the prompt.
-        // A placeholder file is needed for the guarantor photo to pass validation.
-        const placeholderGuarantorPhoto = new File([""], "placeholder.jpg", { type: "image/jpeg" });
-        handleFormSubmit(prefilledData, [], placeholderGuarantorPhoto);
-    }
-  }, [loading, user]);
-
 
   const handleFormSubmit = async (data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string) => {
     if (generatorRef.current) {
