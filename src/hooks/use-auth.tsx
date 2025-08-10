@@ -10,6 +10,7 @@ import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
 import { getFirestore, initializeFirestore, enableIndexedDbPersistence, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
+import { FullScreenLoader } from '@/components/full-screen-loader';
 
 interface AuthContextType {
   user: User | null;
@@ -27,13 +28,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [firebaseReady, setFirebaseReady] = useState(false);
   
   const firebaseApp = useRef<FirebaseApp>();
   const authInstance = useRef<Auth>();
   const dbInstance = useRef<Firestore>();
   const storageInstance = useRef<FirebaseStorage>();
 
-  if (!firebaseApp.current) {
+  useEffect(() => {
+    if (firebaseApp.current) return;
+
     const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -53,6 +57,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             console.log('Connected to Firebase Emulators');
         }
     }
+    
     try {
       enableIndexedDbPersistence(db);
     } catch (error: any) {
@@ -62,19 +67,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           console.warn('Firestore persistence not available in this environment.');
       }
     }
-  }
+    setFirebaseReady(true);
+  }, []);
   
   useEffect(() => {
+    if (!firebaseReady) return;
+
     const auth = authInstance.current!;
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       setUser(authUser);
       setLoading(false);
     });
     return () => unsubscribe();
-  }, []);
+  }, [firebaseReady]);
 
   useEffect(() => {
-    if (!user) {
+    if (!firebaseReady || !user) {
       setProfile(null);
       return;
     }
@@ -106,7 +114,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribeSnapshot();
-  }, [user]);
+  }, [user, firebaseReady]);
 
 
   const value = {
@@ -119,7 +127,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     storage: storageInstance.current!,
   };
 
-  return <AuthContext.Provider value={value}>{!loading ? children : <FullScreenLoader/>}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{loading ? <FullScreenLoader/> : children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
@@ -129,6 +137,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
-// This needs to be exported from a client component for the pages that need it.
-import { FullScreenLoader } from '@/components/full-screen-loader';
