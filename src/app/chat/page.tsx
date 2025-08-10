@@ -76,7 +76,7 @@ function ChatInterface() {
                                         <AvatarFallback><Bot /></AvatarFallback>
                                     </Avatar>
                                 )}
-                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-secondary text-secondary-foreground' : 'bg-muted'}`}>
                                     <ReactMarkdown className="prose dark:prose-invert max-w-none">{message.content}</ReactMarkdown>
                                 </div>
                                  {message.role === 'user' && (
