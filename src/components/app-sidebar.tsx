@@ -5,7 +5,7 @@ import {
   Sidebar,
   SidebarHeader,
 } from '@/components/ui/sidebar';
-import { Gavel, ChevronLeft } from 'lucide-react';
+import { Gavel, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { UserSidebar } from './user-sidebar';
@@ -72,15 +72,18 @@ export function AppSidebar({ sidebarOpen, toggleSidebar, role }: AppSidebarProps
       <button
         onClick={toggleSidebar}
         className={cn(
-          "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-background border-2 border-l-0 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+          "group/button absolute z-50 flex h-24 w-6 items-center justify-center bg-white dark:bg-zinc-900 border-2 border-l-0 border-primary rounded-r-lg transition-all duration-300 ease-in-out",
+          "hover:drop-shadow-glow focus:drop-shadow-glow",
           "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
           "top-1/2 -translate-y-1/2",
            sidebarOpen ? "left-64" : "left-0"
         )}
       >
-        <div className={cn("transition-transform duration-300 ease-in-out", sidebarOpen && "rotate-180")}>
+          {sidebarOpen ? (
             <ChevronLeft className="h-6 w-6 text-primary stroke-[3]" />
-        </div>
+          ) : (
+            <ChevronRight className="h-6 w-6 text-primary stroke-[3]" />
+          )}
       </button>
     </div>
   );

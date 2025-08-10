@@ -1,4 +1,5 @@
 import type {Config} from 'tailwindcss';
+const {fontFamily} = require('tailwindcss/defaultTheme');
 
 export default {
   darkMode: ['class'],
@@ -9,6 +10,12 @@ export default {
   ],
   theme: {
     extend: {
+      dropShadow: {
+        glow: [
+          '0 0 5px hsl(var(--primary) / 0.5)',
+          '0 0 10px hsl(var(--primary) / 0.3)',
+        ],
+      },
       fontFamily: {
         body: ['PT Sans', 'sans-serif'],
         headline: ['PT Sans', 'sans-serif'],
