@@ -13,3 +13,4 @@ import '@/ai/flows/document-verifier-flow.ts';
 import '@/ai/schemas/article-research-schemas.ts';
 import '@/ai/tools/legal-search-tools.ts';
 import '@/ai/tools/patent-search-tool.ts';
+
