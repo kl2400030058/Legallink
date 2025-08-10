@@ -26,20 +26,18 @@ const researchArticlesPrompt = ai.definePrompt({
     output: { schema: ResearchArticlesOutputSchema },
     model: 'googleai/gemini-2.5-pro',
     tools: [findRelevantIpcSections, findRelevantConstitutionArticles],
-    prompt: `You are a legal research expert. Your task is to provide a detailed analysis of the legal article or section mentioned in the user's query.
+    prompt: `You are a legal research expert. Your task is to provide a detailed analysis of the legal articles or sections related to the user's query.
 
 User Query: {{{query}}}
 
 Instructions:
-1.  First, determine if the user is asking about an Indian Penal Code (IPC) section or an article of the Constitution of India.
-2.  Use the appropriate tool ('findRelevantIpcSections' or 'findRelevantConstitutionArticles') to find the exact text and details of the law.
-3.  Based on the retrieved information, generate a comprehensive analysis for the user. For each found item, you MUST provide:
+1.  Use the available tools ('findRelevantIpcSections' and 'findRelevantConstitutionArticles') to search for relevant laws based on the user's query. Search in both IPC and the Constitution.
+2.  Based on the retrieved information, generate a comprehensive analysis for the user. For each found item, you MUST provide:
     a. A 'summary' of the law.
     b. An 'applicability' explanation, detailing how and when the law is used.
     c. A 'consequences' description, outlining the punishments, fines, or legal outcomes.
-4.  If there are related landmark cases, mention them.
-5.  Return the results as a JSON object matching the defined output schema. If no relevant laws are found, return an empty list inside the 'results' field.
-6.  Focus only on the most relevant article or section from the query. If the query is "Section 302", only analyze IPC Section 302.
+3.  If there are related landmark cases, mention them.
+4.  Return the results as a JSON object matching the defined output schema. If no relevant laws are found, return an empty list inside the 'results' field.
 `,
 });
 

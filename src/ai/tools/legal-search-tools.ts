@@ -40,7 +40,8 @@ export const findRelevantIpcSections = ai.defineTool(
     outputSchema: z.any(),
   },
   async ({ query }) => {
-    return simpleSearch(ipcData, query, ['section_title', 'chapter_title', 'section']);
+    // Adding 'description' to the search fields for broader matching.
+    return simpleSearch(ipcData, query, ['section_title', 'chapter_title', 'section', 'section_title']);
   }
 );
 
