@@ -11,7 +11,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription }
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import { chat } from '@/ai/flows/chat-flow';
+import { chat, ChatOutput } from '@/ai/flows/chat-flow';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getInitials } from '@/lib/utils';
@@ -50,9 +50,18 @@ function ChatInterface() {
 
         try {
             const response = await chat({ query });
-            setMessages([...newMessages, { role: 'bot', content: response.answer }]);
+            let botContent = "Sorry, I couldn't process that. Please try again.";
+
+            // Check if the response is valid and has an answer
+            if (response && response.answer) {
+                 botContent = response.answer;
+            }
+            
+            setMessages([...newMessages, { role: 'bot', content: botContent }]);
         } catch (error: any) {
             toast({ title: 'Error', description: error.message, variant: 'destructive' });
+             // Add an error message to the chat
+            setMessages([...newMessages, { role: 'bot', content: 'An error occurred. Please try again later.' }]);
         } finally {
             setIsLoading(false);
         }
@@ -79,7 +88,7 @@ function ChatInterface() {
                                         <AvatarFallback><Bot /></AvatarFallback>
                                     </Avatar>
                                 )}
-                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-secondary text-secondary-foreground' : 'bg-muted'}`}>
+                                <div className={`rounded-lg p-3 max-w-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
                                     <ReactMarkdown className="prose dark:prose-invert max-w-none">{message.content}</ReactMarkdown>
                                 </div>
                                  {message.role === 'user' && (
