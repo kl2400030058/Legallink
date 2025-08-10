@@ -277,7 +277,7 @@ export function ProfileSettings() {
         <CardHeader>
           <CardTitle>Change Password</CardTitle>
           <CardDescription>Update your account password. Choose a strong one!</CardDescription>
-        </Header>
+        </CardHeader>
         <CardContent>
           <Form {...passwordForm}>
             <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
