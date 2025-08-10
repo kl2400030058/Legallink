@@ -19,6 +19,7 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 
 
 interface LegalNoticeFormProps {
@@ -215,62 +216,74 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit }) =>
                         <FormField control={form.control} name="consequencesOfNonResponse" render={({ field }) => (
                             <FormItem><FormLabel>Consequences of Non-Response *</FormLabel><FormControl><Textarea placeholder="e.g. Commencement of legal proceedings without further notice." {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
-                        <FormField control={form.control} name="caseNumber" render={({ field }) => (
-                            <FormItem><FormLabel>Reference Case/Matter Number</FormLabel><FormControl><Input placeholder="e.g. 2024-CIV-587" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="specificStatutes" render={({ field }) => (
-                            <FormItem><FormLabel>Specific Statutes</FormLabel><FormControl><Input placeholder="e.g. Uniform Commercial Code § 2-302" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="jurisdiction" render={({ field }) => (
-                            <FormItem><FormLabel>Jurisdictional Requirements</FormLabel><FormControl><Input placeholder="e.g. State of New York" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="noticePeriod" render={({ field }) => (
-                            <FormItem><FormLabel>Notice Period</FormLabel><FormControl><Input placeholder="e.g. 30 days" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="deliveryRequirements" render={({ field }) => (
-                            <FormItem><FormLabel>Delivery Requirements</FormLabel><FormControl><Input placeholder="e.g. Certified Mail, Return Receipt Requested" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <div className="md:col-span-2">
-                            <FormField control={form.control} name="specialInstructions" render={({ field }) => (
-                                <FormItem><FormLabel>Special Instructions</FormLabel><FormControl><Textarea placeholder="e.g. All communications must be directed to the undersigned legal counsel." {...field} /></FormControl><FormMessage /></FormItem>
-                            )} />
-                        </div>
-                        <div className="md:col-span-2">
-                            <FormField control={form.control} name="additionalProvisions" render={({ field }) => (
-                                <FormItem><FormLabel>Additional Provisions</FormLabel><FormControl><Textarea placeholder="e.g. This notice is made without prejudice to any other rights or remedies available." {...field} /></FormControl><FormMessage /></FormItem>
-                            )} />
-                        </div>
-                        <div className="md:col-span-2">
-                            <Label htmlFor="evidence-docs">Supporting Documents</Label>
-                            <div className="mt-2 flex items-center justify-center w-full">
-                                <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
-                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                        <FileUp className="w-8 h-8 mb-4 text-muted-foreground" />
-                                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                                    </div>
-                                    <Input id="dropzone-file" type="file" multiple className="hidden" onChange={handleSupportingFilesChange} />
-                                </label>
-                            </div>
-                            {files.length > 0 && (
-                                <div className="mt-4 space-y-2">
-                                    <h4 className="text-sm font-medium">Attached files:</h4>
-                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                        {files.map((file, index) => (
-                                        <li key={index} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
-                                            <div className='flex items-center gap-2'>
-                                                <Paperclip className='h-4 w-4' />
-                                                <span className="truncate">{file.name}</span>
-                                            </div>
-                                            <Button variant="ghost" size="icon" onClick={() => removeSupportingFile(index)}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </div>
                     </div>
+
+                     <Accordion type="single" collapsible className="w-full">
+                        <AccordionItem value="item-1">
+                            <AccordionTrigger>Optional Details</AccordionTrigger>
+                            <AccordionContent>
+                                <div className='grid grid-cols-1 md:grid-cols-2 gap-6 pt-4'>
+                                    <FormField control={form.control} name="caseNumber" render={({ field }) => (
+                                        <FormItem><FormLabel>Reference Case/Matter Number</FormLabel><FormControl><Input placeholder="e.g. 2024-CIV-587" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="specificStatutes" render={({ field }) => (
+                                        <FormItem><FormLabel>Specific Statutes</FormLabel><FormControl><Input placeholder="e.g. Uniform Commercial Code § 2-302" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="jurisdiction" render={({ field }) => (
+                                        <FormItem><FormLabel>Jurisdictional Requirements</FormLabel><FormControl><Input placeholder="e.g. State of New York" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="noticePeriod" render={({ field }) => (
+                                        <FormItem><FormLabel>Notice Period</FormLabel><FormControl><Input placeholder="e.g. 30 days" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="deliveryRequirements" render={({ field }) => (
+                                        <FormItem><FormLabel>Delivery Requirements</FormLabel><FormControl><Input placeholder="e.g. Certified Mail, Return Receipt Requested" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <div className="md:col-span-2">
+                                        <FormField control={form.control} name="specialInstructions" render={({ field }) => (
+                                            <FormItem><FormLabel>Special Instructions</FormLabel><FormControl><Textarea placeholder="e.g. All communications must be directed to the undersigned legal counsel." {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <FormField control={form.control} name="additionalProvisions" render={({ field }) => (
+                                            <FormItem><FormLabel>Additional Provisions</FormLabel><FormControl><Textarea placeholder="e.g. This notice is made without prejudice to any other rights or remedies available." {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                    </div>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                        
+                    <div className="md:col-span-2">
+                        <Label htmlFor="evidence-docs">Supporting Documents</Label>
+                        <div className="mt-2 flex items-center justify-center w-full">
+                            <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-accent">
+                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <FileUp className="w-8 h-8 mb-4 text-muted-foreground" />
+                                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                </div>
+                                <Input id="dropzone-file" type="file" multiple className="hidden" onChange={handleSupportingFilesChange} />
+                            </label>
+                        </div>
+                        {files.length > 0 && (
+                            <div className="mt-4 space-y-2">
+                                <h4 className="text-sm font-medium">Attached files:</h4>
+                                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    {files.map((file, index) => (
+                                    <li key={index} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
+                                        <div className='flex items-center gap-2'>
+                                            <Paperclip className='h-4 w-4' />
+                                            <span className="truncate">{file.name}</span>
+                                        </div>
+                                        <Button variant="ghost" size="icon" onClick={() => removeSupportingFile(index)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+
                 </div>
 
                 <div className="col-span-1 md:col-span-2 mt-4">
