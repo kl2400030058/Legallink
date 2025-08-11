@@ -10,23 +10,11 @@ export function Logo({ className }: { className?: string }) {
                         <stop offset="0%" style={{ stopColor: "hsl(var(--accent))", stopOpacity: 1 }} />
                         <stop offset="100%" style={{ stopColor: "hsl(var(--accent))", stopOpacity: 0.8 }} />
                     </linearGradient>
-                     <filter id="glow-primary" x="-50%" y="-50%" width="200%" height="200%">
+                     <filter id="glow-primary">
                         <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
                         <feMerge>
                             <feMergeNode in="coloredBlur" />
                             <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                     <filter id="inner-glow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feComponentTransfer in="SourceAlpha">
-                            <feFuncA type="gamma" amplitude="5" exponent="1" offset="0"/>
-                        </feComponentTransfer>
-                        <feGaussianBlur stdDeviation="2"/>
-                        <feComposite operator="in" in2="SourceAlpha" result="inner-glow-pre"/>
-                        <feComposite operator="in" in2="SourceGraphic" result="inner-glow-clip"/>
-                         <feMerge>
-                            <feMergeNode in="inner-glow-clip"/>
-                            <feMergeNode in="SourceGraphic"/>
                         </feMerge>
                     </filter>
                 </defs>
@@ -39,7 +27,7 @@ export function Logo({ className }: { className?: string }) {
                     stroke="hsl(var(--logo-color-primary))"
                     strokeWidth="4"
                     fill="transparent"
-                    className="drop-shadow-glow-logo-primary"
+                    style={{ filter: "url(#glow-primary)" }}
                 />
 
                  {/* Inner Accent Ring */}
@@ -62,11 +50,9 @@ export function Logo({ className }: { className?: string }) {
                         fill="hsl(var(--logo-color-primary))"
                         stroke="hsl(var(--logo-color-secondary))"
                         strokeWidth="2"
-                        style={{ filter: "url(#inner-glow)" }}
                     />
                 </g>
             </svg>
         </div>
     );
 }
-
