@@ -63,7 +63,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { auth } = firebaseRef.current;
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
         setUser(authUser);
-        setLoading(false);
+        if (!authUser) {
+            // If no user, we are done loading.
+            setLoading(false);
+        }
     });
 
     return () => unsubscribe();
@@ -73,6 +76,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!firebaseReady || !user || !firebaseRef.current) {
       setProfile(null);
+      // If we are not firebase ready, we are still loading. If we are ready but have no user, we are done loading.
+      if (firebaseReady && !user) {
+        setLoading(false);
+      }
       return;
     }
 
@@ -96,11 +103,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
         setProfile(userProfile);
       } else {
-        setProfile(null);
+        // If the doc doesn't exist, maybe it's a new user, create a default profile object
+        setProfile({
+            uid: user.uid,
+            name: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL,
+            role: 'user', // default role
+        });
       }
+      setLoading(false); // Finished loading profile
     }, (error) => {
         console.error("Error fetching user profile:", error);
         setProfile(null);
+        setLoading(false); // Still finish loading on error
     });
 
     return () => unsubscribeSnapshot();

@@ -37,8 +37,8 @@ export default function AboutPage() {
                     <Image
                         src="https://placehold.co/800x400.png"
                         alt="Team working on legal tech"
-                        layout="fill"
-                        objectFit="cover"
+                        fill
+                        className="object-cover"
                         data-ai-hint="legal tech"
                     />
                 </div>
