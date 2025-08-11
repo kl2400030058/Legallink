@@ -62,9 +62,9 @@ function AppContent({ children }: { children: React.ReactNode }) {
 
       <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", "md:ml-64")}>
         <AppHeader toggleSidebar={toggleSidebar} />
-        <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
+        <main className="flex-grow overflow-y-auto p-4 md:p-6 relative flex justify-center">
           <NetworkStatus />
-           <div className="w-full max-w-7xl mx-auto">
+           <div className="w-full max-w-7xl">
               {children}
             </div>
            {user && <ChatWidget />}
