@@ -63,9 +63,7 @@ export function AppHeader({ toggleSidebar }: { toggleSidebar?: () => void }) {
         '/trademarks': 'Trademarks',
         '/about': 'About App',
     };
-    const title = pathMap[pathname] || 'Legal-Link AI';
-    // Truncate title on small screens
-    return title.length > 20 ? `${title.substring(0, 20)}...` : title;
+    return pathMap[pathname] || 'Legal-Link AI';
 }
 
   return (

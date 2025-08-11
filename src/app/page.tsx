@@ -80,51 +80,13 @@ export default function Home() {
     <div className='space-y-8'>
         <section className="w-full">
             <div className="container mx-auto px-4 md:px-6">
-                <div className="grid gap-6 lg:grid-cols-1 lg:gap-12 xl:grid-cols-1">
-                    <div className="space-y-4">
-                        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-6xl/none font-headline">
-                            Your Bridge to Justice, Simplified
-                        </h1>
-                        <p className="max-w-[700px] text-muted-foreground md:text-xl">
-                            Welcome to Legal-Link AI. Generate legal notices, research case law, and verify documents with the power of artificial intelligence.
-                        </p>
-                    </div>
-                    <Carousel
-                        plugins={[
-                            Autoplay({
-                            delay: 3000,
-                            stopOnInteraction: true,
-                            }),
-                        ]}
-                        className="w-full"
-                        opts={{
-                            align: "start",
-                            loop: true,
-                        }}
-                    >
-                        <CarouselContent>
-                            {carouselImages.map((image, index) => (
-                                <CarouselItem key={index}>
-                                <div className="p-1">
-                                    <Card>
-                                    <CardContent className="flex aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
-                                         <Image
-                                            src={image.src}
-                                            alt={image.alt}
-                                            width={1200}
-                                            height={500}
-                                            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                                            data-ai-hint={image.hint}
-                                        />
-                                    </CardContent>
-                                    </Card>
-                                </div>
-                                </CarouselItem>
-                            ))}
-                        </CarouselContent>
-                        <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
-                        <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
-                    </Carousel>
+                <div className="space-y-4 text-center">
+                    <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-6xl/none font-headline">
+                        Your Bridge to Justice, Simplified
+                    </h1>
+                    <p className="max-w-[700px] mx-auto text-muted-foreground md:text-xl">
+                        Welcome to Legal-Link AI. Generate legal notices, research case law, and verify documents with the power of artificial intelligence.
+                    </p>
                 </div>
             </div>
         </section>
@@ -134,6 +96,47 @@ export default function Home() {
             initialData={prefilledData}
         />
         <LegalNoticeGenerator ref={generatorRef} />
+
+        <section className="w-full pt-8">
+            <div className="container mx-auto px-4 md:px-6">
+                <Carousel
+                    plugins={[
+                        Autoplay({
+                        delay: 3000,
+                        stopOnInteraction: true,
+                        }),
+                    ]}
+                    className="w-full"
+                    opts={{
+                        align: "start",
+                        loop: true,
+                    }}
+                >
+                    <CarouselContent>
+                        {carouselImages.map((image, index) => (
+                            <CarouselItem key={index}>
+                            <div className="p-1">
+                                <Card>
+                                <CardContent className="flex aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
+                                        <Image
+                                        src={image.src}
+                                        alt={image.alt}
+                                        width={1200}
+                                        height={500}
+                                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                                        data-ai-hint={image.hint}
+                                    />
+                                </CardContent>
+                                </Card>
+                            </div>
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
+                    <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+                </Carousel>
+            </div>
+        </section>
     </div>
   );
 }

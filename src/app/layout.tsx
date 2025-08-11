@@ -65,8 +65,8 @@ function AppContent({ children }: { children: React.ReactNode }) {
         <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
           <NetworkStatus />
           {children}
+           {user && <ChatWidget />}
         </main>
-        {user && <ChatWidget />}
       </div>
     </div>
   );
