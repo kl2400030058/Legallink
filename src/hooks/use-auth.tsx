@@ -3,11 +3,11 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData, getFirestore, Firestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { doc, onSnapshot, DocumentData, getFirestore, Firestore } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
-import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
+import { getAuth, Auth } from 'firebase/auth';
+import { getStorage, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
 
 interface AuthContextType {
@@ -51,19 +51,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
-
-    if (process.env.NODE_ENV === 'development') {
-        if (!(globalThis as any)._firebaseEmulatorsConnected) {
-            try {
-                connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-                connectFirestoreEmulator(db, 'localhost', 8080);
-                connectStorageEmulator(storage, "localhost", 9199);
-            } catch (e) {
-                console.warn("Emulator connection error (expected on reload):", e);
-            }
-            (globalThis as any)._firebaseEmulatorsConnected = true;
-        }
-    }
     
     firebaseRef.current = { app, auth, db, storage };
     setFirebaseReady(true);
