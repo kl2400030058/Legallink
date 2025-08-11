@@ -14,6 +14,7 @@ export default function SignInPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+       <div id="recaptcha-container" className='fixed bottom-4 right-4'></div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
@@ -55,7 +56,6 @@ export default function SignInPage() {
             </p>
         </CardFooter>
       </Card>
-      <div id="recaptcha-container"></div>
     </div>
   );
 }

@@ -31,17 +31,17 @@ function AppContent({ children }: { children: React.ReactNode }) {
   const authRoutes = ['/auth/sign-in', '/auth/sign-up'];
   const isAuthRoute = authRoutes.includes(pathname);
 
+  if (loading && !isAuthRoute) {
+    return <FullScreenLoader />;
+  }
+
   if (isAuthRoute) {
     return <main>{children}</main>;
   }
 
-  if (loading) {
-    return <FullScreenLoader />;
-  }
-
   if (!user) {
     // This case should ideally be handled by page-level checks that redirect to sign-in
-    return null;
+    return <FullScreenLoader />;
   }
 
   return (

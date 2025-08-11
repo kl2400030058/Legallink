@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { ConfirmationResult } from "firebase/auth"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Mail, Phone } from 'lucide-react';
 
 
 const emailSchema = z.object({
@@ -202,8 +203,8 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <Tabs value={signInMethod} onValueChange={(val) => setSignInMethod(val as 'email' | 'phone')} className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="email">Email</TabsTrigger>
-                    <TabsTrigger value="phone">Phone</TabsTrigger>
+                    <TabsTrigger value="email"><Mail className="mr-2" />Email</TabsTrigger>
+                    <TabsTrigger value="phone"><Phone className="mr-2"/>Phone</TabsTrigger>
                 </TabsList>
                 <TabsContent value="email" className="space-y-4 mt-4">
                     <FormField control={form.control} name="email" render={({ field }) => (
