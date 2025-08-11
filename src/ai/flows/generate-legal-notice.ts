@@ -305,6 +305,12 @@ const generateLegalNoticeFlow = ai.defineFlow(
         template: template,
     };
     const {output} = await generateLegalNoticePrompt(promptData);
-    return output!;
+    
+    if (!output) {
+      throw new Error("The AI failed to generate the legal document. This might be a temporary issue. Please try again in a moment.");
+    }
+    
+    return output;
   }
 );
+
