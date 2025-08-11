@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData, getFirestore, Firestore } from 'firebase/firestore';
+import { doc, onSnapshot, DocumentData, getFirestore, Firestore, connectFirestoreEmulator } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
@@ -15,19 +15,26 @@ interface AuthContextType {
   profile: UserProfile | null;
   role: 'user' | 'lawyer' | 'server' | null;
   loading: boolean;
-  auth: Auth | null;
-  db: Firestore | null;
-  storage: FirebaseStorage | null;
+  auth: Auth;
+  db: Firestore;
+  storage: FirebaseStorage;
 }
+
+// We initialize with a default dummy implementation for the context.
+// The actual implementation will be provided by the AuthProvider.
+const defaultAuth: Auth = {} as Auth;
+const defaultDb: Firestore = {} as Firestore;
+const defaultStorage: FirebaseStorage = {} as FirebaseStorage;
+
 
 const AuthContext = createContext<AuthContextType>({
     user: null,
     profile: null,
     role: null,
     loading: true,
-    auth: null,
-    db: null,
-    storage: null,
+    auth: defaultAuth,
+    db: defaultDb,
+    storage: defaultStorage,
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -35,6 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const firebaseRef = useRef<{ app: FirebaseApp, auth: Auth, db: Firestore, storage: FirebaseStorage } | null>(null);
+  const [firebaseReady, setFirebaseReady] = useState(false);
 
   useEffect(() => {
     if (firebaseRef.current) return;
@@ -45,7 +53,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const storage = getStorage(app);
 
     if (process.env.NODE_ENV === 'development') {
-        //This check is to prevent errors on hot reloads
         if (!(globalThis as any)._firebaseEmulatorsConnected) {
             try {
                 connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
@@ -59,17 +66,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     
     firebaseRef.current = { app, auth, db, storage };
-    
+    setFirebaseReady(true);
+  }, []);
+
+
+  useEffect(() => {
+    if (!firebaseReady || !firebaseRef.current) return;
+
+    const { auth } = firebaseRef.current;
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
         setUser(authUser);
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firebaseReady]);
+  
 
   useEffect(() => {
-    if (!user || !firebaseRef.current) {
+    if (!firebaseReady || !user || !firebaseRef.current) {
       setProfile(null);
       return;
     }
@@ -102,7 +117,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribeSnapshot();
-  }, [user]);
+  }, [user, firebaseReady]);
 
 
   const value: AuthContextType = {
@@ -110,9 +125,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profile,
     role: profile?.role || null,
     loading,
-    auth: firebaseRef.current?.auth || null,
-    db: firebaseRef.current?.db || null,
-    storage: firebaseRef.current?.storage || null,
+    auth: firebaseRef.current?.auth || defaultAuth,
+    db: firebaseRef.current?.db || defaultDb,
+    storage: firebaseRef.current?.storage || defaultStorage,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
