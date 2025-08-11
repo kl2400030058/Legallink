@@ -60,7 +60,6 @@ const SidebarClose = React.forwardRef<
       size="icon"
       className={cn(
         "absolute right-3 top-3 z-10 h-7 w-7",
-        "md:hidden",
         className
       )}
       onClick={(event) => {

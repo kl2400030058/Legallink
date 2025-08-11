@@ -123,6 +123,7 @@ export function ChatWidget() {
     };
 
     const onMouseDown = (e: React.MouseEvent) => {
+        if ((e.target as HTMLElement).closest('button')) return; // Prevents dragging from close button
         setIsDragging(true);
         dragStartPos.current = {
             x: e.clientX - position.x,
@@ -133,8 +134,19 @@ export function ChatWidget() {
 
     const onMouseMove = (e: MouseEvent) => {
         if (!isDragging || !widgetRef.current) return;
-        const newX = e.clientX - dragStartPos.current.x;
-        const newY = e.clientY - dragStartPos.current.y;
+
+        const parentRect = widgetRef.current.parentElement?.getBoundingClientRect();
+        if(!parentRect) return;
+
+        const widgetRect = widgetRef.current.getBoundingClientRect();
+        
+        let newX = e.clientX - dragStartPos.current.x;
+        let newY = e.clientY - dragStartPos.current.y;
+
+        // Boundary checks
+        newX = Math.max(0, Math.min(newX, parentRect.width - widgetRect.width));
+        newY = Math.max(0, Math.min(newY, parentRect.height - widgetRect.height));
+
         setPosition({ x: newX, y: newY });
     };
 
@@ -183,10 +195,10 @@ export function ChatWidget() {
                     right: `${position.x}px`,
                 }}
                 className={cn(
-                    "fixed z-50 transition-all duration-300 ease-in-out",
+                    "fixed z-[60] transition-opacity duration-300 ease-in-out w-[calc(100%-2rem)] max-w-md",
                     isOpen ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"
             )}>
-                <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl">
+                <Card className="h-[70vh] max-h-[600px] w-full flex flex-col shadow-2xl">
                     <CardHeader 
                         onMouseDown={onMouseDown}
                         className="flex flex-row items-center justify-between border-b cursor-grab active:cursor-grabbing"

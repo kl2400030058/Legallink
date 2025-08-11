@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,7 @@ import { getInitials } from '@/lib/utils';
 import { ThemeToggle } from '../components/theme-toggle';
 import { useAuth } from '@/hooks/use-auth';
 
-export function AppHeader() {
+export function AppHeader({ toggleSidebar }: { toggleSidebar?: () => void }) {
   const { toast } = useToast();
   const router = useRouter();
   const { user, loading, auth } = useAuth();
@@ -63,13 +63,26 @@ export function AppHeader() {
         '/trademarks': 'Trademarks',
         '/about': 'About App',
     };
-    return pathMap[pathname] || 'Legal-Link AI';
+    const title = pathMap[pathname] || 'Legal-Link AI';
+    // Truncate title on small screens
+    return title.length > 20 ? `${title.substring(0, 20)}...` : title;
 }
 
   return (
     <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
-      <div className="flex items-center gap-2 relative">
-        <h1 className="text-2xl font-bold font-headline">{getTitle()}</h1>
+      <div className="flex items-center gap-2">
+         {toggleSidebar && (
+          <Button
+            variant="outline"
+            size="icon"
+            className="md:hidden"
+            onClick={toggleSidebar}
+          >
+            <Menu className="h-5 w-5" />
+            <span className="sr-only">Toggle sidebar</span>
+          </Button>
+        )}
+        <h1 className="text-lg md:text-2xl font-bold font-headline">{getTitle()}</h1>
       </div>
       <div className='flex items-center gap-2'>
         <ThemeToggle />

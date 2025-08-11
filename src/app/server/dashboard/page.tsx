@@ -41,12 +41,12 @@ function ServerDashboard() {
 
     return (
         <div className="max-w-7xl mx-auto space-y-6">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Server Dashboard</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold">Server Dashboard</h1>
                     <p className="text-muted-foreground">High-level overview of the Legal-Link AI platform.</p>
                 </div>
-                <Badge variant={isOnline ? 'default' : 'destructive'} className="flex items-center gap-2">
+                <Badge variant={isOnline ? 'default' : 'destructive'} className="flex items-center gap-2 self-start sm:self-center">
                     {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
                     <span>{isOnline ? 'Online' : 'Offline'}</span>
                 </Badge>
@@ -55,7 +55,7 @@ function ServerDashboard() {
             <Separator />
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Users</CardTitle>

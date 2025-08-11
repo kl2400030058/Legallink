@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/app/app-header';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { ChatWidget } from '@/components/chat-widget';
@@ -15,9 +15,14 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { FullScreenLoader } from '@/components/full-screen-loader';
 
 function AppContent({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { loading, user } = useAuth();
+  
+  useEffect(() => {
+    // Close sidebar on route change on mobile
+    setSidebarOpen(false);
+  }, [pathname]);
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -32,14 +37,29 @@ function AppContent({ children }: { children: React.ReactNode }) {
     return <FullScreenLoader />;
   }
 
+  if (!user) {
+    // This case should ideally be handled by page-level checks that redirect to sign-in
+    return null;
+  }
+
   return (
     <div className='min-h-screen bg-background flex'>
-      {user && <AppSidebar 
-        sidebarOpen={sidebarOpen} 
-        toggleSidebar={toggleSidebar}
-      />}
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", (user && sidebarOpen) ? "ml-64" : "ml-0")}>
-        {user && <AppHeader />}
+      {/* Desktop Sidebar */}
+      <div className="hidden md:block">
+        <AppSidebar 
+          sidebarOpen={true} 
+        />
+      </div>
+      {/* Mobile Sidebar */}
+       <div className={cn("fixed inset-0 z-50 md:hidden", sidebarOpen ? 'block' : 'hidden')}>
+           <AppSidebar 
+              sidebarOpen={sidebarOpen} 
+              toggleSidebar={toggleSidebar}
+            />
+       </div>
+
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out md:ml-64")}>
+        <AppHeader toggleSidebar={toggleSidebar} />
         <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
           <NetworkStatus />
           {children}
@@ -59,6 +79,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

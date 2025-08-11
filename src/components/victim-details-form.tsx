@@ -286,7 +286,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
   return (
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
-         <div className='flex justify-between items-start'>
+         <div className='flex flex-col sm:flex-row justify-between items-start gap-4'>
             <div>
                 <CardTitle className="text-2xl font-bold font-headline">Legal Notice Details</CardTitle>
                 <CardDescription>
@@ -294,7 +294,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                 </CardDescription>
             </div>
              <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
-                <Button variant="outline" onClick={() => setIsParseDialogOpen(true)}>
+                <Button variant="outline" onClick={() => setIsParseDialogOpen(true)} className="w-full sm:w-auto">
                     <TestTubeDiagonal className="mr-2 h-4 w-4" />
                     Parse from Text
                 </Button>
@@ -355,7 +355,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                             <FormItem className="flex flex-col"><FormLabel>Date of Birth *</FormLabel>
                                 <Popover><PopoverTrigger asChild>
                                     <FormControl>
-                                        <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
+                                        <Button variant={"outline"} className={cn("pl-3 text-left font-normal w-full", !field.value && "text-muted-foreground")}>
                                             {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                         </Button>
@@ -438,7 +438,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                             <FormItem className="flex flex-col"><FormLabel>Effective Date *</FormLabel>
                                 <Popover><PopoverTrigger asChild>
                                     <FormControl>
-                                        <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
+                                        <Button variant={"outline"} className={cn("pl-3 text-left font-normal w-full", !field.value && "text-muted-foreground")}>
                                             {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                         </Button>
