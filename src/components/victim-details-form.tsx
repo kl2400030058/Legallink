@@ -286,10 +286,53 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
   return (
     <Card className="w-full mx-auto shadow-lg">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold font-headline">Legal Notice Details</CardTitle>
-        <CardDescription>
-        Fill out the guarantor and notice details below. All fields marked with * are required.
-        </CardDescription>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <CardTitle className="text-2xl font-bold font-headline">Legal Notice Details</CardTitle>
+                <CardDescription>
+                Fill out the guarantor and notice details below. All fields marked with * are required.
+                </CardDescription>
+            </div>
+            <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
+                <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                    <DialogTitle>Parse Case Details from Text</DialogTitle>
+                    <DialogDescription>
+                        Paste the raw text of your case below, upload a document, or use your voice to dictate the details. The AI will attempt to extract the information and fill out the form for you.
+                    </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <Textarea 
+                            placeholder="Paste your case details here or use the microphone to speak..." 
+                            className="h-64"
+                            value={caseText}
+                            onChange={(e) => setCaseText(e.target.value)}
+                        />
+                        <div className='flex items-center gap-2'>
+                            <Label htmlFor="parse-file-upload" className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer")}>
+                                <FileUp className="mr-2 h-4 w-4" /> Upload File
+                            </Label>
+                            <Input id="parse-file-upload" type="file" className="hidden" accept=".txt,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleParseFile} />
+                            <span className="text-xs text-muted-foreground">.txt, .doc, .docx</span>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                    <Button type="button" variant="outline" onClick={handleVoiceInput}>
+                            {isListening ? <MicOff className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}
+                            {isListening ? 'Stop Listening' : 'Use Voice'}
+                        </Button>
+                    <DialogClose asChild>
+                        <Button type="button" variant="secondary">
+                            Cancel
+                        </Button>
+                    </DialogClose>
+                    <Button onClick={handleParseAndFill} disabled={isParsing}>
+                        {isParsing ? 'Parsing...' : 'Parse and Fill Form'}
+                    </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -559,49 +602,10 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                 </div>
 
                 <div className="col-span-1 md:col-span-2 mt-4 flex flex-col sm:flex-row gap-4">
-                     <Dialog open={isParseDialogOpen} onOpenChange={setIsParseDialogOpen}>
-                        <Button variant="outline" onClick={() => setIsParseDialogOpen(true)} className="w-full">
-                            <TestTubeDiagonal className="mr-2 h-4 w-4" />
-                            Parse from Text
-                        </Button>
-                        <DialogContent className="sm:max-w-[600px]">
-                            <DialogHeader>
-                            <DialogTitle>Parse Case Details from Text</DialogTitle>
-                            <DialogDescription>
-                                Paste the raw text of your case below, upload a document, or use your voice to dictate the details. The AI will attempt to extract the information and fill out the form for you.
-                            </DialogDescription>
-                            </DialogHeader>
-                            <div className="grid gap-4 py-4">
-                                <Textarea 
-                                    placeholder="Paste your case details here or use the microphone to speak..." 
-                                    className="h-64"
-                                    value={caseText}
-                                    onChange={(e) => setCaseText(e.target.value)}
-                                />
-                                <div className='flex items-center gap-2'>
-                                    <Label htmlFor="parse-file-upload" className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer")}>
-                                        <FileUp className="mr-2 h-4 w-4" /> Upload File
-                                    </Label>
-                                    <Input id="parse-file-upload" type="file" className="hidden" accept=".txt,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleParseFile} />
-                                    <span className="text-xs text-muted-foreground">.txt, .doc, .docx</span>
-                                </div>
-                            </div>
-                            <DialogFooter>
-                            <Button type="button" variant="outline" onClick={handleVoiceInput}>
-                                    {isListening ? <MicOff className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}
-                                    {isListening ? 'Stop Listening' : 'Use Voice'}
-                                </Button>
-                            <DialogClose asChild>
-                                <Button type="button" variant="secondary">
-                                    Cancel
-                                </Button>
-                            </DialogClose>
-                            <Button onClick={handleParseAndFill} disabled={isParsing}>
-                                {isParsing ? 'Parsing...' : 'Parse and Fill Form'}
-                            </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
+                    <Button type="button" variant="outline" onClick={() => setIsParseDialogOpen(true)} className="w-full sm:w-auto">
+                        <TestTubeDiagonal className="mr-2 h-4 w-4" />
+                        Parse from Text
+                    </Button>
                     <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
                          {isLoading ? 'Generating...' : 'Generate Legal Notice'}
                     </Button>

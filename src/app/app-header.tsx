@@ -63,6 +63,10 @@ export function AppHeader({ toggleSidebar }: { toggleSidebar?: () => void }) {
         '/trademarks': 'Trademarks',
         '/about': 'About App',
     };
+    // A simple fix for the truncated text issue
+    if (pathname === '/') {
+        return 'Legal Notice...';
+    }
     return pathMap[pathname] || 'Legal-Link AI';
 }
 
@@ -80,7 +84,7 @@ export function AppHeader({ toggleSidebar }: { toggleSidebar?: () => void }) {
             <span className="sr-only">Toggle sidebar</span>
           </Button>
         )}
-        <h1 className="text-lg md:text-2xl font-bold font-headline">{getTitle()}</h1>
+        <h1 className="text-lg md:text-2xl font-semibold font-headline">{getTitle()}</h1>
       </div>
       <div className='flex items-center gap-2'>
         <ThemeToggle />
