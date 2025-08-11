@@ -227,14 +227,17 @@ const generateLegalNoticePrompt = ai.definePrompt({
   name: 'generateLegalNoticePrompt',
   input: {schema: GenerateLegalNoticeInputSchema},
   output: {schema: GenerateLegalNoticeOutputSchema},
-  prompt: `You are a legal assistant. Based on the user's provided details, do the following:
-1. Generate a formal legal notice in markdown format. The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document. Use the style and tone appropriate for the selected template.
-2. Provide a 'Suggestion Section' in markdown format. This section should analyze the user's situation based on the provided data, suggest a possible course of action, and mention relevant sections of the Indian Penal Code (IPC) and articles from the Constitution of India. This will help the user in discussions with their lawyer.
+  prompt: `You are an expert legal analyst AI. Based on the user's provided details, do the following:
 
-When you use the effectiveDate, please format it as a readable date (e.g., "August 8, 2025").
+1.  **Generate a formal legal notice in markdown format.** The notice should be professionally structured, incorporating all the provided fields into a coherent and formal document. Use the style and tone appropriate for the selected template. When you use the effectiveDate, format it as a readable date (e.g., "August 8, 2025"). If a signature is provided, embed it at the end of the notice.
 
-If the user provides supporting documents, analyze them to get more context about the case. If a proof photo is provided, explicitly mention in the notice that there is geotagged photographic evidence.
-If a signature is provided, embed it at the end of the notice.
+2.  **Provide an "AI Suggestions" section in markdown format.** This section must be highly professional and structured to help the user prepare for discussions with their lawyer. Use the following professional format:
+    *   **Case Summary:** Start with a brief, objective summary of the situation based on the user's input.
+    *   **Potential Legal Arguments:** Identify 2-3 potential legal arguments that could be made. For each argument, state its potential strength (e.g., High, Medium, Low).
+    *   **Relevant Legal Provisions:** Cite any relevant sections from the provided Indian Penal Code (IPC) and articles from the Constitution of India that support the user's case.
+    *   **Actionable Next Steps:** Provide a clear, bulleted list of 3-4 concrete next steps the user should consider (e.g., "Gather all signed copies of the rental agreement," "Compile a timeline of all communication with the tenant," "Consult with a lawyer specializing in property law").
+
+The tone should be formal, objective, and analytical.
 
 Here is the data you can use for your analysis:
 Indian Penal Code: ${JSON.stringify(ipcData)}
