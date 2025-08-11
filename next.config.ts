@@ -21,10 +21,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  serverActions: {
-    bodySizeLimit: '10mb',
-    serverActions: true,
-  },
 };
 
 export default nextConfig;
