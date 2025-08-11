@@ -51,9 +51,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (process.env.NODE_ENV === 'development') {
         if (!(globalThis as any)._firebaseEmulatorsConnected) {
-            connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-            connectFirestoreEmulator(db, 'localhost', 8080);
-            connectStorageEmulator(storage, "localhost", 9199);
+            try {
+                connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+                connectFirestoreEmulator(db, 'localhost', 8080);
+                connectStorageEmulator(storage, "localhost", 9199);
+            } catch (e) {
+                console.warn("Error connecting to emulators, this is expected in production", e);
+            }
             (globalThis as any)._firebaseEmulatorsConnected = true;
         }
     }
@@ -63,7 +67,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     storageInstance.current = storage;
     setFirebaseReady(true);
 
-  }, []);
+  }, [firebaseReady]);
 
   useEffect(() => {
     if (!firebaseReady) return;
