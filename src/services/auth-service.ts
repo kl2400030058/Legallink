@@ -1,6 +1,6 @@
 
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth, signInWithRedirect } from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDoc, Firestore } from 'firebase/firestore';
 import { z } from 'zod';
 import { getStorage, ref, uploadBytes, getDownloadURL, FirebaseStorage } from 'firebase/storage';
@@ -115,9 +115,6 @@ export async function signInWithGoogle(auth: Auth, db: Firestore, role: string) 
     return user;
   } catch (error: any) {
     if (error.code === 'auth/popup-blocked') {
-        // When the popup is blocked, we fall back to redirect method.
-        // We also save the intended role in session storage to retrieve it after the redirect.
-        sessionStorage.setItem('google_auth_role', role);
         await signInWithRedirect(auth, provider);
         return null;
     }

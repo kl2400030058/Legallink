@@ -2,14 +2,13 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
-import { onAuthStateChanged, User, getRedirectResult } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData, getFirestore, connectFirestoreEmulator, Firestore, setDoc, getDoc } from 'firebase/firestore';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, onSnapshot, DocumentData, getFirestore, Firestore } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
-import { useToast } from './use-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -19,7 +18,6 @@ interface AuthContextType {
   auth: Auth | null;
   db: Firestore | null;
   storage: FirebaseStorage | null;
-  firebaseReady: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -30,16 +28,13 @@ const AuthContext = createContext<AuthContextType>({
     auth: null,
     db: null,
     storage: null,
-    firebaseReady: false,
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [firebaseReady, setFirebaseReady] = useState(false);
   const firebaseRef = useRef<{ app: FirebaseApp, auth: Auth, db: Firestore, storage: FirebaseStorage } | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     if (firebaseRef.current) return;
@@ -50,6 +45,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const storage = getStorage(app);
 
     if (process.env.NODE_ENV === 'development') {
+        //This check is to prevent errors on hot reloads
         if (!(globalThis as any)._firebaseEmulatorsConnected) {
             try {
                 connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
@@ -63,47 +59,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     
     firebaseRef.current = { app, auth, db, storage };
-    setFirebaseReady(true);
     
-    // Handle redirect result from Google Sign-In
-    getRedirectResult(auth)
-      .then(async (result) => {
-        if (result) {
-            const user = result.user;
-            const role = sessionStorage.getItem('google_auth_role');
-            sessionStorage.removeItem('google_auth_role'); // Clean up
+    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+        setUser(authUser);
+        setLoading(false);
+    });
 
-            if (user && role) {
-                const userDocRef = doc(db, 'users', user.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (!userDoc.exists()) {
-                    await setDoc(userDocRef, {
-                        uid: user.uid,
-                        name: user.displayName,
-                        email: user.email,
-                        phone: user.phoneNumber || '',
-                        role: role,
-                        createdAt: new Date().toISOString(),
-                    });
-                }
-                 toast({ title: "Signed In", description: `Welcome back, ${user.displayName}!`});
-            }
-        }
-      })
-      .catch((error) => {
-        console.error("Google sign-in redirect error:", error);
-        toast({ title: "Sign-in Error", description: error.message, variant: "destructive" });
-      })
-      .finally(() => {
-         const unsubscribe = onAuthStateChanged(auth, (authUser) => {
-            setUser(authUser);
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-      });
-
-  }, [toast]);
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (!user || !firebaseRef.current) {
@@ -150,7 +113,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     auth: firebaseRef.current?.auth || null,
     db: firebaseRef.current?.db || null,
     storage: firebaseRef.current?.storage || null,
-    firebaseReady,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
