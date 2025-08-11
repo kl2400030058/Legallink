@@ -63,10 +63,6 @@ export function AppHeader({ toggleSidebar }: { toggleSidebar?: () => void }) {
         '/trademarks': 'Trademarks',
         '/about': 'About App',
     };
-    // A simple fix for the truncated text issue
-    if (pathname === '/') {
-        return 'Legal Notice...';
-    }
     return pathMap[pathname] || 'Legal-Link AI';
 }
 
