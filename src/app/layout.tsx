@@ -64,7 +64,9 @@ function AppContent({ children }: { children: React.ReactNode }) {
         <AppHeader toggleSidebar={toggleSidebar} />
         <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
           <NetworkStatus />
-          {children}
+           <div className="w-full max-w-7xl mx-auto">
+              {children}
+            </div>
            {user && <ChatWidget />}
         </main>
       </div>
