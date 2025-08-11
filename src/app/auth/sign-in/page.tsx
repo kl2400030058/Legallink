@@ -19,7 +19,7 @@ export default function SignInPage() {
           <div className="mx-auto mb-4">
             <Gavel className="h-16 w-16 text-primary" />
           </div>
-          <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
+          <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
           <CardDescription>Select your role and sign in to your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -42,9 +42,7 @@ export default function SignInPage() {
               <SignInForm role="lawyer" />
             </TabsContent>
             <TabsContent value="server" className="mt-4">
-                <div className="text-center p-4 text-muted-foreground">
-                    Server access is restricted. Please contact your administrator.
-                </div>
+              <SignInForm role="server" />
             </TabsContent>
           </Tabs>
         </CardContent>
@@ -57,6 +55,7 @@ export default function SignInPage() {
             </p>
         </CardFooter>
       </Card>
+      <div id="recaptcha-container"></div>
     </div>
   );
 }

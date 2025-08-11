@@ -1,7 +1,7 @@
 
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth, signInWithRedirect } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc, Firestore } from 'firebase/firestore';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth, signInWithRedirect, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signInWithCredential, PhoneAuthProvider } from 'firebase/auth';
+import { getFirestore, doc, setDoc, getDoc, Firestore, collection, query, where, getDocs } from 'firebase/firestore';
 import { z } from 'zod';
 import { getStorage, ref, uploadBytes, getDownloadURL, FirebaseStorage } from 'firebase/storage';
 
@@ -11,7 +11,7 @@ const SignUpSchema = z.object({
   email: z.string().email(),
   phone: z.string(),
   password: z.string(),
-  role: z.enum(['user', 'lawyer', 'server']),
+  role: z.enum(['user', 'lawyer']),
   barCouncilId: z.string().optional(),
 });
 export type SignUpInput = z.infer<typeof SignUpSchema>;
@@ -123,6 +123,67 @@ export async function signInWithGoogle(auth: Auth, db: Firestore, role: string) 
     }
     throw new Error(error.message || 'Failed to sign in with Google.');
   }
+}
+
+const setupRecaptcha = (auth: Auth) => {
+    if (typeof window !== 'undefined') {
+        if (!(window as any).recaptchaVerifier) {
+            (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                'size': 'invisible',
+                'callback': (response: any) => {
+                    // reCAPTCHA solved, allow signInWithPhoneNumber.
+                }
+            });
+        }
+        return (window as any).recaptchaVerifier;
+    }
+    return null;
+}
+
+export async function sendOtp(auth: Auth, phoneNumber: string) {
+    const appVerifier = setupRecaptcha(auth);
+    if (!appVerifier) {
+        throw new Error("Recaptcha verifier not available.");
+    }
+    try {
+        const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+        return confirmationResult;
+    } catch (error: any) {
+        console.error("Error sending OTP:", error);
+        throw new Error(error.message || 'Failed to send OTP.');
+    }
+}
+
+
+export async function verifyOtp(confirmationResult: ConfirmationResult, otp: string, db: Firestore, role: string) {
+    try {
+        const result = await confirmationResult.confirm(otp);
+        const user = result.user;
+
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+
+        if (userDoc.exists()) {
+             if (userDoc.data()?.role !== role) {
+                await user.delete(); // Or handle differently
+                throw new Error(`This phone number is already registered as a ${userDoc.data()?.role}.`);
+            }
+        } else {
+             await setDoc(userDocRef, {
+                uid: user.uid,
+                phone: user.phoneNumber,
+                role: role,
+                createdAt: new Date().toISOString(),
+            });
+        }
+
+        return user;
+    } catch (error: any) {
+        if (error.code === 'auth/invalid-verification-code') {
+            throw new Error('Invalid OTP. Please try again.');
+        }
+        throw new Error(error.message || 'Failed to verify OTP.');
+    }
 }
 
 

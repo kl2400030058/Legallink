@@ -29,7 +29,9 @@ function AppContent({ children }: { children: React.ReactNode }) {
   };
   
   const authRoutes = ['/auth/sign-in', '/auth/sign-up'];
-  if (authRoutes.includes(pathname)) {
+  const isAuthRoute = authRoutes.includes(pathname);
+
+  if (isAuthRoute) {
     return <main>{children}</main>;
   }
 
@@ -58,7 +60,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
             />
        </div>
 
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out md:ml-64")}>
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", "md:ml-64")}>
         <AppHeader toggleSidebar={toggleSidebar} />
         <main className="flex-grow overflow-y-auto p-4 md:p-6 relative">
           <NetworkStatus />

@@ -28,7 +28,7 @@ const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   phone: z.string().min(10, { message: "Phone number must be at least 10 digits." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-  role: z.enum(["user", "lawyer", "server"], { required_error: "You must select a role."}),
+  role: z.enum(["user", "lawyer"], { required_error: "You must select a role."}),
   barCouncilId: z.string().optional(),
 }).refine(data => {
     if (data.role === 'lawyer') {
@@ -72,9 +72,9 @@ export function SignUpForm() {
       await createUser(auth, db, values)
       toast({
         title: "Success",
-        description: "Your account has been created.",
+        description: "Your account has been created. Please sign in.",
       })
-      router.push("/")
+      router.push("/auth/sign-in")
     } catch (error: any) {
       toast({
         title: "Error",
@@ -138,7 +138,7 @@ export function SignUpForm() {
                 </FormItem>
               )}
             />
-            <div className="flex items-start gap-2 p-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md">
+            <div className="flex items-start gap-2 p-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md dark:bg-amber-900/20 dark:text-amber-500 dark:border-amber-800">
                 <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>For verification purposes, your professional ID will be validated. This is to ensure the security and integrity of the platform.</span>
             </div>
@@ -149,7 +149,7 @@ export function SignUpForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>Full Name</FormLabel>
               <FormControl>
                 <Input placeholder="John Doe" {...field} />
               </FormControl>
@@ -177,7 +177,7 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>Phone Number</FormLabel>
               <FormControl>
-                <Input placeholder="1234567890" {...field} />
+                <Input placeholder="+91 1234567890" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

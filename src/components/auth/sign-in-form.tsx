@@ -15,16 +15,28 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
-import { signInUser, signInWithGoogle } from "@/services/auth-service"
+import { signInUser, signInWithGoogle, sendOtp, verifyOtp } from "@/services/auth-service"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
+import { ConfirmationResult } from "firebase/auth"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
-const formSchema = z.object({
+
+const emailSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(1, { message: "Password is required." }),
   barCouncilId: z.string().optional(),
 })
+
+const phoneSchema = z.object({
+    phone: z.string().min(10, "Please enter a valid phone number."),
+    otp: z.string().optional(),
+});
+
+
+const formSchema = z.union([emailSchema, phoneSchema]);
+
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -58,43 +70,62 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const [signInMethod, setSignInMethod] = useState<'email' | 'phone'>('email');
   const { toast } = useToast()
   const router = useRouter()
   const { auth, db } = useAuth();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema.refine(data => {
+  const form = useForm({
+    resolver: zodResolver(signInMethod === 'email' ? emailSchema.refine(data => {
         if (role === 'lawyer') return !!data.barCouncilId;
         return true;
     }, {
         message: "Bar Council ID is required for lawyers.",
         path: ["barCouncilId"]
-    })),
+    }) : phoneSchema),
     defaultValues: {
       email: "",
       password: "",
       barCouncilId: "",
+      phone: "",
+      otp: "",
     },
-  })
+  });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true)
+    setIsLoading(true);
     if (!auth || !db) {
         toast({title: 'Error', description: 'Firebase not initialized.', variant: 'destructive'});
         setIsLoading(false);
         return;
     }
     try {
-      const user = await signInUser(auth, db, { ...values, role })
-      toast({
-        title: "Success",
-        description: `Welcome back, ${user.displayName}!`,
-      })
-      if (role === 'server') {
-        router.push('/server/dashboard');
-      } else {
-        router.push("/")
+      let user;
+      if ('email' in values) {
+        user = await signInUser(auth, db, { ...values, role });
+      } else if (confirmationResult && 'otp' in values && values.otp) {
+        user = await verifyOtp(confirmationResult, values.otp, db, role);
+      } else if ('phone' in values) {
+          const result = await sendOtp(auth, values.phone);
+          setConfirmationResult(result);
+          toast({ title: "OTP Sent", description: "Please check your phone for the verification code." });
+          setIsLoading(false);
+          return;
       }
+
+      if(user) {
+        toast({
+            title: "Success",
+            description: `Welcome back, ${user.displayName || 'User'}!`,
+        })
+        if (role === 'server') {
+            router.push('/server/dashboard');
+        } else {
+            router.push("/")
+        }
+      }
+      
     } catch (error: any) {
       toast({
         title: "Error",
@@ -166,52 +197,42 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
           </span>
         </div>
       </div>
-    
+      
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="name@example.com" {...field} disabled={isGoogleLoading || isLoading} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Password</FormLabel>
-                <FormControl>
-                  <Input type="password" placeholder="••••••••" {...field} disabled={isGoogleLoading || isLoading} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {role === 'lawyer' && (
-             <FormField
-                control={form.control}
-                name="barCouncilId"
-                render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Bar Council ID</FormLabel>
-                    <FormControl>
-                    <Input placeholder="Enter your professional ID" {...field} disabled={isGoogleLoading || isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                </FormItem>
-                )}
-            />
+            <Tabs value={signInMethod} onValueChange={(val) => setSignInMethod(val as 'email' | 'phone')} className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="email">Email</TabsTrigger>
+                    <TabsTrigger value="phone">Phone</TabsTrigger>
+                </TabsList>
+                <TabsContent value="email" className="space-y-4 mt-4">
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                        <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="name@example.com" {...field} disabled={isGoogleLoading || isLoading} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="password" render={({ field }) => (
+                        <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} disabled={isGoogleLoading || isLoading} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </TabsContent>
+                <TabsContent value="phone" className="space-y-4 mt-4">
+                    <FormField control={form.control} name="phone" render={({ field }) => (
+                        <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="+91 1234567890" {...field} disabled={isGoogleLoading || isLoading || !!confirmationResult} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    {confirmationResult && (
+                         <FormField control={form.control} name="otp" render={({ field }) => (
+                            <FormItem><FormLabel>OTP</FormLabel><FormControl><Input placeholder="Enter 6-digit OTP" {...field} disabled={isGoogleLoading || isLoading} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    )}
+                </TabsContent>
+            </Tabs>
+          
+          {signInMethod === 'email' && role === 'lawyer' && (
+             <FormField control={form.control} name="barCouncilId" render={({ field }) => (
+                <FormItem><FormLabel>Bar Council ID</FormLabel><FormControl><Input placeholder="Enter your professional ID" {...field} disabled={isGoogleLoading || isLoading} /></FormControl><FormMessage /></FormItem>
+             )} />
           )}
+
           <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
-            {isLoading ? 'Signing In...' : 'Sign In with Email'}
+            {isLoading ? 'Loading...' : confirmationResult ? 'Verify OTP & Sign In' : signInMethod === 'phone' ? 'Send OTP' : 'Sign In'}
           </Button>
         </form>
       </Form>
