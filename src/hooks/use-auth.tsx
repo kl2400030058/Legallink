@@ -2,13 +2,14 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData, getFirestore, connectFirestoreEmulator, Firestore, enableIndexedDbPersistence } from 'firebase/firestore';
+import { onAuthStateChanged, User, getRedirectResult } from 'firebase/auth';
+import { doc, onSnapshot, DocumentData, getFirestore, connectFirestoreEmulator, Firestore, setDoc, getDoc } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
+import { useToast } from './use-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -38,6 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [firebaseReady, setFirebaseReady] = useState(false);
   const firebaseRef = useRef<{ app: FirebaseApp, auth: Auth, db: Firestore, storage: FirebaseStorage } | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (firebaseRef.current) return;
@@ -63,13 +65,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     firebaseRef.current = { app, auth, db, storage };
     setFirebaseReady(true);
     
-    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
-        setUser(authUser);
-        setLoading(false);
-    });
+    // Handle redirect result from Google Sign-In
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result) {
+            const user = result.user;
+            const role = sessionStorage.getItem('google_auth_role');
+            sessionStorage.removeItem('google_auth_role'); // Clean up
 
-    return () => unsubscribe();
-  }, []);
+            if (user && role) {
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userDocRef);
+                if (!userDoc.exists()) {
+                    await setDoc(userDocRef, {
+                        uid: user.uid,
+                        name: user.displayName,
+                        email: user.email,
+                        phone: user.phoneNumber || '',
+                        role: role,
+                        createdAt: new Date().toISOString(),
+                    });
+                }
+                 toast({ title: "Signed In", description: `Welcome back, ${user.displayName}!`});
+            }
+        }
+      })
+      .catch((error) => {
+        console.error("Google sign-in redirect error:", error);
+        toast({ title: "Sign-in Error", description: error.message, variant: "destructive" });
+      })
+      .finally(() => {
+         const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+            setUser(authUser);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+      });
+
+  }, [toast]);
 
   useEffect(() => {
     if (!user || !firebaseRef.current) {
