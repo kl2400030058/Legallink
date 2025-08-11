@@ -41,6 +41,19 @@ export const GenerateLegalNoticeInputSchema = z.object({
   previousNoticeDate: z.string().optional(),
   preliminaryObjections: z.string().optional(),
   replyOnMerits: z.string().optional(),
+  
+  // Fields for 'classic-advocate' template
+  lawFirmName: z.string().optional(),
+  lawyerName: z.string().optional(),
+  lawyerQualifications: z.string().optional(),
+  courtName: z.string().optional(),
+  senderAdvocateEmail: z.string().optional(),
+  refNumber: z.string().optional(),
+  clientFatherName: z.string().optional(),
+  clientAddress: z.string().optional(),
+  numberedListBody: z.string().optional(),
+  officeAddress: z.string().optional(),
+  lawFirmLogoUrl: z.string().optional(),
 });
 
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;

@@ -32,6 +32,7 @@ const noticeTemplates = [
     { id: 'final-warning', name: 'Final Warning Notice' },
     { id: 'data-driven-notice', name: 'Data-Driven Detailed Notice' },
     { id: 'reply-cum-legal-notice', name: 'Reply-cum-Legal Notice' },
+    { id: 'classic-advocate', name: 'Classic Advocate Notice' },
 ]
 
 interface LegalNoticeFormProps {
@@ -53,6 +54,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
     const [proofPhoto, setProofPhoto] = useState<File | null>(null);
+    const [lawFirmLogo, setLawFirmLogo] = useState<File | null>(null);
     const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
     const [geo, setGeo] = useState<{lat: number, long: number} | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -135,6 +137,18 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
         setProofPhoto(null);
         setGeo(null);
         const input = document.getElementById('proof-photo') as HTMLInputElement;
+        if(input) input.value = '';
+    }
+    
+    const handleLawFirmLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (event.target.files && event.target.files.length > 0) {
+            setLawFirmLogo(event.target.files[0]);
+        }
+    };
+
+    const removeLawFirmLogo = () => {
+        setLawFirmLogo(null);
+        const input = document.getElementById('law-firm-logo') as HTMLInputElement;
         if(input) input.value = '';
     }
 
@@ -426,7 +440,7 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                         </FormItem>
                     )} />
 
-                    {selectedTemplate === 'reply-cum-legal-notice' ? (
+                    {selectedTemplate === 'reply-cum-legal-notice' && (
                         <Accordion type="single" collapsible defaultValue='item-1' className="w-full">
                             <AccordionItem value="item-1">
                                 <AccordionTrigger>Advocate & Reply Details</AccordionTrigger>
@@ -463,15 +477,68 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
-                    ) : null}
+                    )}
+                    
+                    {selectedTemplate === 'classic-advocate' && (
+                        <Accordion type="single" collapsible defaultValue='item-1' className="w-full">
+                            <AccordionItem value="item-1">
+                                <AccordionTrigger>Advocate & Classic Notice Details</AccordionTrigger>
+                                <AccordionContent>
+                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                                         <FormField control={form.control} name="lawFirmName" render={({ field }) => (
+                                            <FormItem><FormLabel>Law Firm Name</FormLabel><FormControl><Input placeholder="e.g. AB Associates" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="lawyerName" render={({ field }) => (
+                                            <FormItem><FormLabel>Lawyer Name</FormLabel><FormControl><Input placeholder="e.g. Arun Bansal" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="lawyerQualifications" render={({ field }) => (
+                                            <FormItem><FormLabel>Lawyer Qualifications</FormLabel><FormControl><Input placeholder="e.g. LLM, ADVOCATE" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="courtName" render={({ field }) => (
+                                            <FormItem><FormLabel>Court Name</FormLabel><FormControl><Input placeholder="e.g. PUNJAB AND HARYANA HIGH COURT" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="senderAdvocatePhone" render={({ field }) => (
+                                            <FormItem><FormLabel>Advocate Phone</FormLabel><FormControl><Input placeholder="e.g. +91-978-001-9046" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="senderAdvocateEmail" render={({ field }) => (
+                                            <FormItem><FormLabel>Advocate Email</FormLabel><FormControl><Input placeholder="e.g. arunbnsal@gmail.com" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="refNumber" render={({ field }) => (
+                                            <FormItem><FormLabel>Reference Number</FormLabel><FormControl><Input placeholder="e.g. AJ/2016/LN" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="clientFatherName" render={({ field }) => (
+                                            <FormItem><FormLabel>Client's Father's Name</FormLabel><FormControl><Input placeholder="e.g. Lal Chand" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="clientAddress" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Client's Address</FormLabel><FormControl><Textarea placeholder="e.g. Village Dhamomajra, Near 24 no. Phatak, Patiala" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="officeAddress" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Office Address</FormLabel><FormControl><Textarea placeholder="e.g. Chamber No. 117, Ground Floor, Mahatma Gandhi Complex, District Courts, Patiala" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <div className="space-y-2">
+                                            <Label htmlFor="law-firm-logo">Law Firm Logo</Label>
+                                            <Input id="law-firm-logo" type="file" accept="image/*" onChange={handleLawFirmLogoChange} />
+                                            {lawFirmLogo && (
+                                                <div className="text-sm text-muted-foreground flex items-center justify-between p-2 bg-muted rounded-md"><span className='flex items-center gap-1'><Paperclip className="w-4 h-4"/>{lawFirmLogo.name}</span> <Button variant="ghost" size="icon" onClick={removeLawFirmLogo}><Trash2 className="w-4 h-4" /></Button></div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                    )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField control={form.control} name="purposeOfNotice" render={({ field }) => (
-                            <FormItem><FormLabel>Purpose of Notice *</FormLabel><FormControl><Input placeholder="e.g. Breach of Contract" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="recipientName" render={({ field }) => (
-                            <FormItem><FormLabel>Recipient Name *</FormLabel><FormControl><Input placeholder="e.g. John Doe" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
+                         {selectedTemplate !== 'classic-advocate' ? (
+                            <>
+                                <FormField control={form.control} name="purposeOfNotice" render={({ field }) => (
+                                    <FormItem><FormLabel>Purpose of Notice *</FormLabel><FormControl><Input placeholder="e.g. Breach of Contract" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
+                                 <FormField control={form.control} name="recipientName" render={({ field }) => (
+                                    <FormItem><FormLabel>Recipient Name *</FormLabel><FormControl><Input placeholder="e.g. John Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
+                            </>
+                         ) : null}
                         <FormField control={form.control} name="effectiveDate" render={({ field }) => (
                             <FormItem className="flex flex-col"><FormLabel>Effective Date *</FormLabel>
                                 <Popover><PopoverTrigger asChild>
@@ -493,43 +560,60 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                                 </Popover><FormMessage />
                             </FormItem>
                         )} />
-                        <FormField control={form.control} name="subjectMatter" render={({ field }) => (
-                            <FormItem><FormLabel>Subject Matter *</FormLabel><FormControl><Input placeholder="e.g. Failure to pay invoice #123" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <div className="md:col-span-2">
-                             <FormField control={form.control} name="legalBasis" render={({ field }) => (
+                        {selectedTemplate !== 'classic-advocate' ? (
+                            <FormField control={form.control} name="subjectMatter" render={({ field }) => (
+                                <FormItem><FormLabel>Subject Matter *</FormLabel><FormControl><Input placeholder="e.g. Failure to pay invoice #123" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                        ) : null }
+                    </div>
+
+                    {selectedTemplate !== 'classic-advocate' ? (
+                         <div className="grid grid-cols-1 gap-6">
+                            <div className="md:col-span-2">
+                                <FormField control={form.control} name="legalBasis" render={({ field }) => (
+                                    <FormItem>
+                                        <div className="flex justify-between items-center">
+                                            <FormLabel>Legal Basis *</FormLabel>
+                                            <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('legalBasis', 'legalBasis')} disabled={!!isEnhancing}>
+                                                {isEnhancing === 'legalBasis' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
+                                            </Button>
+                                        </div>
+                                        <FormControl><Textarea placeholder="e.g. The agreement signed on 2024-01-01, clause 5." {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                            </div>
+                            <div className="md:col-span-2">
+                                <FormField control={form.control} name="requiredActions" render={({ field }) => (
                                 <FormItem>
-                                    <div className="flex justify-between items-center">
-                                        <FormLabel>Legal Basis *</FormLabel>
-                                        <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('legalBasis', 'legalBasis')} disabled={!!isEnhancing}>
-                                            {isEnhancing === 'legalBasis' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
-                                        </Button>
-                                    </div>
-                                    <FormControl><Textarea placeholder="e.g. The agreement signed on 2024-01-01, clause 5." {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )} />
-                        </div>
-                        <div className="md:col-span-2">
-                            <FormField control={form.control} name="requiredActions" render={({ field }) => (
-                               <FormItem>
-                                    <div className="flex justify-between items-center">
-                                        <FormLabel>Required Actions *</FormLabel>
-                                        <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('requiredActions', 'requiredActions')} disabled={!!isEnhancing}>
-                                            {isEnhancing === 'requiredActions' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
-                                        </Button>
-                                    </div>
-                                    <FormControl><Textarea placeholder="e.g. Immediate payment of the outstanding amount of $5,000." {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )} />
-                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <FormLabel>Required Actions *</FormLabel>
+                                            <Button type="button" variant="ghost" size="sm" onClick={() => handleEnhance('requiredActions', 'requiredActions')} disabled={!!isEnhancing}>
+                                                {isEnhancing === 'requiredActions' ? 'Enhancing...' : <><Wand2 className="mr-2 h-4 w-4" /> Enhance with AI</>}
+                                            </Button>
+                                        </div>
+                                        <FormControl><Textarea placeholder="e.g. Immediate payment of the outstanding amount of $5,000." {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                            </div>
+                         </div>
+                    ) : (
+                         <FormField control={form.control} name="numberedListBody" render={({ field }) => (
+                            <FormItem><FormLabel>Reasons / Body (as HTML list items) *</FormLabel><FormControl><Textarea rows={6} placeholder="<li>That you have failed to...</li><li>That my client is entitled to...</li>" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    )}
+                   
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="responseDeadline" render={({ field }) => (
                             <FormItem><FormLabel>Response Deadline *</FormLabel><FormControl><Input placeholder="e.g. 15 days from receipt of this notice" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
-                        <FormField control={form.control} name="consequencesOfNonResponse" render={({ field }) => (
-                            <FormItem><FormLabel>Consequences of Non-Response *</FormLabel><FormControl><Textarea placeholder="e.g. Commencement of legal proceedings without further notice." {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
+                        {selectedTemplate !== 'classic-advocate' && (
+                             <FormField control={form.control} name="consequencesOfNonResponse" render={({ field }) => (
+                                <FormItem><FormLabel>Consequences of Non-Response *</FormLabel><FormControl><Textarea placeholder="e.g. Commencement of legal proceedings without further notice." {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                        )}
                     </div>
 
                      <Accordion type="single" collapsible className="w-full">

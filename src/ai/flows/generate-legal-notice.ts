@@ -219,6 +219,78 @@ Sincerely,
 <strong>{{senderAdvocateName}}</strong><br>
 (Advocate)
 {{/if}}
+`,
+ 'classic-advocate': `
+<div style="font-family: 'Times New Roman', serif; border: 1px solid black; padding: 2rem;">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid black; padding-bottom: 1rem;">
+        <div>
+            {{#if lawFirmLogoUrl}}
+                <img src="{{lawFirmLogoUrl}}" alt="Law Firm Logo" style="height: 80px; width: auto;">
+            {{else}}
+                <div style="height: 80px; width: 80px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #888;">Logo</div>
+            {{/if}}
+        </div>
+        <div style="text-align: center;">
+            <h2 style="margin: 0; font-size: 1.5rem; font-weight: bold;">{{lawFirmName}}</h2>
+            <h3 style="margin: 0; font-size: 1.2rem; font-weight: bold;">{{lawyerName}}</h3>
+            <p style="margin: 0;">{{lawyerQualifications}}</p>
+            <p style="margin: 0; font-weight: bold;">{{courtName}}</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="margin: 0;"><strong>Contact No:</strong> {{senderAdvocatePhone}}</p>
+            <p style="margin: 0;"><strong>E-mail:</strong> {{senderAdvocateEmail}}</p>
+        </div>
+    </div>
+    
+    <!-- Ref and Date -->
+    <div style="display: flex; justify-content: space-between; padding-top: 1rem;">
+        <p style="margin: 0;"><strong>Ref:</strong> {{refNumber}}</p>
+        <p style="margin: 0;"><strong>Dated:</strong> {{formatDate effectiveDate}}</p>
+    </div>
+
+    <!-- Recipient -->
+    <div style="padding-top: 2rem;">
+        <p style="margin: 0;"><strong>To,</strong></p>
+        <div style="margin-left: 1rem;">
+            {{{recipientAddress}}}
+        </div>
+    </div>
+
+    <!-- Subject -->
+    <div style="padding-top: 2rem;">
+        <p style="margin: 0;"><strong>Subject:</strong> <u>Legal Notice.</u></p>
+    </div>
+
+    <!-- Body -->
+    <div style="padding-top: 2rem;">
+        <p>Under the instructions of my client, <strong>{{guarantorName}}</strong>, s/o {{clientFatherName}} R/o {{clientAddress}}, I hereby serve upon you with the following legal notice:-</p>
+        
+        <ol style="list-style-type: decimal; padding-left: 2rem;">
+            {{{numberedListBody}}}
+        </ol>
+
+        <p>You are hereby requested to comply with the above-mentioned requirements within a period of <strong>{{responseDeadline}}</strong> from the receipt of this legal notice, failing which my client shall be constrained to file appropriate legal proceedings against you in the competent court of law, and in that event, you shall be liable for all the costs and consequences thereof.</p>
+    </div>
+    
+    <!-- Footer -->
+    <div style="border-top: 1px dotted black; padding-top: 1rem; margin-top: 3rem; text-align: center;">
+        <h4 style="margin: 0; font-weight: bold;">-OFFICE-</h4>
+        <p style="margin: 0;">{{officeAddress}}</p>
+    </div>
+    
+    <!-- Signature -->
+     <div style="margin-top: 3rem; text-align: right;">
+        {{#if signatureDataUrl}}
+            <img src="{{signatureDataUrl}}" alt="Signature" style="width: 150px; height: auto;" />
+            <p style="margin: 0;"><strong>({{lawyerName}})</strong></p>
+            <p style="margin: 0;">Advocate</p>
+        {{else}}
+             <p style="margin: 0; padding-top: 3rem;"><strong>({{lawyerName}})</strong></p>
+             <p style="margin: 0;">Advocate</p>
+        {{/if}}
+    </div>
+</div>
 `
 };
 
@@ -275,6 +347,17 @@ Here are the details for the legal notice:
 - Previous Notice Date: {{{previousNoticeDate}}}
 - Preliminary Objections: {{{preliminaryObjections}}}
 - Reply on Merits: {{{replyOnMerits}}}
+- Law Firm Name: {{{lawFirmName}}}
+- Lawyer Name: {{{lawyerName}}}
+- Lawyer Qualifications: {{{lawyerQualifications}}}
+- Court Name: {{{courtName}}}
+- Sender Advocate Email: {{{senderAdvocateEmail}}}
+- Reference Number: {{{refNumber}}}
+- Client's Father's Name: {{{clientFatherName}}}
+- Client's Address: {{{clientAddress}}}
+- Numbered List Body: {{{numberedListBody}}}
+- Office Address: {{{officeAddress}}}
+- Law Firm Logo URL: {{{lawFirmLogoUrl}}}
 
 
 {{#if fileUrls}}
@@ -313,4 +396,3 @@ const generateLegalNoticeFlow = ai.defineFlow(
     return output;
   }
 );
-
