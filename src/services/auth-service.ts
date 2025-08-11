@@ -55,6 +55,9 @@ export async function createUser(auth: Auth, db: Firestore, input: SignUpInput) 
     if (error.code === 'auth/email-already-in-use') {
         throw new Error('This email address is already in use.');
     }
+     if (error.code === 'auth/unauthorized-domain') {
+        throw new Error('This domain is not authorized for this operation. Please authorize it in your Firebase Console under Authentication -> Settings.');
+    }
     throw new Error(error.message || 'Failed to create user.');
   }
 }
@@ -84,6 +87,9 @@ export async function signInUser(auth: Auth, db: Firestore, input: SignInInput) 
     } catch (error: any) {
          if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             throw new Error('Invalid email or password.');
+        }
+         if (error.code === 'auth/unauthorized-domain') {
+            throw new Error('This domain is not authorized for this operation. Please authorize it in your Firebase Console under Authentication -> Settings.');
         }
         throw new Error(error.message || 'Failed to sign in.');
     }
@@ -124,6 +130,9 @@ export async function signInWithGoogle(auth: Auth, db: Firestore, role: string) 
       // The user closed the popup, so we don't treat this as an error.
       return null;
     }
+    if (error.code === 'auth/unauthorized-domain') {
+        throw new Error('This domain is not authorized for Google Sign-In. Please add it to the authorized domains in your Firebase Console.');
+    }
     throw new Error(error.message || 'Failed to sign in with Google.');
   }
 }
@@ -154,6 +163,9 @@ export async function sendOtp(auth: Auth, phoneNumber: string) {
     } catch (error: any) {
         if (error.code === 'auth/operation-not-allowed') {
             throw new Error('Phone sign-in is not enabled. Please enable it in your Firebase console under Authentication > Sign-in method.');
+        }
+        if (error.code === 'auth/unauthorized-domain') {
+            throw new Error('This domain is not authorized for phone sign-in. Please add it to the authorized domains in your Firebase Console.');
         }
         console.error("Error sending OTP:", error);
         throw new Error(error.message || 'Failed to send OTP.');

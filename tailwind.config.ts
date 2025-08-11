@@ -16,9 +16,11 @@ export default {
           '0 0 3px hsl(var(--primary) / 0.8)',
           '0 0 8px hsl(var(--primary) / 0.5)',
         ],
-        'glow-logo': [
-            '0 0 3px hsl(var(--logo-color) / 0.8)',
-            '0 0 8px hsl(var(--logo-color) / 0.5)',
+        'glow-logo-primary': [
+            '0 0 5px hsl(var(--logo-color-primary) / 0.8)',
+        ],
+        'glow-logo-secondary': [
+            '0 0 5px hsl(var(--logo-color-secondary) / 0.8)',
         ]
       },
       fontFamily: {

@@ -3,7 +3,7 @@
 
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Gavel } from 'lucide-react';
+import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -18,7 +18,7 @@ export default function SignInPage() {
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
-            <Gavel className="h-16 w-16 text-primary" />
+            <Logo className="h-16 w-16" />
           </div>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
           <CardDescription>Select your role and sign in to your dashboard.</CardDescription>

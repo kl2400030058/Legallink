@@ -11,19 +11,19 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 210 90% 50%;
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 175 75% 40%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 45 93% 57%;
+    --accent-foreground: 24 9.8% 10%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 214.3 31.8% 80%;
     --input: 214.3 31.8% 80%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 217 91% 60%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -32,35 +32,36 @@
     /* Light Theme Sidebar */
     --sidebar-background: 228 60% 98%;
     --sidebar-foreground: 224 71% 4%;
-    --sidebar-primary: 228 83% 60%;
+    --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 228 60% 92%;
     --sidebar-accent-foreground: 224 71% 4%;
     --sidebar-border: 228 44% 88%;
-    --sidebar-ring: 228 83% 60%;
-    --logo-color: 24 95% 53%;
+    --sidebar-ring: 217 91% 60%;
+    --logo-color-primary: 217 91% 60%;
+    --logo-color-secondary: 45 93% 57%;
   }
 
   .dark {
-    --background: 226 25% 10%;
+    --background: 224 30% 10%;
     --foreground: 210 40% 98%;
-    --card: 226 25% 10%;
+    --card: 224 30% 10%;
     --card-foreground: 210 40% 98%;
-    --popover: 226 25% 10%;
+    --popover: 224 30% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 90% 50%;
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 225 27% 15%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 175 75% 45%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 45 93% 57%;
+    --accent-foreground: 24 9.8% 10%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 217.2 32.6% 40%;
     --input: 217.2 32.6% 40%;
-    --ring: 212.7 26.8% 83.9%;
+    --ring: 217 91% 60%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -75,7 +76,8 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 215 20.2% 65.1%;
-    --logo-color: 24 95% 53%;
+    --logo-color-primary: 217 91% 60%;
+    --logo-color-secondary: 45 93% 57%;
   }
 
   /* Custom Themes */
