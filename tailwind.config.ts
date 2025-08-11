@@ -16,12 +16,10 @@ export default {
           '0 0 3px hsl(var(--primary) / 0.8)',
           '0 0 8px hsl(var(--primary) / 0.5)',
         ],
-        'glow-logo-primary': [
-            '0 0 5px hsl(var(--logo-color-primary) / 0.8)',
+        'glow-accent': [
+          '0 0 5px hsl(var(--accent) / 0.8)',
+          '0 0 10px hsl(var(--accent) / 0.5)',
         ],
-        'glow-logo-secondary': [
-            '0 0 5px hsl(var(--logo-color-secondary) / 0.8)',
-        ]
       },
       fontFamily: {
         body: ['PT Sans', 'sans-serif'],
@@ -79,6 +77,10 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+         logo: {
+          'color-primary': 'hsl(var(--logo-color-primary))',
+          'color-secondary': 'hsl(var(--logo-color-secondary))',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',

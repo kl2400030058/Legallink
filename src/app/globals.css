@@ -156,6 +156,6 @@
         transition: transform 0.3s ease-in-out;
     }
     .gavel-group:hover .gavel-icon {
-        transform: scale(1.1);
+        transform: scale(1.1) translate(10px, -5px) rotate(45deg);
     }
 }

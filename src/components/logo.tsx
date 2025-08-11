@@ -1,4 +1,3 @@
-
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
@@ -13,20 +12,19 @@ export function Logo({ className }: { className?: string }) {
                 </defs>
                 
                 <g className="gavel-group">
-                    <g className="gavel-icon group-hover:drop-shadow-glow-accent">
-                         <g transform="translate(10, 0) rotate(45 50 50)">
-                            {/* Gavel Head */}
-                            <path d="M 20,25 L 80,25 C 85,25 85,30 80,30 L 75,45 L 25,45 L 20,30 C 15,30 15,25 20,25 Z" fill="url(#gavel-gradient)" />
-                            {/* Gavel Handle */}
-                            <path d="M 45,45 L 55,45 L 55,75 L 45,75 Z" fill="url(#gavel-gradient)" />
-                         </g>
-                    </g>
-                    {/* Gavel Base */}
+                    {/* Gavel Base (Sound Block) */}
                     <path 
                         className="gavel-base"
                         d="M 15 95 L 85 95 L 90 80 L 10 80 Z"
                         fill="hsl(var(--logo-color-primary) / 0.7)"
                     />
+                    {/* Gavel (Hammer) */}
+                    <g className="gavel-icon group-hover:drop-shadow-glow-accent" transform="translate(10, -5) rotate(45 50 50)">
+                        {/* Gavel Head */}
+                        <path d="M 20,25 L 80,25 C 85,25 85,30 80,30 L 75,45 L 25,45 L 20,30 C 15,30 15,25 20,25 Z" fill="url(#gavel-gradient)" />
+                        {/* Gavel Handle */}
+                        <path d="M 45,45 L 55,45 L 55,75 L 45,75 Z" fill="url(#gavel-gradient)" />
+                    </g>
                 </g>
             </svg>
         </div>
