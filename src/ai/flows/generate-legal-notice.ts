@@ -155,6 +155,70 @@ None.
 Sincerely,
 Legal Counsel for {{guarantorName}}
 {{/if}}
+`,
+    'reply-cum-legal-notice': `
+<div style="display: flex; justify-content: space-between; font-family: 'Times New Roman', serif;">
+    <div>
+        <strong>{{senderAdvocateName}}</strong><br>
+        Advocate<br>
+        Enrl. No. {{senderAdvocateEnrl}}
+    </div>
+    <div>
+        <strong>Office:</strong> {{senderAdvocateOffice}}<br>
+        M. No. {{senderAdvocatePhone}}
+    </div>
+</div>
+<hr style="margin-top: 1rem; margin-bottom: 1rem;">
+<div style="display: flex; justify-content: space-between; font-family: 'Times New Roman', serif;">
+    <div>
+        <strong>To,</strong><br>
+        Adv. {{recipientAdvocateName}}<br>
+        {{recipientAddress}}
+    </div>
+    <div>
+        <strong>Date:</strong> {{formatDate effectiveDate}}
+    </div>
+</div>
+<div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
+    <em>Speed Post / Courier / E-mail</em>
+</div>
+
+<h2 style="text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 2rem;">REPLY-CUM-LEGAL NOTICE</h2>
+
+<strong>Sir/Ma'am,</strong>
+
+<p>My client, <strong>{{guarantorName}}</strong>, (hereinafter referred to as "my client") has placed before me, a legal notice dated {{previousNoticeDate}} sent by you on behalf of <strong>{{recipientName}}</strong> (hereinafter referred to as "your client"), and has instructed to serve upon your client the following reply-cum-legal notice:</p>
+
+<p>That my client, most respectfully submits as under:</p>
+
+<p>At the outset, it is pertinent to mention here that the contents of the notice under reply if not specifically admitted and which are contrary to the records, are deemed to be categorically and vehemently denied.</p>
+
+<h3 style="text-decoration: underline; font-weight: bold; margin-top: 2rem;">PRELIMINARY OBJECTIONS:</h3>
+<ol>
+    {{{preliminaryObjections}}}
+</ol>
+
+<h3 style="text-decoration: underline; font-weight: bold; margin-top: 2rem;">REPLY ON MERITS:</h3>
+<ol>
+    {{{replyOnMerits}}}
+</ol>
+
+<p>This notice is dispatched via {{deliveryRequirements}}.</p>
+
+<p>You are hereby called upon to withdraw your baseless legal notice within {{responseDeadline}} of the receipt of this notice, failing which my client shall be constrained to initiate appropriate legal proceedings against you, at your risk, cost, and consequences.</p>
+
+{{#if signatureDataUrl}}
+<br>
+<img src="{{signatureDataUrl}}" alt="Signature" style="width: 150px; height: auto;" />
+<strong>{{senderAdvocateName}}</strong><br>
+(Advocate)
+{{else}}
+<br><br>
+Sincerely,
+<br>
+<strong>{{senderAdvocateName}}</strong><br>
+(Advocate)
+{{/if}}
 `
 };
 
@@ -199,6 +263,16 @@ Here are the details for the legal notice:
 - Guarantor Name: {{{guarantorName}}}
 - Guarantor Aadhaar Number: {{{guarantorAadhaarNumber}}}
 - Signature Data: {{{signatureDataUrl}}}
+- Sender Advocate Name: {{{senderAdvocateName}}}
+- Sender Advocate Enrollment: {{{senderAdvocateEnrl}}}
+- Sender Advocate Office: {{{senderAdvocateOffice}}}
+- Sender Advocate Phone: {{{senderAdvocatePhone}}}
+- Recipient Advocate Name: {{{recipientAdvocateName}}}
+- Recipient Address: {{{recipientAddress}}}
+- Previous Notice Date: {{{previousNoticeDate}}}
+- Preliminary Objections: {{{preliminaryObjections}}}
+- Reply on Merits: {{{replyOnMerits}}}
+
 
 {{#if fileUrls}}
 Supporting Documents:

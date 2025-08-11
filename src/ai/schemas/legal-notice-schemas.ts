@@ -30,6 +30,17 @@ export const GenerateLegalNoticeInputSchema = z.object({
   proofPhotoUrl: z.string().optional().describe('A URL to the uploaded proof photo.'),
   proofPhotoGeo: z.string().optional().describe('The geolocation data (lat, long) for the proof photo.'),
   signatureDataUrl: z.string().optional().describe("A data URL of the user's signature image."),
+  
+  // Fields for 'reply-cum-legal-notice' template
+  senderAdvocateName: z.string().optional(),
+  senderAdvocateEnrl: z.string().optional(),
+  senderAdvocateOffice: z.string().optional(),
+  senderAdvocatePhone: z.string().optional(),
+  recipientAdvocateName: z.string().optional(),
+  recipientAddress: z.string().optional(),
+  previousNoticeDate: z.string().optional(),
+  preliminaryObjections: z.string().optional(),
+  replyOnMerits: z.string().optional(),
 });
 
 export type GenerateLegalNoticeInput = z.infer<typeof GenerateLegalNoticeInputSchema>;

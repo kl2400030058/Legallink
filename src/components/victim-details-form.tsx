@@ -31,6 +31,7 @@ const noticeTemplates = [
     { id: 'standard-demand', name: 'Standard Demand Notice' },
     { id: 'final-warning', name: 'Final Warning Notice' },
     { id: 'data-driven-notice', name: 'Data-Driven Detailed Notice' },
+    { id: 'reply-cum-legal-notice', name: 'Reply-cum-Legal Notice' },
 ]
 
 interface LegalNoticeFormProps {
@@ -91,6 +92,8 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
         }
     });
     
+    const selectedTemplate = form.watch('templateId');
+
     useEffect(() => {
         if (initialData) {
             form.reset(initialData);
@@ -422,6 +425,45 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
                             <FormMessage />
                         </FormItem>
                     )} />
+
+                    {selectedTemplate === 'reply-cum-legal-notice' ? (
+                        <Accordion type="single" collapsible defaultValue='item-1' className="w-full">
+                            <AccordionItem value="item-1">
+                                <AccordionTrigger>Advocate & Reply Details</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                                        <FormField control={form.control} name="senderAdvocateName" render={({ field }) => (
+                                            <FormItem><FormLabel>Sender's Advocate Name</FormLabel><FormControl><Input placeholder="e.g. ABC DEF" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="senderAdvocateEnrl" render={({ field }) => (
+                                            <FormItem><FormLabel>Sender's Advocate Enrollment No.</FormLabel><FormControl><Input placeholder="e.g. Z-123/45" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="senderAdvocateOffice" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Sender's Advocate Office Address</FormLabel><FormControl><Textarea placeholder="e.g. G-67, Ghar Nagar, Metropolitan City" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="senderAdvocatePhone" render={({ field }) => (
+                                            <FormItem><FormLabel>Sender's Advocate Phone</FormLabel><FormControl><Input placeholder="e.g. 9876543210" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="recipientAdvocateName" render={({ field }) => (
+                                            <FormItem><FormLabel>Recipient's Advocate Name</FormLabel><FormControl><Input placeholder="e.g. ZYX WVU" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="recipientAddress" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Recipient's Full Address</FormLabel><FormControl><Textarea placeholder="e.g. T-101, Office Space, Metropolitan City" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                         <FormField control={form.control} name="previousNoticeDate" render={({ field }) => (
+                                            <FormItem><FormLabel>Previous Notice Date</FormLabel><FormControl><Input placeholder="e.g. 01.01.2024" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="preliminaryObjections" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Preliminary Objections (as HTML list items)</FormLabel><FormControl><Textarea rows={4} placeholder="<li>Objection one...</li><li>Objection two...</li>" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                        <FormField control={form.control} name="replyOnMerits" render={({ field }) => (
+                                            <FormItem className="md:col-span-2"><FormLabel>Reply on Merits (as HTML list items)</FormLabel><FormControl><Textarea rows={4} placeholder="<li>Merit one...</li><li>Merit two...</li>" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )} />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                    ) : null}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="purposeOfNotice" render={({ field }) => (
