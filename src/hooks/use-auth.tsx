@@ -16,28 +16,9 @@ interface AuthContextType {
   profile: UserProfile | null;
   role: 'user' | 'lawyer' | 'server' | null;
   loading: boolean;
-  auth: Auth;
-  db: Firestore;
-  storage: FirebaseStorage;
-}
-
-// Initialize Firebase services outside the component to ensure they are singletons.
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
-
-if (process.env.NODE_ENV === 'development') {
-    if (!(globalThis as any)._firebaseEmulatorsConnected) {
-        try {
-            connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-            connectFirestoreEmulator(db, 'localhost', 8080);
-            connectStorageEmulator(storage, "localhost", 9199);
-        } catch (e) {
-            console.warn("Emulator connection error (expected in production):", e);
-        }
-        (globalThis as any)._firebaseEmulatorsConnected = true;
-    }
+  auth: Auth | null;
+  db: Firestore | null;
+  storage: FirebaseStorage | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -45,31 +26,55 @@ const AuthContext = createContext<AuthContextType>({
     profile: null,
     role: null,
     loading: true,
-    auth,
-    db,
-    storage,
+    auth: null,
+    db: null,
+    storage: null,
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const firebaseRef = useRef<{ app: FirebaseApp, auth: Auth, db: Firestore, storage: FirebaseStorage } | null>(null);
 
   useEffect(() => {
+    if (firebaseRef.current) return;
+
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    if (process.env.NODE_ENV === 'development') {
+        if (!(globalThis as any)._firebaseEmulatorsConnected) {
+            try {
+                connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+                connectFirestoreEmulator(db, 'localhost', 8080);
+                connectStorageEmulator(storage, "localhost", 9199);
+            } catch (e) {
+                console.warn("Emulator connection error (expected on reload):", e);
+            }
+            (globalThis as any)._firebaseEmulatorsConnected = true;
+        }
+    }
+    
+    firebaseRef.current = { app, auth, db, storage };
+    
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
-      setUser(authUser);
-      setLoading(false);
+        setUser(authUser);
+        setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !firebaseRef.current) {
       setProfile(null);
       return;
     }
 
+    const { db } = firebaseRef.current;
     const userDocRef = doc(db, 'users', user.uid);
     const unsubscribeSnapshot = onSnapshot(userDocRef, (docSnapshot) => {
       if (docSnapshot.exists()) {
@@ -105,9 +110,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profile,
     role: profile?.role || null,
     loading,
-    auth,
-    db,
-    storage,
+    auth: firebaseRef.current?.auth || null,
+    db: firebaseRef.current?.db || null,
+    storage: firebaseRef.current?.storage || null,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
