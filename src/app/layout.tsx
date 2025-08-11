@@ -36,7 +36,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
   }
 
   if (isAuthRoute) {
-    return <main>{children}</main>;
+    return <main className="flex justify-center items-center min-h-screen">{children}</main>;
   }
 
   if (!user) {
@@ -60,9 +60,9 @@ function AppContent({ children }: { children: React.ReactNode }) {
             />
        </div>
 
-      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out", "md:ml-64")}>
+      <div className={cn("flex-1 flex flex-col transition-all duration-300 ease-in-out")}>
         <AppHeader toggleSidebar={toggleSidebar} />
-        <main className="flex-grow overflow-y-auto p-4 md:p-6 relative flex justify-center">
+        <main className="flex-grow overflow-y-auto p-4 md:p-6 flex justify-center">
           <NetworkStatus />
            <div className="w-full max-w-7xl">
               {children}
@@ -86,10 +86,6 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
          <link
           href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap"
           rel="stylesheet"
@@ -97,6 +93,10 @@ export default function RootLayout({
          <link
           href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400&display=swap"
           rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+            rel="stylesheet"
         />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>

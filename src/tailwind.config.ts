@@ -16,11 +16,15 @@ export default {
           '0 0 3px hsl(var(--primary) / 0.8)',
           '0 0 8px hsl(var(--primary) / 0.5)',
         ],
+        'glow-accent': [
+          '0 0 5px hsl(var(--accent) / 0.8)',
+          '0 0 10px hsl(var(--accent) / 0.5)',
+        ],
       },
       fontFamily: {
         body: ['PT Sans', 'sans-serif'],
-        headline: ['PT Sans', 'sans-serif'],
-        code: ['monospace'],
+        headline: ['Roboto Slab', 'serif'],
+        code: ['Source Code Pro', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',

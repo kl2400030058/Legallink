@@ -85,16 +85,19 @@
         --primary: 346.8 77.2% 49.8%;
         --primary-foreground: 355.7 100% 97.3%;
         --sidebar-primary: 346.8 77.2% 49.8%;
+        --logo-color-primary: 346.8 77.2% 49.8%;
     }
     .theme-green {
         --primary: 142.1 76.2% 36.3%;
         --primary-foreground: 144.9 80.4% 97.3%;
         --sidebar-primary: 142.1 76.2% 36.3%;
+        --logo-color-primary: 142.1 76.2% 36.3%;
     }
     .theme-violet {
         --primary: 262.1 83.3% 57.8%;
         --primary-foreground: 265.1 89.5% 98.2%;
         --sidebar-primary: 262.1 83.3% 57.8%;
+        --logo-color-primary: 262.1 83.3% 57.8%;
     }
 }
 
