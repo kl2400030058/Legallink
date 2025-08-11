@@ -22,11 +22,14 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group"
 import { User, Briefcase, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/hooks/use-auth"
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
+import 'react-phone-number-input/style.css'
+
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Invalid email address." }),
-  phone: z.string().min(10, { message: "Phone number must be at least 10 digits." }),
+  phone: z.string().refine(isValidPhoneNumber, { message: "Please enter a valid phone number." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   role: z.enum(["user", "lawyer"], { required_error: "You must select a role."}),
   barCouncilId: z.string().optional(),
@@ -174,12 +177,18 @@ export function SignUpForm() {
           control={form.control}
           name="phone"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Phone Number</FormLabel>
-              <FormControl>
-                <Input placeholder="+91 1234567890" {...field} />
-              </FormControl>
-              <FormMessage />
+             <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                    <PhoneInput
+                        international
+                        defaultCountry="IN"
+                        placeholder="Enter phone number"
+                        {...field}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                </FormControl>
+                <FormMessage />
             </FormItem>
           )}
         />

@@ -22,6 +22,8 @@ import { useAuth } from "@/hooks/use-auth"
 import { ConfirmationResult } from "firebase/auth"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Mail, Phone } from 'lucide-react';
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
+import 'react-phone-number-input/style.css'
 
 
 const emailSchema = z.object({
@@ -31,7 +33,7 @@ const emailSchema = z.object({
 })
 
 const phoneSchema = z.object({
-    phone: z.string().min(10, "Please enter a valid phone number."),
+    phone: z.string().refine(isValidPhoneNumber, { message: "Please enter a valid phone number." }),
     otp: z.string().optional(),
 });
 
@@ -216,7 +218,20 @@ export function SignInForm({ role }: { role: 'user' | 'lawyer' | 'server' }) {
                 </TabsContent>
                 <TabsContent value="phone" className="space-y-4 mt-4">
                     <FormField control={form.control} name="phone" render={({ field }) => (
-                        <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="+91 1234567890" {...field} disabled={isGoogleLoading || isLoading || !!confirmationResult} /></FormControl><FormMessage /></FormItem>
+                        <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                                <PhoneInput
+                                    international
+                                    defaultCountry="IN"
+                                    placeholder="Enter phone number"
+                                    {...field}
+                                    disabled={isGoogleLoading || isLoading || !!confirmationResult}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
                     )} />
                     {confirmationResult && (
                          <FormField control={form.control} name="otp" render={({ field }) => (

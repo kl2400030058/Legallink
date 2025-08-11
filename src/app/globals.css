@@ -121,4 +121,21 @@
         -ms-overflow-style: none; /* IE and Edge */
         scrollbar-width: none; /* Firefox */
     }
+
+    /* react-phone-number-input styles */
+    .PhoneInputInput {
+      @apply bg-transparent outline-none;
+    }
+    
+    .PhoneInputCountry {
+      @apply bg-background;
+    }
+
+    .PhoneInputCountrySelect {
+      @apply bg-background border-none outline-none;
+    }
+
+    .PhoneInputCountryIcon {
+       box-shadow: none;
+    }
 }
