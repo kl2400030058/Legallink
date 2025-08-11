@@ -50,6 +50,15 @@ const readFileAsText = (file: File): Promise<string> => {
     });
 };
 
+const readFileAsDataURL = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+};
+
 export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, initialData }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [guarantorPhoto, setGuarantorPhoto] = useState<File | null>(null);
@@ -248,6 +257,12 @@ export const LegalNoticeForm: React.FC<LegalNoticeFormProps> = ({ onSubmit, init
             if (geo) {
                 finalData.proofPhotoGeo = `${geo.lat}, ${geo.long}`;
             }
+
+            if (lawFirmLogo) {
+                finalData.lawFirmLogoUrl = await readFileAsDataURL(lawFirmLogo);
+            }
+
+
             await onSubmit(finalData, files, guarantorPhoto || undefined, proofPhoto || undefined, signatureDataUrl || undefined);
         } catch (error: any) {
              toast({
