@@ -3,11 +3,10 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot, DocumentData } from 'firebase/firestore';
+import { doc, onSnapshot, DocumentData, getFirestore, connectFirestoreEmulator, Firestore, enableIndexedDbPersistence } from 'firebase/firestore';
 import type { UserProfile } from '@/services/user-service';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator, Firestore } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator, FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/lib/firebase';
 
@@ -19,6 +18,7 @@ interface AuthContextType {
   auth: Auth | null;
   db: Firestore | null;
   storage: FirebaseStorage | null;
+  firebaseReady: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -29,12 +29,14 @@ const AuthContext = createContext<AuthContextType>({
     auth: null,
     db: null,
     storage: null,
+    firebaseReady: false,
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [firebaseReady, setFirebaseReady] = useState(false);
   const firebaseRef = useRef<{ app: FirebaseApp, auth: Auth, db: Firestore, storage: FirebaseStorage } | null>(null);
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     
     firebaseRef.current = { app, auth, db, storage };
+    setFirebaseReady(true);
     
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
         setUser(authUser);
@@ -113,6 +116,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     auth: firebaseRef.current?.auth || null,
     db: firebaseRef.current?.db || null,
     storage: firebaseRef.current?.storage || null,
+    firebaseReady,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
