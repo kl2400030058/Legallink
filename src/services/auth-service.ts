@@ -1,4 +1,5 @@
 
+'use client';
 
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, updateEmail, updatePassword, Auth, signInWithRedirect, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signInWithCredential, PhoneAuthProvider } from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDoc, Firestore, collection, query, where, getDocs } from 'firebase/firestore';
@@ -115,10 +116,12 @@ export async function signInWithGoogle(auth: Auth, db: Firestore, role: string) 
     return user;
   } catch (error: any) {
     if (error.code === 'auth/popup-blocked') {
+        // Fallback to redirect method if popups are blocked.
         await signInWithRedirect(auth, provider);
-        return null;
+        return null; // The page will be reloaded, so we don't return a user here.
     }
     if (error.code === 'auth/popup-closed-by-user') {
+      // The user closed the popup, so we don't treat this as an error.
       return null;
     }
     throw new Error(error.message || 'Failed to sign in with Google.');
@@ -149,6 +152,9 @@ export async function sendOtp(auth: Auth, phoneNumber: string) {
         const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
         return confirmationResult;
     } catch (error: any) {
+        if (error.code === 'auth/operation-not-allowed') {
+            throw new Error('Phone sign-in is not enabled. Please enable it in your Firebase console under Authentication > Sign-in method.');
+        }
         console.error("Error sending OTP:", error);
         throw new Error(error.message || 'Failed to send OTP.');
     }
