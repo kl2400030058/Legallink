@@ -77,6 +77,10 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+         logo: {
+          'color-primary': 'hsl(var(--logo-color-primary))',
+          'color-secondary': 'hsl(var(--logo-color-secondary))',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',

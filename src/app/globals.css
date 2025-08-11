@@ -143,4 +143,19 @@
     .PhoneInputCountryIcon {
        box-shadow: none;
     }
+
+    /* Logo animation styles */
+    .gavel-base {
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+    }
+    .gavel-group:hover .gavel-base {
+        opacity: 1;
+    }
+    .gavel-icon {
+        transition: transform 0.3s ease-in-out;
+    }
+    .gavel-group:hover .gavel-icon {
+        transform: scale(1.1);
+    }
 }

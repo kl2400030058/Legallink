@@ -44,8 +44,8 @@ export function AppSidebar({ sidebarOpen, toggleSidebar }: AppSidebarProps) {
       )}
     >
       <div className="flex h-full flex-col">
-        <SidebarHeader className='flex-row justify-between items-center'>
-         <Link href="/" className="group/header flex flex-col items-center justify-center p-2 w-full">
+        <SidebarHeader>
+         <Link href="/" className="group flex flex-col items-center justify-center p-2 w-full">
             <Logo className="h-20 w-20" />
             <div className="text-center mt-2">
                 <h2 className="text-lg font-bold text-foreground">Legal-Link AI</h2>
