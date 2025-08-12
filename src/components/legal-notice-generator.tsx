@@ -9,10 +9,11 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
-import { Download, Edit, Lightbulb } from "lucide-react";
+import { Download, Edit, Lightbulb, Wand2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { generateLegalNotice } from "@/ai/flows/generate-legal-notice";
 import { useAuth } from "@/hooks/use-auth";
+import { enhanceText } from "@/ai/flows/enhance-text-flow";
 
 export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(props, ref) {
   const [legalNotice, setLegalNotice] = useState("");
@@ -23,7 +24,7 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
   const { auth, storage } = useAuth();
 
   useImperativeHandle(ref, () => ({
-      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string) {
+      async handleGenerate(data: GenerateLegalNoticeInput, files: File[], guarantorPhoto?: File, proofPhoto?: File, signature?: string, lawFirmLogo?: string) {
         setIsLoading(true);
         setLegalNotice("");
         setSuggestions("");
@@ -61,7 +62,13 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
             guarantorPhotoUrl: guarantorPhotoUrl,
             proofPhotoUrl: proofPhotoUrl,
             signatureDataUrl: signature,
+            lawFirmLogoUrl: lawFirmLogo,
           });
+
+          if (!result) {
+            throw new Error("The AI failed to generate the legal document. This might be a temporary issue. Please try again in a moment.");
+          }
+
           setLegalNotice(result.legalNotice);
           setSuggestions(result.suggestions);
         } catch (e: any) {
@@ -76,6 +83,20 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
         }
       }
   }));
+
+  const handleImprove = async () => {
+    if (!legalNotice) return;
+    setIsLoading(true);
+    try {
+        const result = await enhanceText({ text: legalNotice });
+        setLegalNotice(result.enhancedText);
+        toast({ title: "Notice Improved", description: "The legal notice has been refined by AI." });
+    } catch (e: any) {
+        toast({ title: "Error", description: e.message || "Failed to improve notice.", variant: "destructive" });
+    } finally {
+        setIsLoading(false);
+    }
+  };
   
   const handleDownloadPdf = () => {
     if (!legalNoticeRef.current) return;
@@ -110,10 +131,16 @@ export const LegalNoticeGenerator = forwardRef(function LegalNoticeGenerator(pro
                 Review the generated notice. You can edit the text directly.
             </CardDescription>
             </div>
-            <Button variant="outline" size="icon" onClick={handleDownloadPdf} disabled={!legalNotice || isLoading}>
-            <Download className="h-4 w-4" />
-            <span className="sr-only">Download PDF</span>
-            </Button>
+            <div className="flex items-center gap-2">
+                 <Button variant="outline" size="icon" onClick={handleImprove} disabled={!legalNotice || isLoading}>
+                    <Wand2 className="h-4 w-4" />
+                    <span className="sr-only">Improve with AI</span>
+                </Button>
+                <Button variant="outline" size="icon" onClick={handleDownloadPdf} disabled={!legalNotice || isLoading}>
+                    <Download className="h-4 w-4" />
+                    <span className="sr-only">Download PDF</span>
+                </Button>
+            </div>
         </CardHeader>
         <CardContent className="flex-1">
             <div ref={legalNoticeRef} className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[300px] bg-background">

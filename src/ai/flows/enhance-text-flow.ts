@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -10,7 +11,6 @@ import { googleAI } from '@genkit-ai/googleai';
 
 const EnhanceTextInputSchema = z.object({
   text: z.string().describe('The user-provided text to enhance.'),
-  context: z.enum(['legalBasis', 'requiredActions']).describe('The context of the text, e.g., what form field it comes from.'),
 });
 export type EnhanceTextInput = z.infer<typeof EnhanceTextInputSchema>;
 
@@ -30,12 +30,11 @@ const enhanceTextPrompt = ai.definePrompt({
     input: { schema: EnhanceTextInputSchema },
     output: { schema: EnhanceTextOutputSchema },
     model: googleAI.model('gemini-2.5-flash'),
-    prompt: `You are a legal assistant. Your task is to enhance the user-provided text to make it more professional, detailed, and legally sound.
+    prompt: `You are a legal assistant. Your task is to enhance the user-provided text to make it more professional, clear, and legally sound.
 
-    Context of the text: {{{context}}}
     User's text: "{{{text}}}"
 
-    Based on the context, rewrite and expand upon the user's text. Ensure the tone is formal and appropriate for a legal document.
+    Rewrite and improve the user's text. Ensure the tone is formal and appropriate for a legal document. Correct any grammatical errors and improve the overall clarity and impact.
 
     Return the result as a JSON object with the enhanced text in the 'enhancedText' field.`,
 });
