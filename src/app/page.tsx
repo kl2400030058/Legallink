@@ -13,32 +13,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Image from 'next/image';
 import Autoplay from "embla-carousel-autoplay";
 
-// Pre-filled data from the conversation
-const prefilledData: Partial<GenerateLegalNoticeInput> = {
-  guarantorName: 'Gangadhar',
-  guarantorDob: new Date('2002-04-04').toISOString(),
-  guarantorGender: 'male',
-  guarantorAadhaarNumber: '223143823490',
-  templateId: 'standard-demand',
-  purposeOfNotice: 'Eviction for Non-Payment of Rent and Breach of Tenant Conduct',
-  recipientName: 'Farmaan',
-  effectiveDate: new Date().toISOString(),
-  subjectMatter: 'Unpaid rent of Rs. 18,000 for 3 months (at Rs. 6,000/month including maintenance) for the property at Penthouse #5, Top Floor, Railway View Apartments, Station Road, Secunderabad. Additional issues include causing nuisance with daily guests and smoking on the premises.',
-  legalBasis: 'Breach of rental agreement terms regarding timely payment and tenant conduct.',
-  requiredActions: 'Immediate payment of the outstanding amount of Rs. 18,000, plus a penalty fine of Rs. 15,000. Immediate vacation of the property is also required.',
-  responseDeadline: '15 days from receipt',
-  consequencesOfNonResponse: 'Commencement of legal proceedings for eviction and recovery of dues, with all associated costs borne by the recipient.',
-  caseNumber: '',
-  specificStatutes: 'The Transfer of Property Act, 1882',
-  jurisdiction: 'Secunderabad, Telangana',
-  noticePeriod: '15 Days',
-  deliveryRequirements: 'Registered Post with Acknowledgement Due',
-  specialInstructions: '',
-  additionalProvisions: '',
-  fileUrls: [],
-  // We don't have these files, so they are not included
-  // guarantorPhotoUrl, proofPhotoUrl
-};
+// Pre-filled data has been removed.
+const prefilledData: Partial<GenerateLegalNoticeInput> = {};
 
 const carouselImages = [
     { src: 'https://placehold.co/1200x500.png', alt: 'Law books and gavel', hint: 'law books' },
