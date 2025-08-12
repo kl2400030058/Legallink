@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Image from "next/image";
-import { CheckCircle, Cpu, Database, Palette, Server } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 
 const features = [
     "AI-Powered Legal Notice Generation",
@@ -10,13 +10,6 @@ const features = [
     "Multilingual Support",
     "Dual-Role Interface for Users and Lawyers",
     "PDF Export"
-];
-
-const techStack = [
-    { name: "Next.js & React", description: "For a fast, modern, and server-rendered user experience.", icon: <Server className="h-6 w-6 text-primary" /> },
-    { name: "ShadCN UI & Tailwind CSS", description: "For a professional and responsive design.", icon: <Palette className="h-6 w-6 text-primary" /> },
-    { name: "Google's Genkit & Gemini", description: "Powering our generative AI features.", icon: <Cpu className="h-6 w-6 text-primary" /> },
-    { name: "Firebase", description: "For user authentication, data storage, and file uploads.", icon: <Database className="h-6 w-6 text-primary" /> }
 ];
 
 export default function AboutPage() {
@@ -54,23 +47,6 @@ export default function AboutPage() {
                         </li>
                     ))}
                 </ul>
-            </div>
-            
-             <div className="space-y-4">
-                <h2 className="text-2xl font-semibold">Technology Stack</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {techStack.map((tech, index) => (
-                        <Card key={index} className="bg-background/50">
-                            <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                                {tech.icon}
-                                <CardTitle className="text-xl">{tech.name}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-sm text-muted-foreground">{tech.description}</p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
             </div>
         </CardContent>
       </Card>
