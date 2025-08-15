@@ -50,6 +50,12 @@ const researchArticlesFlow = ai.defineFlow(
     },
     async (input) => {
         const { output } = await researchArticlesPrompt(input);
-        return output!;
+        
+        if (!output) {
+            return { results: [] };
+        }
+        
+        return output;
     }
 );
+
