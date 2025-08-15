@@ -13,6 +13,7 @@ import {
     ResearchArticlesOutputSchema
 } from "@/ai/schemas/article-research-schemas";
 import { findRelevantIpcSections, findRelevantConstitutionArticles } from '@/ai/tools/legal-search-tools';
+import { googleAI } from '@genkit-ai/googleai';
 
 
 export async function researchArticles(input: ResearchArticlesInput): Promise<ResearchArticlesOutput> {
@@ -24,7 +25,7 @@ const researchArticlesPrompt = ai.definePrompt({
     name: 'researchArticlesPrompt',
     input: { schema: ResearchArticlesInputSchema },
     output: { schema: ResearchArticlesOutputSchema },
-    model: 'googleai/gemini-2.5-pro',
+    model: googleAI.model('gemini-2.5-flash'),
     tools: [findRelevantIpcSections, findRelevantConstitutionArticles],
     prompt: `You are a legal research expert. Your task is to provide a detailed analysis of the legal articles or sections related to the user's query.
 
@@ -58,4 +59,5 @@ const researchArticlesFlow = ai.defineFlow(
         return output;
     }
 );
+
 
